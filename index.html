@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hopping Chat — chat without internet. Your phones are the network.</title>
+  <meta name="description" content="Hopping Chat is an offline mesh chat app for Android and iPhone. Phones talk over Bluetooth and relay messages for each other, with no internet, no SIM, no servers and no accounts. Encrypted chats, walkie-talkie, SOS and more.">
+  <meta name="theme-color" content="#12B5A5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hopping Chat">
+  <meta property="og:title" content="Hopping Chat — chat without internet">
+  <meta property="og:description" content="Your phones are the network. Offline, encrypted mesh chat over Bluetooth for Android and iPhone: messages hop phone to phone, with SOS, walkie-talkie and more.">
+  <meta property="og:url" content="https://sajalchandaiya.github.io/hopping-chat-website/">
+  <meta property="og:image" content="https://sajalchandaiya.github.io/hopping-chat-website/assets/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Hopping Chat app icon: a chat bubble with linked dots on a teal-to-blue gradient">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hopping Chat — chat without internet">
+  <meta name="twitter:description" content="Your phones are the network. Offline, encrypted mesh chat for Android and iPhone.">
+  <meta name="twitter:image" content="https://sajalchandaiya.github.io/hopping-chat-website/assets/icon-512.png">
+
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.remove('no-js');</script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></symbol>
+    <symbol id="i-poll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+    <symbol id="i-seen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 13 4 4 8-9M10 15l2 2 8-9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="13" rx="2"/><path d="M8 8 15 3M9 12h6M9 15.5h6"/><circle cx="12" cy="18.3" r=".6"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-sos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-med" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M12 9v7M8.5 12.5h7M9 5V3h6v2"/></symbol>
+    <symbol id="i-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4"/></symbol>
+    <symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 0 1 10 0v6M4 21h16v-3H4zM12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M5 10v4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/><path d="M8 9h2M7 11.5h0M9 8v3"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-lost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7"/><path d="M18 14.5a2 2 0 1 1 2 2c-.6.3-1 .8-1 1.5M19 21h.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5-5"/><circle cx="17" cy="7" r="1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/><circle cx="17" cy="15.5" r="1"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
+    <symbol id="i-pieces" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke-dasharray="2.5 2.5"/></symbol>
+    <symbol id="i-mesh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.6 7.2 3.8 3.6M17.4 7.2l-3.8 3.6M10.5 13.4l-4 4M13.6 13.3l3.8 3.6M7 6h10"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M12 12l4-5"/><path d="M5 12h.01M19 12h.01M12 5v.01"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="19" r="1.5"/><path d="M5 6.5v4M5 13.5v4M10 5h10M10 12h10M10 19h7"/></symbol>
+    <symbol id="i-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M10 5c-1 4-3.5 7-6 8M6 9c1.3 2 3.5 3.5 6 4"/><path d="m13 21 4-9 4 9M14.5 18h5"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8 5l5 14M4.6 15h6.8M15 19l3-8 3 8M15.8 17h4.4"/></symbol>
+    <symbol id="i-finger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0v3M9 21c-.5-2-1-4-1-8a4 4 0 0 1 8 0c0 3-.3 5-.8 7M12 13c0 4 .3 6 1 8M4.5 15c.4-1 .5-2.5.5-5M19 17c-.2 1-.5 2-.8 3"/></symbol>
+    <symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="8" height="14" rx="1.5"/><rect x="14" y="5" width="8" height="14" rx="1.5"/><path d="M10.5 12H13.5M12 10.5l1.5 1.5-1.5 1.5"/></symbol>
+    <symbol id="i-widget" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></symbol>
+    <symbol id="i-tour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="i-server-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M3 3l18 18"/></symbol>
+    <symbol id="i-user-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0M3 3l18 18"/></symbol>
+    <symbol id="i-sim-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><rect x="9" y="11" width="6" height="6" rx="1"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="m7.5 12.5 3 3 6-7"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 21 12 17l-1-5-7 2v-2l7-4V4.5a1.5 1.5 0 0 1 3 0V8l7 4v2l-7-2-1 5 1.5 4z"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-hop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 6-8 9 0 3-8 6-8 9 0"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 20 7-12 4 6 3-4 6 10z"/><path d="m7.5 10.5 1.5 1 1.5-1"/></symbol>
+    <symbol id="i-festival" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 12 4l9 17zM12 4v17M8 13h8"/><path d="M12 4V2l3 1-3 1"/></symbol>
+    <symbol id="i-flood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12V7l7-4 7 4v5M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></symbol>
+    <symbol id="i-campus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></symbol>
+    <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 14h.01M16 14h.01M8 21l2-4M16 21l-2-4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="container nav" aria-label="Main">
+    <a class="brand" href="#top">
+      <img src="assets/icon-192.png" alt="" width="34" height="34">
+      <span>Hopping Chat</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+      <svg width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+      <span class="sr-only">Menu</span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#safety">Safety</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#reach">Range</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#get">Get the app</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <img class="hero-icon" src="assets/icon-192.png" alt="Hopping Chat app icon" width="84" height="84">
+        <h1>
+          <span class="grad-text">Chat without internet.</span>
+          <span class="line2">Your phones are the network.</span>
+        </h1>
+        <p class="hindi" lang="hi">इंटरनेट नहीं? कोई बात नहीं — फ़ोन से फ़ोन तक बात पहुँचेगी।</p>
+        <p class="lead">Hopping Chat lets phones talk straight to each other over Bluetooth. Every phone relays for the others, so your message hops across the crowd until it reaches your friend, even when there's no signal at all.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#how">See how it works</a>
+          <a class="btn btn-ghost" href="#get">Get the app</a>
+        </div>
+        <ul class="pills" aria-label="What you don't need">
+          <li><svg aria-hidden="true"><use href="#i-sim-off"/></svg>No SIM or signal</li>
+          <li><svg aria-hidden="true"><use href="#i-server-off"/></svg>No servers</li>
+          <li><svg aria-hidden="true"><use href="#i-user-off"/></svg>No account or phone number</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-chip c1" aria-hidden="true"><span class="dot"></span>7 people nearby</div>
+        <div class="float-chip c2" aria-hidden="true"><svg><use href="#i-hop"/></svg>Delivered via 3 hops</div>
+
+        <div class="phone" role="img" aria-label="App mockup: an encrypted chat with no mobile signal. A message shows it arrived after 3 hops, with a photo, a voice note and a reply.">
+          <div class="screen">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="sb-right"><svg><use href="#i-plane"/></svg><svg><use href="#i-bt"/></svg></span>
+            </div>
+            <div class="appbar">
+              <div class="avatar">TT</div>
+              <div>
+                <div class="title">Trek team</div>
+                <div class="sub">5 in the mesh</div>
+              </div>
+              <span class="lock">🔒 E2E</span>
+            </div>
+            <div class="chat">
+              <span class="day">Today · offline</span>
+              <div class="msg">Reached the ridge. Camp is 200 m past the big rock.
+                <div class="meta"><span class="hop">↝ 3 hops</span> 9:32</div>
+              </div>
+              <div class="msg photo-msg">
+                <div class="photo" role="presentation"></div>
+                <div class="meta" style="padding:0 6px 2px">38 KB · 9:33</div>
+              </div>
+              <div class="react">👍 ❤️ 3</div>
+              <div class="msg me">
+                <div class="reply">Camp is 200 m past the big rock</div>
+                On our way, 20 min!
+                <div class="meta">9:35 ✓✓ Seen</div>
+              </div>
+              <div class="msg me">
+                <div class="voice"><span class="play"></span>
+                  <span class="wave" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:15px"></i><i style="height:11px"></i><i style="height:5px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:4px"></i></span>
+                  <span style="font-size:10px">0:07</span>
+                </div>
+              </div>
+              <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <div class="composer">
+              <span class="field">Message…</span>
+              <span class="send"><svg aria-hidden="true"><use href="#i-send"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="stats" aria-label="At a glance">
+    <div class="container">
+      <div class="stats-grid reveal">
+        <div class="stat"><strong class="grad-text">30–100 m</strong><span>per hop, phone to phone</span></div>
+        <div class="stat"><strong class="grad-text">A few km</strong><span>through a chain of phones</span></div>
+        <div class="stat"><strong class="grad-text">24 h</strong><span>messages wait and get carried</span></div>
+        <div class="stat"><strong class="grad-text">0</strong><span>servers, accounts or cloud</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section class="section alt" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-title">Every phone is a tiny cell tower</h2>
+        <p class="lead">Phones find each other over Bluetooth Low Energy, Android and iPhone alike. On Android there's also a faster Wi-Fi Direct lane. When your friend is out of range, the phones in between pass the message along.</p>
+      </div>
+
+      <figure class="diagram reveal">
+        <div class="diagram-scroll" tabindex="0" role="region" aria-label="Diagram, scroll sideways on small screens">
+        <svg viewBox="0 0 820 300" role="img" aria-labelledby="dg-title dg-desc">
+          <title id="dg-title">A message hopping across phones</title>
+          <desc id="dg-desc">A message leaves your phone, hops through two relay phones over Bluetooth, waits on a third phone that has nobody in range, then a person walking between groups carries it to your friend, who gets it with a delivered tick.</desc>
+          <defs>
+            <linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12B5A5"/><stop offset="1" stop-color="#3D7BF7"/></linearGradient>
+            <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12B5A5" stop-opacity=".9"/><stop offset="1" stop-color="#3D7BF7" stop-opacity=".9"/></linearGradient>
+          </defs>
+
+          <!-- links -->
+          <line class="link" x1="60" y1="152" x2="570" y2="152"/>
+          <path class="gap-link" d="M570 152 L740 152"/>
+
+          <!-- hop labels -->
+          <text class="label" x="145" y="140" text-anchor="middle">hop 1</text>
+          <text class="label" x="315" y="140" text-anchor="middle">hop 2</text>
+          <text class="label" x="485" y="140" text-anchor="middle">hop 3</text>
+          <text class="label" x="655" y="140" text-anchor="middle" style="fill:#d97706">carried</text>
+
+          <!-- phones -->
+          <g>
+            <rect class="phone-body" x="40" y="118" width="40" height="68" rx="8"/><rect class="phone-screen" x="45" y="125" width="30" height="50" rx="3"/>
+            <rect class="phone-body" x="210" y="118" width="40" height="68" rx="8"/><rect class="phone-screen" x="215" y="125" width="30" height="50" rx="3"/>
+            <rect class="phone-body" x="380" y="118" width="40" height="68" rx="8"/><rect class="phone-screen" x="385" y="125" width="30" height="50" rx="3"/>
+            <rect class="phone-body" x="550" y="118" width="40" height="68" rx="8"/><rect class="phone-screen" x="555" y="125" width="30" height="50" rx="3"/>
+            <rect class="phone-body" x="720" y="118" width="40" height="68" rx="8"/><rect class="phone-screen" x="725" y="125" width="30" height="50" rx="3"/>
+          </g>
+
+          <!-- arrival rings -->
+          <circle class="node-ring ring-a" cx="60" cy="152" r="34"/>
+          <circle class="node-ring ring-b" cx="230" cy="152" r="34"/>
+          <circle class="node-ring ring-c" cx="400" cy="152" r="34"/>
+          <circle class="node-ring ring-d" cx="570" cy="152" r="34"/>
+          <circle class="node-ring ring-e" cx="740" cy="152" r="34"/>
+
+          <!-- labels -->
+          <text class="label strong" x="60" y="96" text-anchor="middle">You</text>
+          <text class="label" x="230" y="96" text-anchor="middle">Relay</text>
+          <text class="label" x="400" y="96" text-anchor="middle">Relay</text>
+          <text class="label" x="570" y="96" text-anchor="middle">Relay</text>
+          <text class="label" x="570" y="78" text-anchor="middle">(nobody in range)</text>
+          <text class="label strong" x="740" y="96" text-anchor="middle">Friend</text>
+
+          <!-- walker who carries the message -->
+          <g class="walker">
+            <g transform="translate(570 212)" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="0" cy="0" r="8" fill="#fde68a"/>
+              <path d="M0 9v26M0 18l-12 8M0 18l10 4M0 35l-10 18M0 35l10 18"/>
+              <rect x="9" y="16" width="8" height="13" rx="2" fill="#d97706"/>
+            </g>
+          </g>
+          <text class="label" x="655" y="290" text-anchor="middle">someone walks between groups</text>
+
+          <!-- the packet -->
+          <g class="pk-move">
+            <circle class="packet" cx="60" cy="152" r="11"/>
+          </g>
+
+          <!-- delivered tick -->
+          <g class="tick">
+            <rect x="684" y="30" width="112" height="30" rx="15" fill="#22C55E"/>
+            <text x="740" y="50" text-anchor="middle" fill="#fff" style="font:700 13px system-ui, sans-serif">✓✓ Delivered</text>
+          </g>
+        </svg>
+        </div>
+      </figure>
+
+      <div class="steps">
+        <div class="step reveal">
+          <h3>You send</h3>
+          <p>Your message is signed and, for private chats, encrypted on your phone. Then it's handed to every phone in Bluetooth range.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Phones relay</h3>
+          <p>Each phone passes it on, about 30–100 m per hop. Duplicates are dropped, and private messages learn the quickest route.</p>
+        </div>
+        <div class="step reveal">
+          <h3>People carry</h3>
+          <p>No one in range? The message waits for up to 24 h and rides along with whoever walks over to the next group.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MESSAGING ===================== -->
+  <section class="section" id="features" aria-labelledby="msg-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Messaging</span>
+        <h2 id="msg-title">Everything you expect from a chat app.<br><span class="grad-text">Minus the internet.</span></h2>
+        <p class="lead">Chat with everyone nearby, a few friends, or one person in private. Photos and voice notes are made small so they can hop too.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></div><h3>Everyone nearby</h3><p>A public channel for the whole crowd around you. Great for "Anyone have a charger?"</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>Private, end-to-end encrypted</h3><p>1:1 chats use X25519 + ChaCha20-Poly1305, and every packet is Ed25519-signed. Relays carry it but can't read it.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-users"/></svg></div><h3>Encrypted groups</h3><p>"Family", "Trek team", "Stall 14". A shared key goes to each member privately.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-qr"/></svg></div><h3>Event channels by QR</h3><p>Scan the code at the gate to join the event's channel. No sign-ups.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-image"/></svg></div><h3>Photos that hop</h3><p>Automatically squeezed to around 40 KB so they can travel across several phones.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-mic"/></svg></div><h3>Voice messages</h3><p>Hold, talk, let go. Easier than typing with gloves on.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-reply"/></svg></div><h3>Replies, reactions, search</h3><p>Swipe to reply, long-press to react, and search across all your chats.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-poll"/></svg></div><h3>Polls</h3><p>"Leave at 6 or 7?" Settle it in one tap.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-timer"/></svg></div><h3>Disappearing messages</h3><p>Set messages to vanish, or delete for everyone if you sent something by mistake.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-seen"/></svg></div><h3>Typing and "seen"</h3><p>Know when your friend is replying, and when your message landed.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-file"/></svg></div><h3>Fast file sharing</h3><p>Send bigger files quickly between two phones sitting next to each other.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-user"/></svg></div><h3>Profiles and nicknames</h3><p>Add a photo and a name so people know who's who in the crowd.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VOICE ===================== -->
+  <section class="section alt" id="voice" aria-labelledby="voice-title">
+    <div class="container split">
+      <div class="reveal">
+        <span class="eyebrow">Voice</span>
+        <h2 id="voice-title">A walkie-talkie in every pocket</h2>
+        <p class="lead">Pick a channel, hold the button, talk. Everyone tuned in hears you, like a real radio but on the phone you already carry.</p>
+        <ul class="checklist">
+          <li><svg aria-hidden="true"><use href="#i-radio"/></svg><div><strong>Channels 1–9.</strong> <span>Hold to talk. Clips play one after another, even from other tabs.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-wave"/></svg><div><strong>Live walkie.</strong> <span>Stream your voice live to people in direct range. Further away, clips hop over the mesh with a few seconds' delay per hop.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-call"/></svg><div><strong>Offline voice calls.</strong> <span>Call a nearby friend with no network at all, over Wi-Fi Direct.</span> <span class="tag">Android</span></div></li>
+        </ul>
+      </div>
+      <div class="reveal" style="display:flex;justify-content:center">
+        <div class="phone" role="img" aria-label="Walkie-talkie mockup: channel 3 selected, 4 people listening, and a large hold-to-talk button that is live.">
+          <div class="screen dark">
+            <div class="statusbar"><span>9:41</span><span class="sb-right"><svg><use href="#i-plane"/></svg><svg><use href="#i-bt"/></svg></span></div>
+            <div class="walkie">
+              <h4>Walkie-talkie</h4>
+              <div class="channels" aria-hidden="true">
+                <span>1</span><span>2</span><span class="on">3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+              </div>
+              <div class="listeners">Channel 3 · 4 listening nearby</div>
+              <div class="ptt-wrap" aria-hidden="true">
+                <span class="ptt-ring"></span><span class="ptt-ring"></span><span class="ptt-ring"></span>
+                <div class="ptt"><svg><use href="#i-mic"/></svg></div>
+              </div>
+              <div class="ptt-label">Hold to talk</div>
+              <span class="live">LIVE to 2 in range</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SAFETY ===================== -->
+  <section class="section" id="safety" aria-labelledby="safety-title">
+    <div class="container">
+      <div class="split reverse" style="margin-bottom:3rem">
+        <div class="reveal">
+          <span class="eyebrow sos">Safety</span>
+          <h2 id="safety-title">When it matters most, help can find you</h2>
+          <p class="lead">One SOS reaches every phone in the mesh with your GPS location. It keeps repeating, so phones that join later still get it, and it carries your Medical ID for whoever arrives first.</p>
+          <ul class="checklist sos">
+            <li><svg aria-hidden="true"><use href="#i-sos"/></svg><div><strong>SOS beacon with GPS.</strong> <span>Broadcast to every phone in the mesh, repeating until you're safe.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-compass"/></svg><div><strong>Arrow and distance.</strong> <span>Helpers get a compass arrow pointing straight at you.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-med"/></svg><div><strong>Medical ID.</strong> <span>Blood group, allergies and medicines go with your SOS.</span></div></li>
+          </ul>
+        </div>
+        <div class="phones-duo reveal">
+          <div class="phone" role="img" aria-label="SOS alert mockup: SOS received 240 metres away with a compass arrow, and a Medical ID card showing blood group, allergies and medicines.">
+            <div class="screen sos-screen">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg><use href="#i-plane"/></svg><svg><use href="#i-bt"/></svg></span></div>
+              <div class="sos-body">
+                <div class="sos-banner"><strong>SOS</strong><span>Trek buddy needs help · 4 hops</span></div>
+                <div class="compass" aria-hidden="true">
+                  <div class="compass-dial"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b><span class="arrow"></span></div>
+                </div>
+                <div class="dist"><strong>240 m</strong><span>North-east · updated 20 s ago</span></div>
+                <dl class="medcard">
+                  <span class="h">Medical ID</span>
+                  <dt>Blood</dt><dd>B+</dd>
+                  <dt>Allergies</dt><dd>Penicillin</dd>
+                  <dt>Medicines</dt><dd>Inhaler</dd>
+                </dl>
+                <div class="sos-actions" aria-hidden="true"><span>Siren</span><span class="primary">I'm coming</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone" role="img" aria-label="Offline map mockup: a radar view with no map tiles, showing an SOS 240 metres away, a friend 80 metres away, someone who checked in safe 1.2 km away and someone needing help.">
+            <div class="screen dark">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg><use href="#i-plane"/></svg><svg><use href="#i-bt"/></svg></span></div>
+              <div class="appbar"><div class="title">Offline map</div></div>
+              <div class="radar-body">
+                <div class="radar" aria-hidden="true">
+                  <div class="sweep"></div>
+                  <div class="me-dot"></div>
+                  <div class="blip sos" style="left:72%;top:24%"><i></i><span>SOS 240 m</span></div>
+                  <div class="blip friend" style="left:36%;top:60%"><i></i><span>Trek team 80 m</span></div>
+                  <div class="blip safe" style="left:26%;top:22%"><i></i><span>Safe 1.2 km</span></div>
+                  <div class="blip help" style="left:74%;top:80%"><i></i><span>Help 600 m</span></div>
+                </div>
+                <div class="legend" aria-hidden="true">
+                  <span><i style="background:#E5383B"></i>SOS</span>
+                  <span><i style="background:#F59E0B"></i>Needs help</span>
+                  <span><i style="background:#22C55E"></i>Safe</span>
+                  <span><i style="background:#12B5A5"></i>Friends</span>
+                </div>
+                <div class="gps-note">GPS works without network · no map download</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards two">
+        <article class="card reveal"><div class="ico red"><svg aria-hidden="true"><use href="#i-shake"/></svg></div><h3>Shake to SOS</h3><p>Shake the phone hard to raise an SOS without unlocking or looking.</p></article>
+        <article class="card reveal"><div class="ico red"><svg aria-hidden="true"><use href="#i-siren"/></svg></div><h3>Siren and torch strobe</h3><p>A loud siren and an SOS flash pattern so people can hear and see you.</p></article>
+        <article class="card reveal"><div class="ico green"><svg aria-hidden="true"><use href="#i-check"/></svg></div><h3>"I'm safe" / "I need help"</h3><p>One tap tells everyone how you are, with your location.</p></article>
+        <article class="card reveal"><div class="ico amber"><svg aria-hidden="true"><use href="#i-clock"/></svg></div><h3>Check-in timer</h3><p>"If I don't check in by 6 pm, alert my group." Then it does.</p></article>
+        <article class="card reveal"><div class="ico amber"><svg aria-hidden="true"><use href="#i-battery"/></svg></div><h3>Last location on low battery</h3><p>Before your phone dies, it shares where you were last.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-book"/></svg></div><h3>Offline first-aid guide</h3><p>Clear steps for common emergencies, in English and Hindi.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-target"/></svg></div><h3>Hot / cold finder</h3><p>Uses Bluetooth signal strength to walk you to a person nearby. Made for finding a lost child in a crowd.</p></article>
+        <article class="card reveal"><div class="ico red"><svg aria-hidden="true"><use href="#i-lost"/></svg></div><h3>Lost-person alerts</h3><p>Share a photo and description with everyone in the mesh.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-map"/></svg></div><h3>Offline map</h3><p>No map tiles needed. People show up by distance and direction from you.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></div><h3>Local notice board</h3><p>"Water at Gate 3." "Lost: blue bag." Posts for everyone around.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MESH SMARTS ===================== -->
+  <section class="section alt" id="mesh" aria-labelledby="mesh-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Mesh smarts</span>
+        <h2 id="mesh-title">Clever about getting through</h2>
+        <p class="lead">Radio links are short and patchy. Hopping Chat is built to cope with that, and shows you what's going on.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></div><h3>Learned routes</h3><p>Private messages try the route that worked last time, and fall back to reaching everyone if no reply comes.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-pieces"/></svg></div><h3>Resumable pieces</h3><p>Photos and voice travel in small signed pieces. A broken link picks up where it stopped.</p></article>
+        <article class="card reveal"><div class="ico green"><svg aria-hidden="true"><use href="#i-battery"/></svg></div><h3>Battery modes</h3><p>Saver, Normal or Max reach. Choose how hard your phone works for the mesh.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-mesh"/></svg></div><h3>Mesh map</h3><p>See who's connected to whom around you.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-ruler"/></svg></div><h3>Range tester</h3><p>Walk away from a friend and watch the signal, so you know your real range.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-list"/></svg></div><h3>Message info</h3><p>A timeline for each message: queued, handed over, route taken, delivered after N hops. Plus mesh diagnostics.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-bg"/></svg></div><h3>Runs in the background</h3><p>Keeps relaying with the app closed and notifies you of new messages and SOS alerts. <span class="tag">Android</span></p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EVERYDAY ===================== -->
+  <section class="section" id="everyday" aria-labelledby="every-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Everyday</span>
+        <h2 id="every-title">Made to be easy for everyone</h2>
+      </div>
+      <div class="cards three">
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-lang"/></svg></div><h3>Hindi and English</h3><p><span lang="hi">हिंदी</span> or English, plus a larger text option.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-finger"/></svg></div><h3>App lock</h3><p>Fingerprint or PIN keeps your chats private if someone borrows your phone.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-backup"/></svg></div><h3>Encrypted backup</h3><p>Move to a new phone without any cloud. Your backup is encrypted.</p></article>
+        <article class="card reveal"><div class="ico red"><svg aria-hidden="true"><use href="#i-widget"/></svg></div><h3>Widget and quick tile</h3><p>SOS and "I'm safe" right on your home screen or quick settings. <span class="tag">Android</span></p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-share"/></svg></div><h3>Share the app offline</h3><p>Send the app itself to a friend's Android phone over Bluetooth or Quick Share.</p></article>
+        <article class="card reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-tour"/></svg></div><h3>Guided tour</h3><p>A short walkthrough on first launch. Replay it any time.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== USE CASES ===================== -->
+  <section class="section alt" id="uses" aria-labelledby="uses-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Where it helps</span>
+        <h2 id="uses-title">Wherever the network gives up</h2>
+      </div>
+      <div class="uses">
+        <article class="use u1 reveal"><svg class="bg" aria-hidden="true"><use href="#i-mountain"/></svg><h3>Treks and mountains</h3><p>Keep the group together on the trail, and check in at camp.</p></article>
+        <article class="use u2 reveal"><svg class="bg" aria-hidden="true"><use href="#i-festival"/></svg><h3>Festivals and big events</h3><p>Kumbh Mela, concerts, matches: crowds so big the towers choke.</p></article>
+        <article class="use u3 reveal"><svg class="bg" aria-hidden="true"><use href="#i-flood"/></svg><h3>Floods and earthquakes</h3><p>When towers and power are down, phones nearby can still talk.</p></article>
+        <article class="use u4 reveal"><svg class="bg" aria-hidden="true"><use href="#i-sos"/></svg><h3>Finding someone</h3><p>Lost child or a friend in the crowd? Use the finder and alerts.</p></article>
+        <article class="use u5 reveal"><svg class="bg" aria-hidden="true"><use href="#i-campus"/></svg><h3>Campuses</h3><p>Hostels, labs and basements with no signal. Free, local chat.</p></article>
+        <article class="use u6 reveal"><svg class="bg" aria-hidden="true"><use href="#i-plane"/></svg><h3>Flights and metros</h3><p>Chat across the cabin or the train carriage, underground or in the air.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRIVACY ===================== -->
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Privacy</span>
+        <h2 id="privacy-title">There's no "us" to trust</h2>
+        <p class="lead">There are no servers. Your chats live only on your phone and the phones you talk to.</p>
+      </div>
+      <div class="privacy-grid">
+        <div class="privacy-item reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-server-off"/></svg></div><div><h3>No servers</h3><p>Nothing is uploaded, stored or backed up anywhere else.</p></div></div>
+        <div class="privacy-item reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-user-off"/></svg></div><div><h3>No account</h3><p>No sign-up, no email, no phone number. Your identity is a key made on your phone.</p></div></div>
+        <div class="privacy-item reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-eye-off"/></svg></div><div><h3>Relays can't read</h3><p>Private and group messages are end-to-end encrypted. Phones that pass them on see only scrambled bytes.</p></div></div>
+        <div class="privacy-item reveal"><div class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><div><h3>Tamper-proof</h3><p>Every packet is signed, so nobody along the way can change a message or pretend to be you.</p></div></div>
+      </div>
+      <div class="note reveal" role="note">
+        <svg aria-hidden="true"><use href="#i-warn"/></svg>
+        <p><strong>To be honest about it:</strong> relay phones can see that two device IDs are talking to each other (the "envelope", or metadata), though never what you said. Messages in the public "Everyone nearby" channel and walkie channels are open to anyone in range, like a real radio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REACH ===================== -->
+  <section class="section alt" id="reach" aria-labelledby="reach-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How far does it reach?</span>
+        <h2 id="reach-title">Honest answer: as far as the phones go</h2>
+        <p class="lead">Hopping Chat doesn't replace the mobile network. It works where people are, and the more people use it nearby, the further it reaches.</p>
+      </div>
+      <div class="reach">
+        <div class="reach-item reveal"><div class="big grad-text">30–100 m</div><p>Between two phones directly. Walls, bodies and pockets make it shorter, open ground makes it longer.</p></div>
+        <div class="reach-item reveal"><div class="big grad-text">A few km</div><p>Through a chain of phones running the app: across a campsite, a festival ground or a neighbourhood.</p></div>
+        <div class="reach-item no reveal"><div class="big">Not city to city</div><p>It won't connect Indore and Bhopal live. Messages can still be carried by someone travelling between groups, within 24 hours.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faq-title">Questions people ask</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Does it really work with no internet and no SIM?</summary>
+          <p>Yes. Phones connect directly over Bluetooth Low Energy (and Wi-Fi Direct between Android phones). Turn on airplane mode, switch Bluetooth back on, and it still works.</p>
+        </details>
+        <details>
+          <summary>Can I message someone in another city?</summary>
+          <p>Not live. Each hop is roughly 30–100 m, so a chain of phones covers a few kilometres at most. For example, Indore to Bhopal won't work in real time. If someone travels between two groups, they can carry waiting messages along (up to 24 hours).</p>
+        </details>
+        <details>
+          <summary>Does it work between Android and iPhone?</summary>
+          <p>Yes, over Bluetooth. The Wi-Fi Direct fast lane, offline voice calls, the home-screen widget and quick tile are Android-only. On iPhone, background discovery is slower because of iOS rules, and nothing runs after you force-quit the app.</p>
+        </details>
+        <details>
+          <summary>What happens if nobody is in range?</summary>
+          <p>Your message waits on your phone (and on any relay that already has it) for up to 24 hours. As soon as a phone running the app comes close, it's passed on. You'll see a tick when it's delivered.</p>
+        </details>
+        <details>
+          <summary>Who can read my messages?</summary>
+          <p>Only you and the person or group you sent them to. Relays pass on encrypted bytes. The public "Everyone nearby" channel and walkie channels are open to anyone nearby by design.</p>
+        </details>
+        <details>
+          <summary>Will it drain my battery?</summary>
+          <p>Bluetooth Low Energy is gentle, and you can choose Saver mode, which scans less often and skips Wi-Fi Direct. Max reach works hardest when you need it most.</p>
+        </details>
+        <details>
+          <summary>Is my data stored anywhere online?</summary>
+          <p>No. There are no servers and no accounts. Chats are kept on your phone, and backups are encrypted files you move yourself.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GET THE APP ===================== -->
+  <section class="section" id="get" aria-labelledby="get-title" style="padding-top:1rem">
+    <div class="container">
+      <div class="get reveal">
+        <img src="assets/icon-192.png" alt="" width="88" height="88">
+        <h2 id="get-title">Get Hopping Chat</h2>
+        <p>The app isn't on the app stores yet. For now, the Android app is shared privately, and the best way to get it is the offline way: from a friend's phone.</p>
+        <div class="get-steps">
+          <div><strong>1. Find a friend who has it</strong>No internet needed for this part either.</div>
+          <div><strong>2. They tap Me → Share the app offline</strong>The app is sent over Bluetooth or Quick Share.</div>
+          <div><strong>3. Install and say hi</strong>Turn on Bluetooth and you're in the mesh.</div>
+        </div>
+        <div class="platforms" aria-label="Platforms">
+          <span>Android: APK shared offline</span><span>iPhone: not publicly available yet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="34" height="34"><span>Hopping Chat</span></a>
+    <p>Made for people who need to talk when the network doesn't.</p>
+    <p lang="hi">जहाँ नेटवर्क नहीं, वहाँ भी बात।</p>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
