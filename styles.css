@@ -690,6 +690,18 @@ p { margin: 0 0 1rem; }
 }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
 
+/* ---------- Legal pages ---------- */
+.btn-sm { padding: .5rem 1rem; font-size: .92rem; }
+.legal { padding-top: 3.5rem; }
+.prose { max-width: 46rem; }
+.prose h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.prose h2 { font-size: 1.35rem; margin-top: 2.2rem; }
+.prose ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+.prose li { margin-bottom: .45rem; }
+.prose li, .prose p { color: var(--muted); }
+.prose strong { color: var(--text); }
+.prose .updated { font-size: .92rem; color: var(--muted); border-left: 3px solid var(--teal); padding-left: .7rem; }
+
 /* ---------- Footer ---------- */
 .site-footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: .93rem; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 2rem; }
