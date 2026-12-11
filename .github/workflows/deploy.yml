@@ -1,0 +1,60 @@
+name: Website CI/CD
+
+# Every push and pull request is checked. Pushes to main are then deployed
+# to GitHub Pages. Only the site files are published (not scripts/ or .github/).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check links, assets, accessibility basics and privacy
+        run: python3 scripts/check_site.py
+      - name: Check JavaScript syntax
+        run: node --check main.js
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -R index.html styles.css main.js assets .nojekyll _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Smoke test the live site
+        run: |
+          URL="${{ steps.deployment.outputs.page_url }}"
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o page.html -w '%{http_code}' "$URL" || true)
+            if [ "$code" = "200" ] && grep -q "Hopping Chat" page.html; then
+              echo "Live: $URL"; exit 0
+            fi
+            echo "Attempt $i: HTTP $code, retrying"; sleep 10
+          done
+          echo "Site did not come up at $URL"; exit 1
