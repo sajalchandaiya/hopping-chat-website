@@ -9,7 +9,7 @@
  * Build: npm run build3d  (bundles three.js and this file into assets/world3d.js)
  */
 import * as THREE from 'three';
-import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers } from './fx.js';
+import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers, farCrowd } from './fx.js';
 import { Water } from 'three/examples/jsm/objects/Water.js';
 import { propSet, rangoli } from './props.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -485,6 +485,9 @@ async function start(HW) {
       if (kd === 'diya' && Q > 0) lights(items.flatMap(t => [t.x, 1.4, t.z]), items.flatMap(() => [1, .62, .25]), 6, .9);
     }
     for (const rg of by('rangoli')) { const m = rangoli(rg.seed, rg.s); m.position.set(rg.x, .2 + waterY, rg.z); m.rotation.y = rg.seed; own(m.geometry); own(m.material); own(m.userData.tex); world.add(m); }
+    // the wider crowd past the edge, so a mela feels like thousands, not forty
+    const FAR = { mela: [640, 1150, 700], city: [560, 1000, 160] }[HW.scene];
+    if (FAR && Q > 0) { const fc = farCrowd(Math.round(FAR[2] * (Q === 2 ? 1 : .5)), FAR[0], FAR[1], HW.PH / 1.7, 7); world.add(fc); fxs.push(fc); disposables.push({ dispose: fc.userData.dispose }); }
     const stands = by('stand'); if (stands.length) addStands(stands);
     for (const f of by('flood')) addFloodlight(f);
     for (const k of by('kiosk')) addKiosk(k.p);

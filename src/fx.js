@@ -204,3 +204,35 @@ export function breakers(shore, y) {
   };
   return g;
 }
+
+/* ---------- the wider crowd: hundreds of cheap figures past the edge of the playable area ---------- */
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+export function farCrowd(n, inner, outer, PH, seed = 1) {
+  let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const body = mergeGeometries([new THREE.CylinderGeometry(.17, .22, .62, 6).translate(0, .62, 0), new THREE.CylinderGeometry(.08, .1, .34, 5).translate(-.07, .17, 0), new THREE.CylinderGeometry(.08, .1, .34, 5).translate(.07, .17, 0)]);
+  const head = new THREE.SphereGeometry(.12, 8, 6).translate(0, 1.04, 0);
+  const CL = ['#D9661A', '#8E1B3A', '#1F7A7A', '#C9A227', '#B5285E', '#33449A', '#EDE6D6', '#5B7A2E', '#6A3FA0', '#C4462C'].map(c => new THREE.Color(c));
+  const SK = ['#8D5524', '#A86B3C', '#C68642', '#7A4A2A', '#B97A4A'].map(c => new THREE.Color(c));
+  const mb = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ roughness: .9 }), n), mh = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ roughness: .8 }), n);
+  const F = [];
+  for (let i = 0; i < n; i++) {
+    const a = r() * Math.PI * 2, d = inner + Math.sqrt(r()) * (outer - inner);
+    F.push({ a, d, w: (r() < .5 ? -1 : 1) * (.6 + r() * .9) / d, still: r() < .35, ph: r() * 6, k: (.85 + r() * .3) * PH });
+    mb.setColorAt(i, CL[(r() * CL.length) | 0]); mh.setColorAt(i, SK[(r() * SK.length) | 0]);
+  }
+  const g = new THREE.Group(); g.add(mb, mh); mb.frustumCulled = mh.frustumCulled = false;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  let frame = 0;
+  g.userData.tick = (t, cam, ps, me, dt = 1 / 60) => {
+    if (frame++ % 2) return; // half rate is plenty this far away
+    for (let i = 0; i < n; i++) {
+      const f = F[i]; if (!f.still) f.a += f.w * dt * 2 * 12;
+      const bob = f.still ? 0 : Math.abs(Math.sin(t * 6 + f.ph)) * .04 * f.k;
+      p.set(Math.cos(f.a) * f.d, bob, Math.sin(f.a) * f.d); q.setFromAxisAngle(up, f.still ? f.ph : -f.a + (f.w > 0 ? 0 : Math.PI)); sc.setScalar(f.k);
+      m4.compose(p, q, sc); mb.setMatrixAt(i, m4); mh.setMatrixAt(i, m4);
+    }
+    mb.instanceMatrix.needsUpdate = mh.instanceMatrix.needsUpdate = true;
+  };
+  g.userData.tick(0); g.userData.dispose = () => { body.dispose(); head.dispose(); mb.material.dispose(); mh.material.dispose(); mb.dispose(); mh.dispose(); };
+  return g;
+}
