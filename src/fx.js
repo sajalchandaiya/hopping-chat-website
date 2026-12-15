@@ -153,3 +153,54 @@ export const MOOD = {
   desert: { tint: [1.03, .99, .95], sat: 1.05, con: 1.05, vig: .32, bloom: .42 },
   stadium: { tint: [1, 1, 1.02], sat: 1.05, con: 1.06, vig: .28, bloom: .32 },
 };
+
+/* ---------- ripples: around legs in flood water, and rain drops landing ---------- */
+let ringTex = null;
+function ringTexture() {
+  if (ringTex) return ringTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 40, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.6, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 63, 0, 7); g.fill();
+  ringTex = new THREE.CanvasTexture(c); return ringTex;
+}
+/** A pool of flat rings on the water. spawn(x, z, size, life) starts one. */
+export function ripples(n, y, color = 0xdfe8e4) {
+  const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), list = [];
+  const g = new THREE.Group(); g.renderOrder = 2;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: ringTexture(), color, transparent: true, depthWrite: false, opacity: 0 }));
+    m.visible = false; m.position.y = y; g.add(m); list.push({ m, age: 1, life: 1, size: 1 });
+  }
+  let next = 0;
+  g.userData.spawn = (x, z, size, life = 1.4, a = .55) => { const r = list[next]; next = (next + 1) % n; r.age = 0; r.life = life; r.size = size; r.a = a; r.m.position.x = x; r.m.position.z = z; r.m.visible = true; };
+  g.userData.tick = (t, cam, ps, me, dt = 1 / 60) => {
+    for (const r of list) {
+      if (!r.m.visible) continue; r.age += dt; const k = r.age / r.life;
+      if (k >= 1) { r.m.visible = false; continue; }
+      r.m.scale.setScalar(r.size * (.25 + k)); r.m.material.opacity = r.a * (1 - k) * Math.min(1, k * 6);
+    }
+  };
+  return g;
+}
+
+/** Foam lines that roll in from the sea and break on the sand. */
+export function breakers(shore, y) {
+  const g = new THREE.Group(), waves = [];
+  const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.95)'); gr.addColorStop(.7, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 8, 64); const tex = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9000, 22, 60, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, color: 0xf4f8f6, transparent: true, depthWrite: false, opacity: 0 }));
+    m.position.y = y; g.add(m); waves.push({ m, off: i / 3, base: m.geometry.attributes.position.array.slice() });
+  }
+  g.userData.tick = t => {
+    for (const w of waves) {
+      const k = (t / 7 + w.off) % 1, z = shore - 150 + k * 150;
+      w.m.position.z = z; w.m.material.opacity = k < .6 ? k / .6 * .55 : k < .85 ? .55 + (k - .6) * 1.6 : Math.max(0, .95 - (k - .85) * 6.3);
+      w.m.scale.z = 1 + Math.max(0, k - .8) * 6; // spreads out as it breaks
+      const p = w.m.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) p[i + 2] = w.base[i + 2] + Math.sin(w.base[i] * .012 + w.off * 9) * 5;
+      w.m.geometry.attributes.position.needsUpdate = true;
+    }
+  };
+  return g;
+}

@@ -9,7 +9,8 @@
  * Build: npm run build3d  (bundles three.js and this file into assets/world3d.js)
  */
 import * as THREE from 'three';
-import { rain, drift, fireworks, birds, makeComposer, MOOD } from './fx.js';
+import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers } from './fx.js';
+import { Water } from 'three/examples/jsm/objects/Water.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -195,9 +196,10 @@ async function start(HW) {
     // glow on lights and a colour mood, on strong devices
     if (Q === 2 && !post) { post = makeComposer(renderer, scene3, cam, HW.W, HW.H); applyMood(); }
     if (Q < 2 && post) { post.comp.dispose(); post = null; }
+    if (Q < 2 && water && water.isWater && HW.S) queueMicrotask(() => R3.build(HW.S));
     if (post) { post.comp.setPixelRatio(renderer.getPixelRatio()); post.comp.setSize(HW.W, HW.H); }
   }
-  let post = null, fxs = [], sunGlows = [], envRT = null;
+  let post = null, fxs = [], sunGlows = [], envRT = null, mirror = null;
   const pmrem = new THREE.PMREMGenerator(renderer);
   function applyMood() {
     if (!post) return; const m = MOOD[HW.scene] || MOOD.trek, night = HW.S && HW.S.tod === 'night';
@@ -342,9 +344,33 @@ async function start(HW) {
     if (S.water) {
       waterY = PH * .24;
       const nt = tex.waternormals.clone(); nt.needsUpdate = true; nt.repeat.set(60, 60); own(nt);
-      const wm = std({ color: '#4a5a54', roughness: .12, metalness: .35, normalMap: nt, normalScale: new THREE.Vector2(.5, .5), transparent: true, opacity: .9 });
-      water = new THREE.Mesh(geo(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2)), wm); water.position.y = waterY; water.receiveShadow = true; world.add(water);
-      anim.push(t => { nt.offset.set(t * .006, t * .011); });
+      if (Q === 2) {
+        // a real mirror: people, boats and lights show upside down in the flood
+        // made once and kept: its mirror buffer cannot be freed from outside
+        const night = S.tod === 'night' || L.night;
+        if (!mirror) { mirror = new Water(new THREE.PlaneGeometry(9000, 9000), { textureWidth: 1024, textureHeight: 1024, waterNormals: tex.waternormals, sunDirection: new THREE.Vector3(0, 1, 0), fog: true, alpha: 1, distortionScale: 1.6 }); mirror.rotation.x = -Math.PI / 2; mirror.material.uniforms.size.value = 3; }
+        water = mirror; const u = water.material.uniforms;
+        u.sunDirection.value.set(...S.L).normalize(); u.sunColor.value.set(night ? 0x56606a : 0xb0a89a); u.waterColor.value.set(night ? 0x0a1012 : 0x3a4640);
+        water.position.y = waterY; world.add(water);
+        anim.push((t, dt) => { water.material.uniforms.time.value = t * .35; });
+      } else {
+        const wm = std({ color: '#4a5a54', roughness: .12, metalness: .35, normalMap: nt, normalScale: new THREE.Vector2(.5, .5), transparent: true, opacity: .9 });
+        water = new THREE.Mesh(geo(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2)), wm); water.position.y = waterY; water.receiveShadow = true; world.add(water);
+        anim.push(t => { nt.offset.set(t * .006, t * .011); });
+      }
+      // rings around legs, and rain landing
+      const rp = ripples(Q === 0 ? 30 : 90, waterY + .3); world.add(rp); fxs.push(rp);
+      let rainAcc = 0, legT = new Map();
+      anim.push((t, dt) => {
+        const me = HW.people[0]; if (!me) return;
+        for (const p of HW.people) {
+          if (p.relay || Math.abs(p.x - me.x) > 400 || Math.abs(p.z - me.z) > 400) continue;
+          const due = legT.get(p) || 0; if (t < due) continue;
+          rp.userData.spawn(p.x + (Math.random() - .5) * 2, p.z + (Math.random() - .5) * 2, p.moving ? 14 : 9, p.moving ? 1.2 : 2, p.moving ? .6 : .35);
+          legT.set(p, t + (p.moving ? .35 : 1.4 + Math.random()));
+        }
+        if (S.rain) { rainAcc += dt * 40 * S.rain * (Q === 0 ? .4 : 1); while (rainAcc > 1) { rainAcc--; rp.userData.spawn(me.x + (Math.random() - .5) * 360, me.z - Math.random() * 380 + 60, 2.5 + Math.random() * 2, .6, .4); } }
+      });
     }
     if (S.sea) {
       const nt = tex.waternormals.clone(); nt.needsUpdate = true; nt.repeat.set(40, 20); own(nt);
@@ -358,6 +384,7 @@ async function start(HW) {
       foam.position.set(0, 1.6, S.shore - 4); world.add(foam); anim.push(t => { foam.position.z = S.shore - 6 + Math.sin(t * .9) * 8; foam.material.opacity = .35 + .25 * Math.sin(t * .9 + 1); });
       const wet = new THREE.Mesh(geo(new THREE.PlaneGeometry(9000, 40).rotateX(-Math.PI / 2)), own(new THREE.MeshStandardMaterial({ color: 0x3a2e20, transparent: true, opacity: .35, roughness: .3, depthWrite: false })));
       wet.position.set(0, .15, S.shore + 14); world.add(wet);
+      const br = breakers(S.shore, 2.1); world.add(br); anim.push(t => br.userData.tick(t));
     }
     if (S.field) {
       const f = new THREE.Mesh(geo(new THREE.CircleGeometry(178, 96).rotateX(-Math.PI / 2)), std({ map: fieldTex, roughness: .95 })); f.position.y = .3; f.receiveShadow = true; world.add(f);
@@ -635,6 +662,7 @@ async function start(HW) {
       let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
       rec.wrap.position.set(p.x, 0, p.z);
+      if (p.me) rec.wrap.visible = HW.view !== 'fpp';
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
       else if (p.me) { /* keep */ }
@@ -679,7 +707,7 @@ async function start(HW) {
     const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (curL || LOOK.trek).hemi[2] * (1 + fl * 2.5);
     if (palms) for (const [g, list, name] of palms) { if (!g) continue; const parts = models[name].meshes; g.children.forEach((im, pi) => { list.forEach((t, i) => { tmpQ.setFromAxisAngle(UPY, t.ry); swayQ.setFromAxisAngle(XAX, Math.sin(t3 * 1.7 + t.p) * .06 + .05); tmpQ.premultiply(swayQ); tmpS.setScalar(t.s); tmpV.set(t.x, 0, t.z); tmpM.compose(tmpV, tmpQ, tmpS).multiply(parts[pi].matrix); im.setMatrixAt(i, tmpM); }); im.instanceMatrix.needsUpdate = true; }); }
     for (const f of anim) f(t3, dt);
-    const ps = HW.H * renderer.getPixelRatio() * .9; for (const o of fxs) o.userData.tick(t3, cam, ps, me);
+    const ps = HW.H * renderer.getPixelRatio() * .9; for (const o of fxs) o.userData.tick(t3, cam, ps, me, dt);
     updatePeople(dt);
     // range rings
     const ry = waterY + .25;

@@ -79,6 +79,8 @@ STR.hi.st = {
 };
 STR.en.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + scroll to zoom in · pinch on a trackpad';
 STR.hi.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + स्क्रॉल से ज़ूम करें · ट्रैकपैड पर पिंच करें';
+STR.en.view = { fpp: 'FPP', tpp: 'TPP', toF: 'Switch to first-person view', toT: 'Switch to third-person view' };
+STR.hi.view = { fpp: 'FPP', tpp: 'TPP', toF: 'अपनी आँखों से देखें (फ़र्स्ट-पर्सन)', toT: 'पीछे से देखें (थर्ड-पर्सन)' };
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
 STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
 STR.en.dropNo = 'No spare phones: tap one to pick it up'; STR.hi.dropNo = 'कोई फ़ालतू फ़ोन नहीं: उठाने के लिए किसी पर टैप करें';
@@ -147,7 +149,9 @@ let walkie = null, sosUntil = 0, hover = null, introDone = false, dragged = fals
 const done = new Set();
 let fly = null, flyAt = 0, distBase = 330; // fly: the page below is scrolled, the camera tours the place for that section
 let R3 = null; // the realistic 3D renderer (assets/world3d.js) plugs in here; without it the world is drawn on this canvas
-const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3, zoom: 1, look: 0 };
+const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3, zoom: 1, look: 0, view: 'tpp', fpitch: .04 };
+try { if (localStorage.getItem('hc-view') === 'fpp') cam.view = 'fpp'; } catch (e) { /* private mode */ }
+const fpp = () => cam.view === 'fpp' && !fly;
 const ZMIN = .12, ZMAX = 1.7;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -402,15 +406,15 @@ function update(dt) {
   }
 
   // camera follows you; drag turns it all the way round; a slow drift keeps it alive
-  const k = Math.min(1, dt * 3);
+  const k = fpp() ? 1 : Math.min(1, dt * 3); // first person: the camera is your eyes, no lag
   cam.x += (me.x - cam.x) * k; cam.z += (me.z - cam.z) * k;
-  const drift = reduce ? 0 : Math.sin(time * .08) * .07;
+  const drift = reduce || fpp() ? 0 : Math.sin(time * .08) * .07;
   cam.yaw += (cam.uyaw + drift - cam.yaw) * Math.min(1, dt * 6);
   // zoomed in, the camera comes down towards eye level and looks at faces, not feet
-  const zin = fly ? 0 : clamp((1 - cam.zoom) / .8, 0, 1);
-  cam.pitch += ((fly ? .46 : cam.upitch * (1 - zin * .55)) - cam.pitch) * Math.min(1, dt * 3);
-  cam.dist += ((fly ? distBase * 1.3 : distBase * cam.zoom) - cam.dist) * Math.min(1, dt * 4);
-  cam.look += (PH * .75 * zin - cam.look) * Math.min(1, dt * 4);
+  const zin = fly ? 0 : clamp((1 - cam.zoom) / .8, 0, 1), eye = fpp();
+  cam.pitch += ((fly ? .46 : eye ? cam.fpitch : cam.upitch * (1 - zin * .55)) - cam.pitch) * Math.min(1, dt * (eye ? 8 : 3));
+  cam.dist += ((fly ? distBase * 1.3 : eye ? .5 : distBase * cam.zoom) - cam.dist) * Math.min(1, dt * (eye ? 6 : 4));
+  cam.look += ((eye ? PH * .93 : PH * .75 * zin) - cam.look) * Math.min(1, dt * (eye ? 6 : 4));
   if (fly && !reduce) {
     cam.uyaw += dt * .07;
     // keep the mesh busy while people read: a message hops every few seconds
@@ -876,6 +880,7 @@ function drawObj(ob, v) {
 
 function drawPerson(p, v) {
   if (p.relay) { drawRelay(p, v); return; }
+  if (p.me && fpp()) { p.hand = { x: p.x, z: p.z }; return; }
   const s = v.s * PH / 58 * (p.kid ? .68 : 1), X = v.x, Y = v.y;
   if (X < -80 || X > W + 80) return;
   const inMesh = p.inMesh, moving = p.moving;
@@ -1133,6 +1138,7 @@ addEventListener('keydown', e => {
   if (c === '+' || c === '=') { zoomBy(.8); return; }
   if (c === '-' || c === '_') { zoomBy(1.25); return; }
   if (c === 'r' && !e.repeat) { dropPhone(); return; }
+  if (c === 'c' && !e.repeat) { setView(cam.view === 'fpp' ? 'tpp' : 'fpp'); return; }
   if (c === 'escape' && peek) { peekClose(); return; }
   if (c === 'q' || c === 'z') { cam.uyaw += c === 'q' ? -.12 : .12; hint = 0; return; }
   if (c === 'e' && !e.repeat) { if (near) openPlace(near.id); return; }
@@ -1161,7 +1167,7 @@ function hit(px, py) {
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 let down = null;
 /* zoom: ctrl/cmd + scroll or trackpad pinch, two-finger pinch on phones, + and - keys */
-function zoomBy(f) { if (fly) return; cam.zoom = clamp(cam.zoom * f, ZMIN, ZMAX); hint = 0; zoomTip = 0; }
+function zoomBy(f) { if (fly) return; if (cam.view === 'fpp') { if (f > 1) setView('tpp'); return; } cam.zoom = clamp(cam.zoom * f, ZMIN, ZMAX); hint = 0; zoomTip = 0; }
 let zoomTip = 0, zoomTipShown = false;
 const wsec = cv.closest('.world');
 wsec?.addEventListener('wheel', e => {
@@ -1181,7 +1187,7 @@ cv.addEventListener('pointermove', e => {
 });
 ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; }));
 cv.addEventListener('pointerdown', e => {
-  if (touches.size > 1) return; down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, id: e.pointerId }; dragged = false;
+  if (touches.size > 1) return; down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, fpitch: cam.fpitch, id: e.pointerId }; dragged = false;
   // hold on a person to see their phone
   clearTimeout(peekTimer); const h = hit(down.x, down.y);
   if (h && !h.relay && !story) peekTimer = setTimeout(() => { if (down && !dragged) { peekFired = true; peekOpen(h); } }, 480);
@@ -1199,6 +1205,17 @@ function dropPhone() {
 }
 function pickUp(p) { people.splice(people.indexOf(p), 1); tone(780, .08, 'sine', .04); tone(520, .1, 'sine', .04, .08); say(people[0], T('picked'), CREAM, 1.8); }
 $('dropBtn')?.addEventListener('click', dropPhone);
+function setView(v) {
+  cam.view = v; try { localStorage.setItem('hc-view', v); } catch (e) { /* private mode */ }
+  if (v === 'fpp') { cam.fpitch = .04; cam.zoom = 1; } viewUi(); tone(v === 'fpp' ? 660 : 440, .06, 'sine', .04);
+}
+function viewUi() {
+  const b = $('viewBtn'); if (!b) return; const t = T('view');
+  b.textContent = cam.view === 'fpp' ? t.fpp : t.tpp; b.setAttribute('aria-pressed', String(cam.view === 'fpp'));
+  b.setAttribute('aria-label', cam.view === 'fpp' ? t.toT : t.toF); b.title = b.getAttribute('aria-label') + ' (C)';
+}
+$('viewBtn')?.addEventListener('click', () => setView(cam.view === 'fpp' ? 'tpp' : 'fpp'));
+viewUi();
 function peekOpen(p) {
   peek = { p }; hover = p; tone(880, .05, 'sine', .04); buzz(15);
   $('quest').hidden = true; const box = $('peek'); box.hidden = false; peekRender();
@@ -1249,7 +1266,8 @@ cv.addEventListener('pointermove', e => {
     if (!dragged && Math.hypot(dx, dy) > 8) { dragged = true; hint = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } }
     if (dragged) {
       cam.uyaw = down.yaw + dx * .005;
-      if (e.pointerType === 'mouse') cam.upitch = clamp(down.pitch + dy * .003, .14, .95);
+      if (fpp()) cam.fpitch = clamp(down.fpitch + dy * .003, -.35, .7);
+      else if (e.pointerType === 'mouse') cam.upitch = clamp(down.pitch + dy * .003, .14, .95);
       cv.style.cursor = 'grabbing'; return;
     }
   }
@@ -1523,7 +1541,7 @@ addEventListener('resize', resize);
 S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
 { const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
 if (new URLSearchParams(location.search).get('story') === 'meera') setTimeout(storyStart, 900);
-document.addEventListener('hc-lang', () => { envUi(); if (peek) peekRender();
+document.addEventListener('hc-lang', () => { envUi(); viewUi(); if (peek) peekRender();
   todChip(); if (story) { story.m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; storyRender(); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop; } });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
@@ -1531,6 +1549,7 @@ requestAnimationFrame(frame);
 // for automated checks
 // the 3D renderer reads the world through this
 window.__hcWorld = {
+  get view() { return fpp() ? 'fpp' : 'tpp'; },
   get S() { return S; }, get scene() { return scene; }, get people() { return people; }, get rings() { return rings; }, get hover() { return hover; },
   get time() { return time; }, get flash() { return flash; }, get C() { return C; }, get FW() { return FW; }, get UP() { return UP; },
   get F() { return F; }, get CY() { return CY; }, get W() { return W; }, get H() { return H; }, get PH() { return PH; }, get dpr() { return dpr; }, get walkie() { return walkie; },
@@ -1550,5 +1569,5 @@ function setFly(id) {
   const a = Math.atan2(me.x - pl.x, me.z - pl.z), t = { x: pl.x + Math.sin(a) * 24, z: pl.z + Math.cos(a) * 24 }; keepIn(t);
   me.tx = t.x; me.tz = t.z; goTo = null; flyAt = time + 1.2;
 }
-window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, dropPhone, peekOpen, peekClose, envSet, get env() { return env; }, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
+window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, setView, get view() { return cam.view; }, dropPhone, peekOpen, peekClose, envSet, get env() { return env; }, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();
