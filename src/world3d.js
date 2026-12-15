@@ -17,10 +17,10 @@ const BASE = new URL('./3d/', import.meta.url).href;
 const params = new URLSearchParams(location.search);
 const FORCE = params.get('3d') === 'force';
 let saved = null; try { saved = localStorage.getItem('hc-3d'); } catch (e) { /* private mode */ }
-if (params.get('3d') === 'off' || saved === 'off') throw 0; // visitor chose the lite world
+// the visitor chose the lite world, or
 // on data saver or a slow connection, keep the light drawn world unless the visitor turns 3D on
 const conn = navigator.connection || {};
-if (!FORCE && saved !== 'on' && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || ''))) throw 0;
+const SKIP = params.get('3d') === 'off' || saved === 'off' || (!FORCE && saved !== 'on' && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '')));
 
 /* ---------- how much the device can take ---------- */
 const coarse = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
@@ -258,9 +258,10 @@ async function start(HW) {
   }
 
   /* --- building a scene from the same description the drawn world uses --- */
+  let curL = null;
   function build(S) {
     clearWorld();
-    const L = LOOK[HW.scene] || LOOK.trek, PH = HW.PH;
+    const L = curL = Object.assign({}, LOOK[HW.scene] || LOOK.trek, S.look || {}), PH = HW.PH;
     const fogC = new THREE.Color(S.fogC[0] / 255, S.fogC[1] / 255, S.fogC[2] / 255);
     scene3.fog = new THREE.Fog(fogC, 380, L.night ? 2600 : 3400);
     const st = S.sky.slice(0, 4); while (st.length < 4) st.push(st[st.length - 1]);
@@ -605,7 +606,7 @@ async function start(HW) {
     const Ld = sun.userData.L; sun.target.position.set(me.x, 0, me.z); sun.position.set(me.x + Ld.x * 600, Ld.y * 600, me.z + Ld.z * 600);
     const sc = sun.shadow.camera, ext = Q === 2 ? 260 : 200; if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 10; sc.far = 1400; sc.updateProjectionMatrix(); }
     // lightning
-    const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (LOOK[HW.scene] || LOOK.trek).hemi[2] * (1 + fl * 2.5);
+    const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (curL || LOOK.trek).hemi[2] * (1 + fl * 2.5);
     if (palms) for (const [g, list, name] of palms) { if (!g) continue; const parts = models[name].meshes; g.children.forEach((im, pi) => { list.forEach((t, i) => { tmpQ.setFromAxisAngle(UPY, t.ry); swayQ.setFromAxisAngle(XAX, Math.sin(t3 * 1.7 + t.p) * .06 + .05); tmpQ.premultiply(swayQ); tmpS.setScalar(t.s); tmpV.set(t.x, 0, t.z); tmpM.compose(tmpV, tmpQ, tmpS).multiply(parts[pi].matrix); im.setMatrixAt(i, tmpM); }); im.instanceMatrix.needsUpdate = true; }); }
     for (const f of anim) f(t3, dt);
     updatePeople(dt);
@@ -674,4 +675,4 @@ function boot() {
   const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300));
   if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 }
-boot();
+if (!SKIP) boot();

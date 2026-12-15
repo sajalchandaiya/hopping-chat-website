@@ -15,11 +15,13 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const lang = () => (window.HC && window.HC.lang === 'hi' ? 'hi' : 'en');
+const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* optional */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* none */ } };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const STR = {
   en: {
-    rail: { hero: 'The world', try: 'Try the app', reach: 'How far', features: 'Features', compare: 'Why Hopping', faq: 'Questions', get: 'Get the app' },
+    rail: { hero: 'The world', try: 'Try the app', reach: 'How far', features: 'Features', journey: 'Life of a message', play: 'Play and plan', compare: 'Why Hopping', faq: 'Questions', get: 'Get the app' },
     railL: 'Sections of this page',
     play: 'Tap to try', close: 'Close demo',
     radar: ['Priya · 1 hop', 'Rohan · 2 hops', 'Meera · 1 hop', 'Kabir · 3 hops', 'Dev · 2 hops'], radarN: n => `${n} people found`,
@@ -31,11 +33,12 @@ const STR = {
     reachHint: 'Tip: drag the line to spread people out',
     dLeft: 'Normal phone', dRight: 'Hopping Chat', dNoSvc: 'No service', dMsg: 'Where are you? We are at the gate', dFail: 'Not delivered', dOk: 'Delivered · 3 hops',
     dHint: 'Drag the divider', dL: 'Compare: drag to show more of Hopping Chat or of a normal phone',
+    shake: '📳 Shake to send', shakeOn: '📳 Shake your phone now', shakeNo: 'Motion is not available here',
     qHi: 'Hi! I am Hopping. Tap a question below and I will answer.', qMore: 'All questions and answers', qTitle: 'Ask Hopping', qAgain: 'Ask again',
     gFriend: "Friend's phone", gYou: 'Your phone', gShare: 'Share the app offline', gSending: n => `Sending over Bluetooth · ${n}%`, gDone: 'Installed ✓', gHi: 'Say hi', gHiMsg: 'Hi! It works 🎉', gAgain: 'Again',
   },
   hi: {
-    rail: { hero: 'दुनिया', try: 'ऐप आज़माएँ', reach: 'कितनी दूर', features: 'फ़ीचर', compare: 'Hopping क्यों', faq: 'सवाल', get: 'ऐप पाएँ' },
+    rail: { hero: 'दुनिया', try: 'ऐप आज़माएँ', reach: 'कितनी दूर', features: 'फ़ीचर', journey: 'मैसेज का सफ़र', play: 'खेलें और प्लान करें', compare: 'Hopping क्यों', faq: 'सवाल', get: 'ऐप पाएँ' },
     railL: 'इस पेज के हिस्से',
     play: 'टैप करके आज़माएँ', close: 'डेमो बंद करें',
     radar: ['प्रिया · 1 हॉप', 'रोहन · 2 हॉप', 'मीरा · 1 हॉप', 'कबीर · 3 हॉप', 'देव · 2 हॉप'], radarN: n => `${n} लोग मिले`,
@@ -47,6 +50,7 @@ const STR = {
     reachHint: 'सुझाव: लोगों को दूर करने के लिए लाइन को खींचें',
     dLeft: 'आम फ़ोन', dRight: 'Hopping Chat', dNoSvc: 'नेटवर्क नहीं', dMsg: 'कहाँ हो? हम गेट पर हैं', dFail: 'नहीं पहुँचा', dOk: 'पहुँच गया · 3 हॉप',
     dHint: 'बीच की लाइन खींचें', dL: 'तुलना: Hopping Chat या आम फ़ोन को ज़्यादा दिखाने के लिए खींचें',
+    shake: '📳 हिलाकर भेजें', shakeOn: '📳 अब फ़ोन हिलाएँ', shakeNo: 'यहाँ मोशन उपलब्ध नहीं है',
     qHi: 'नमस्ते! मैं Hopping हूँ। नीचे कोई सवाल टैप करें।', qMore: 'सभी सवाल और जवाब', qTitle: 'Hopping से पूछें', qAgain: 'फिर से पूछें',
     gFriend: 'दोस्त का फ़ोन', gYou: 'आपका फ़ोन', gShare: 'ऐप ऑफ़लाइन शेयर करें', gSending: n => `ब्लूटूथ से भेज रहे हैं · ${n}%`, gDone: 'इंस्टॉल हो गया ✓', gHi: 'हाय बोलें', gHiMsg: 'हाय! यह चलता है 🎉', gAgain: 'फिर से',
   },
@@ -63,7 +67,7 @@ function beep(f = 660, d = .08, type = 'sine', v = .05) {
 
 /* ---------- 1. the tour: the world stays behind the page ---------- */
 const wsec = $('.world'), root = document.documentElement;
-const IDS = ['try', 'reach', 'features', 'compare', 'faq', 'get'];
+const IDS = ['try', 'reach', 'features', 'journey', 'compare', 'play', 'faq', 'get'];
 const secs = IDS.map(id => document.getElementById(id));
 const rail = el('nav', 'rail'); rail.setAttribute('aria-label', T('railL'));
 const railBtns = ['hero', ...IDS].map(id => {
@@ -189,12 +193,28 @@ const DEMOS = {
     const b = el('button', 'demo-btn sos', T('sHold')); b.type = 'button'; const n = el('div', 'demo-note', ''), big = el('div', 'count', ''); box.append(big, b, n);
     let hold, iv, left = 0;
     const reset = msg => { clearTimeout(hold); clearInterval(iv); left = 0; big.textContent = ''; b.textContent = T('sHold'); b.classList.remove('on'); if (msg) n.textContent = msg; };
-    const start = () => { left = 3; big.textContent = '3'; b.textContent = T('sCancel'); b.classList.add('on'); n.textContent = T('sIn'); beep(880, .1, 'square', .03);
-      iv = setInterval(() => { left--; if (left > 0) { big.textContent = String(left); beep(880, .1, 'square', .03); } else { clearInterval(iv); big.textContent = 'SOS'; n.textContent = T('sSent'); b.textContent = T('sHold'); b.classList.remove('on'); box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 900); for (let i = 0; i < 4; i++) setTimeout(() => beep(i % 2 ? 660 : 880, .2, 'square', .025), i * 220); } }, 900); };
-    b.addEventListener('pointerdown', () => { if (left > 0) { reset(T('sCancelled')); return; } b.classList.add('arm'); hold = setTimeout(() => { b.classList.remove('arm'); start(); }, 700); });
+    const start = () => { buzz([60, 80, 60]); left = 3; big.textContent = '3'; b.textContent = T('sCancel'); b.classList.add('on'); n.textContent = T('sIn'); beep(880, .1, 'square', .03);
+      iv = setInterval(() => { left--; if (left > 0) { big.textContent = String(left); beep(880, .1, 'square', .03); } else { clearInterval(iv); big.textContent = 'SOS'; n.textContent = T('sSent'); buzz([200, 100, 200, 100, 400]); b.textContent = T('sHold'); b.classList.remove('on'); box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 900); for (let i = 0; i < 4; i++) setTimeout(() => beep(i % 2 ? 660 : 880, .2, 'square', .025), i * 220); } }, 900); };
+    b.addEventListener('pointerdown', () => { if (left > 0) { reset(T('sCancelled')); award('calm'); return; } b.classList.add('arm'); hold = setTimeout(() => { b.classList.remove('arm'); start(); }, 700); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { b.classList.remove('arm'); clearTimeout(hold); }));
-    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (left > 0) reset(T('sCancelled')); else start(); } });
-    return () => reset();
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (left > 0) { reset(T('sCancelled')); award('calm'); } else start(); } });
+    // shake to send, like the app: phones with a motion sensor only
+    let onMotion = null;
+    if (window.DeviceMotionEvent && matchMedia('(pointer:coarse)').matches) {
+      const sh = el('button', 'demo-btn ghost shake', T('shake')); sh.type = 'button'; box.appendChild(sh);
+      let hits = [];
+      onMotion = e => {
+        const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+        const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = Date.now();
+        if (g > 24) { hits = hits.filter(t => now - t < 900); hits.push(now); if (hits.length >= 3 && left === 0) { hits = []; start(); } }
+      };
+      sh.addEventListener('click', async () => {
+        try { if (DeviceMotionEvent.requestPermission && (await DeviceMotionEvent.requestPermission()) !== 'granted') { n.textContent = T('shakeNo'); return; } }
+        catch (err) { n.textContent = T('shakeNo'); return; }
+        addEventListener('devicemotion', onMotion); sh.textContent = T('shakeOn'); sh.disabled = true; buzz(30);
+      });
+    }
+    return () => { reset(); if (onMotion) removeEventListener('devicemotion', onMotion); };
   },
   map(box) {
     const { c, g, fit } = canvasIn(box, 170), n = el('div', 'demo-note', T('mDrag')); box.appendChild(n);
@@ -291,7 +311,7 @@ if (faqList) {
       if (asked.has(i)) return;
       const c = el('button', 'chip', q); c.type = 'button';
       c.addEventListener('click', () => {
-        if (busy) return; busy = true; asked.add(i); bubble(q, true); chipsRender(); beep(700, .05);
+        if (busy) return; busy = true; asked.add(i); if (asked.size >= 3) award('curious'); bubble(q, true); chipsRender(); beep(700, .05);
         const dots = el('div', 'qb typing'); for (let k = 0; k < 3; k++) dots.appendChild(el('i')); log.appendChild(dots); log.scrollTop = 1e6;
         setTimeout(() => { dots.remove(); bubble(a, false); beep(520, .06); busy = false; }, reduce ? 200 : 650 + Math.min(1400, a.length * 8));
       });
@@ -334,6 +354,87 @@ if (steps) {
     B.sc.append(icon, ok, hi); beep(990, .1);
   }
   renders.push(idle);
+}
+
+/* ---------- play and plan: the story starts in the world above ---------- */
+$('#pStory')?.addEventListener('click', () => {
+  const w = $('#top'); if (!w) return;
+  w.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  setTimeout(() => window.__world && window.__world.storyStart && window.__world.storyStart(), reduce ? 50 : 700);
+});
+
+/* ---------- life of a message: scroll the steps, the picture follows ---------- */
+const jy = $('#jyC');
+if (jy) {
+  const items = $$('.jy-steps li'), g = jy.getContext('2d');
+  let prog = 0, shown = 0, raf = 0, seen = false, last = -1;
+  const css = v => getComputedStyle(root).getPropertyValue(v).trim();
+  function measure() {
+    // how far through the steps: 0 at the first, 6 past the last
+    const mid = innerHeight * .55; let p = 0;
+    items.forEach((li, i) => { const r = li.getBoundingClientRect(); if (r.top < mid) p = i + Math.min(1, (mid - r.top) / Math.max(1, r.height)); });
+    prog = Math.min(5.999, p);
+    const s = Math.floor(prog);
+    if (s !== last) { last = s; items.forEach((li, i) => li.classList.toggle('on', i === s)); if (s === 5 && !seen) { seen = true; award('reader'); } }
+  }
+  const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  function draw() {
+    raf = 0;
+    shown += (prog - shown) * (reduce ? 1 : .12);
+    const r = jy.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height;
+    if (jy.width !== Math.round(w * d)) { jy.width = Math.round(w * d); jy.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const ink = css('--ink') || '#ECE9DC', sub = css('--sub') || '#A3AA90', ln = css('--ln') || '#30372A', acc = css('--acc') || ACC;
+    const s = Math.floor(shown), f = shown - s, y = h * .52, R = Math.min(w * .14, 100);
+    // phones: you, two strangers, the walker, Priya
+    const walkIn = s < 4 ? 0 : s === 4 ? ease(Math.min(1, f * 1.6)) : 1;
+    const N = [
+      { x: w * .08, y, t: lang() === 'hi' ? 'आप' : 'You', c: acc },
+      { x: w * .28, y, t: '?', c: sub }, { x: w * .46, y, t: '?', c: sub },
+      { x: w * .7, y: y + (1 - walkIn) * h * .5, t: '?', c: sub, a: walkIn },
+      { x: w * .92, y, t: lang() === 'hi' ? 'प्रिया' : 'Priya', c: '#7A5A9E' },
+    ];
+    // range circles of phones holding the message
+    const holder = s < 2 ? 0 : s === 2 ? (f < .5 ? 1 : 2) : s === 3 ? 2 : s === 4 ? (f < .65 ? 2 : 3) : 4;
+    for (let i = 0; i <= Math.min(holder, 3); i++) { const n = N[i]; g.strokeStyle = acc; g.globalAlpha = i === holder ? .55 : .15; g.setLineDash([5, 6]); g.beginPath(); g.arc(n.x, n.y, R, 0, 7); g.stroke(); }
+    g.setLineDash([]); g.globalAlpha = 1;
+    // links between phones that are in range
+    for (let i = 0; i < 4; i++) { const a = N[i], b = N[i + 1]; const dd = Math.hypot(b.x - a.x, b.y - a.y); if (dd > R * 1.02 || (b.a === 0)) continue; g.strokeStyle = ln; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    if (s === 3 || (s === 4 && walkIn < .9)) { const a = N[2], b = N[4]; g.strokeStyle = css('--sos') || RED; g.globalAlpha = .7; g.setLineDash([3, 6]); g.beginPath(); g.moveTo(a.x + 16, a.y); g.lineTo(b.x - 16, b.y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.fillStyle = css('--sos') || RED; g.font = '600 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(lang() === 'hi' ? 'बहुत दूर' : 'too far', (a.x + b.x) / 2, a.y - 10); }
+    // phones
+    N.forEach((n, i) => {
+      g.globalAlpha = n.a === undefined ? 1 : Math.max(.15, n.a);
+      g.fillStyle = css('--s2') || '#242A1C'; g.strokeStyle = n.c; g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect ? g.roundRect(n.x - 13, n.y - 22, 26, 44, 6) : g.rect(n.x - 13, n.y - 22, 26, 44); g.fill(); g.stroke();
+      g.fillStyle = i === 0 || i === 4 ? ink : sub; g.font = '600 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(n.t, n.x, n.y + 42);
+      g.globalAlpha = 1;
+    });
+    // the message: where it is now
+    let mx, my;
+    if (s <= 1) { mx = N[0].x; my = y - 48; }
+    else if (s === 2) { const k = ease(f < .5 ? f * 2 : (f - .5) * 2), a = f < .5 ? N[0] : N[1], b = f < .5 ? N[1] : N[2]; mx = a.x + (b.x - a.x) * k; my = y - 48 - Math.sin(k * Math.PI) * 26; }
+    else if (s === 3) { mx = N[2].x; my = y - 48; }
+    else if (s === 4) { if (f < .65) { mx = N[2].x; my = y - 48; } else { const k = ease((f - .65) / .35); const a = N[2], b = N[3]; mx = a.x + (b.x - a.x) * k; my = (y - 48) - Math.sin(k * Math.PI) * 26; } }
+    else { const k = ease(Math.min(1, f * 2)); const a = N[3], b = N[4]; mx = a.x + (b.x - a.x) * k; my = (y - 48) - Math.sin(k * Math.PI) * 26; }
+    const locked = !(s === 0 || (s === 1 && f < .35) || (s === 5 && f > .55));
+    const text = locked ? (s >= 2 && s < 5 ? '9f#Qa·x2@…' : '🔒 9f#Qa·x2@…') : (lang() === 'hi' ? '6 बजे गेट पर मिलो' : 'Meet at the gate at 6');
+    g.font = '600 13px "Space Grotesk",Mukta,sans-serif';
+    const tw = g.measureText(text).width + 22, bx = Math.max(6, Math.min(w - tw - 6, mx - tw / 2));
+    g.fillStyle = locked ? '#1C2016' : acc; g.strokeStyle = acc; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect ? g.roundRect(bx, my - 15, tw, 30, 10) : g.rect(bx, my - 15, tw, 30); g.fill(); g.stroke();
+    g.fillStyle = locked ? '#FFB067' : '#1A1206'; g.textAlign = 'left'; g.fillText(text, bx + 11, my + 5);
+    // small captions per step
+    g.textAlign = 'center'; g.fillStyle = sub; g.font = '500 13px Mukta,sans-serif';
+    if (s === 2) { const n = N[f < .5 ? 1 : 2]; g.fillText(lang() === 'hi' ? '🔒 पढ़ नहीं सकता' : "🔒 can't read it", n.x, n.y + 62); }
+    if (s === 3) { g.font = '22px sans-serif'; g.fillText('⏳', N[2].x, y - 84); }
+    if (s === 4 && walkIn > .9) { g.fillText(lang() === 'hi' ? 'क्या है? · क्या चाहिए?' : 'what do you have? · what do you need?', (N[2].x + N[3].x) / 2, y + 74); }
+    if (s === 5 && f > .55) { const k = ease(Math.min(1, (f - .55) / .45)); const x = N[4].x + (N[0].x - N[4].x) * k; g.fillStyle = css('--pos') || '#9BD35A'; g.font = '700 15px "Space Grotesk",sans-serif'; g.fillText('✓✓', x, y + 74); }
+    if (Math.abs(prog - shown) > .002) raf = requestAnimationFrame(draw);
+  }
+  const kick = () => { measure(); if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+  document.addEventListener('hc-lang', kick); new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  kick();
 }
 
 /* ---------- on phones the quest card stays small; tap it for the hint ---------- */

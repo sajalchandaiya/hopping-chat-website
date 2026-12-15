@@ -55,7 +55,55 @@ const STR = {
   },
 };
 const lang = () => (window.HC && window.HC.lang === 'hi' ? 'hi' : 'en');
+STR.en.st = {
+  btn: '▶ Story: find Meera', t: 'Find Meera', k: 'STORY',
+  s: ['Meera got separated from you at the mela. The network is jammed. Tap Meera (pink pin) to send her a message.',
+      'She replied! But she cannot see you in this crowd. Open the radar to find her.',
+      'Follow the arrow and the radar. Walk to Meera: drag the ground, use the arrows, or tap where to go.'],
+  radar: 'Open radar', send: 'Send to Meera', btnStop: '■ End story', reply: 'I\'m near a stall, can\'t see you!', found: 'Found you! 🎉', walk: 'Walk closer: no one in between yet.',
+  win: (s, h) => `You found Meera in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'}, with zero bars.`,
+  again: 'Play again', share: 'Share', back: 'Back to the world', copied: 'Link copied', stop: 'End story',
+  shareT: (s, h) => `I found Meera at a jammed mela in ${s} s, ${h} hops, no signal. Can you beat it?`,
+  away: m => `Meera · ${m} m`,
+};
+STR.hi.st = {
+  btn: '▶ कहानी: मीरा को ढूँढें', t: 'मीरा को ढूँढें', k: 'कहानी',
+  s: ['मेले में मीरा आपसे बिछड़ गई। नेटवर्क जाम है। मैसेज भेजने के लिए मीरा (गुलाबी पिन) पर टैप करें।',
+      'उसका जवाब आया! पर भीड़ में वह आपको देख नहीं पा रही। उसे ढूँढने के लिए रडार खोलें।',
+      'तीर और रडार के पीछे चलें। मीरा तक जाएँ: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+  radar: 'रडार खोलें', send: 'मीरा को भेजें', btnStop: '■ कहानी बंद करें', reply: 'मैं एक दुकान के पास हूँ, तुम दिख नहीं रहे!', found: 'मिल गए! 🎉', walk: 'पास जाइए: बीच में अभी कोई नहीं।',
+  win: (s, h) => `आपने ${s} सेकंड में मीरा को ढूँढ लिया। पहला मैसेज ${h} हॉप में पहुँचा, बिना सिग्नल के।`,
+  again: 'फिर से खेलें', share: 'शेयर करें', back: 'दुनिया में लौटें', copied: 'लिंक कॉपी हो गया', stop: 'कहानी बंद करें',
+  shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के मीरा को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
+  away: m => `मीरा · ${m} मी`,
+};
+STR.en.tod = { day: '☀️ Daytime on the trail · your local time', dusk: '🌇 Dusk on the trail · your local time', night: '🌙 Night on the trail · your local time' };
+STR.hi.tod = { day: '☀️ रास्ते पर दिन · आपके समय के हिसाब से', dusk: '🌇 रास्ते पर शाम · आपके समय के हिसाब से', night: '🌙 रास्ते पर रात · आपके समय के हिसाब से' };
 const T = k => STR[lang()][k];
+const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* badges are optional */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* no vibration here */ } };
+/* the trek follows your clock: day, dusk or night where you are (?tod=day|dusk|night to try) */
+const HOUR = (() => { const q = new URLSearchParams(location.search).get('tod'); return q === 'day' ? 12 : q === 'dusk' ? 18 : q === 'night' ? 23 : new Date().getHours(); })();
+const TOD = HOUR >= 7 && HOUR < 16 ? 'day' : (HOUR >= 16 && HOUR < 19) || (HOUR >= 5 && HOUR < 7) ? 'dusk' : 'night';
+function applyTod(sc) {
+  sc.tod = TOD;
+  if (TOD === 'day') {
+    sc.sky = [[0, '#2F5F92'], [.55, '#6F9CC4'], [.86, '#B9CCD4'], [1, '#E4DCC4']];
+    sc.sun = { x: 900, y: 2700, z: -4200, c: '#FFF8E8', glow: 'rgba(255,244,214,' };
+    sc.L = [-.35, .85, .4]; sc.amb = .62; sc.dif = .6; sc.fogC = [170, 186, 196]; sc.stars = [];
+    sc.gFar = '#6E6248'; sc.gNear = '#2C3320';
+    ['#6C7A92', '#55626E', '#3C4636'].forEach((c, i) => { if (sc.layers[i]) sc.layers[i].col = c; });
+    sc.look = { sun: '#fff4e0', sunI: 3.6, hemi: ['#d4e4f4', '#5a5040', 2.1], night: 0 };
+  } else if (TOD === 'night') {
+    sc.sky = [[0, '#05070F'], [.55, '#0C1226'], [.86, '#18203A'], [1, '#262E48']];
+    sc.sun = null; sc.moon = { x: -1200, y: 1500, z: -4000 };
+    sc.L = [.3, .5, .6]; sc.amb = .38; sc.dif = .3; sc.fogC = [20, 24, 38];
+    sc.gFar = '#262A30'; sc.gNear = '#0F120E';
+    ['#20253A', '#191D2C', '#131510'].forEach((c, i) => { if (sc.layers[i]) sc.layers[i].col = c; });
+    sc.look = { sun: '#a8bcff', sunI: .75, hemi: ['#3e4c76', '#121418', .8], night: 1 };
+  }
+}
+
 
 /* ---------- state ---------- */
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -237,7 +285,7 @@ function sos() {
   sosUntil = time + 9;
   const me = people[0];
   ring(me.x, me.z, RED, 420, 1.6); ring(me.x, me.z, RED, 260, 1.2);
-  siren();
+  siren(); buzz([200, 100, 200, 100, 400]);
   const { d } = bfs(); let maxH = 0;
   for (const [p, h] of d) {
     if (p.me) continue; maxH = Math.max(maxH, h);
@@ -248,7 +296,7 @@ function sos() {
 }
 function walkieStart() {
   if (walkie) return;
-  walkie = { start: time, next: 0 }; say(people[0], T('talking'), ACC, 99); staticOn(true);
+  walkie = { start: time, next: 0 }; say(people[0], T('talking'), ACC, 99); staticOn(true); buzz(25);
   $('aWalk')?.classList.add('live');
 }
 function walkieEnd() {
@@ -259,7 +307,7 @@ function walkieEnd() {
   if (dur < .25) return;
   const { d } = bfs(); let any = false;
   for (const [p, h] of d) { if (p.me) continue; any = true; later(h * .3, () => { say(p, `${T('heard')} · 0:0${Math.max(1, Math.round(dur))}`, ACC, 2.4); ring(p.x, p.z, ACC, 30); }); }
-  if (any) complete('walkie'); else say(people[0], T('noRoute'));
+  if (any) { complete('walkie'); award('walkie'); } else say(people[0], T('noRoute'));
 }
 
 /* ---------- quests ---------- */
@@ -270,6 +318,7 @@ function complete(id) {
   for (let i = 0; i < 3; i++) later(i * .12, () => ring(me.x, me.z, ACC, 25 + i * 18, .9));
   tone(660, .1, 'sine', .06); tone(990, .16, 'sine', .05, .1);
   renderQuest();
+  if (ORDER.every(k => done.has(k))) award('quests');
 }
 function renderQuest() {
   const q = T('q'), i = ORDER.findIndex(id => !done.has(id));
@@ -348,7 +397,8 @@ function update(dt) {
         packets.splice(j, 1);
         const hops = pk.path.length - 1, r = T('replies');
         later(.25, () => say(n, r[(Math.random() * r.length) | 0], CREAM, 2.8));
-        if (pk.kind !== 'auto') { complete('hi'); if (hops >= 3) complete('far'); }
+        if (pk.kind !== 'auto') { complete('hi'); if (hops >= 3) complete('far'); if (hops >= 5) award('relay'); buzz(15); }
+        if (story && n === story.m && pk.kind !== 'auto') storyReached(hops);
       } else ring(n.x, n.z, CREAM, RANGE, .9, 'flash'); // the relay's own range
     }
   }
@@ -358,6 +408,7 @@ function update(dt) {
   bubbles = bubbles.filter(b => b.until > time);
   for (let i = events.length - 1; i >= 0; i--) if (events[i].at <= time) { const e = events.splice(i, 1)[0]; e.fn(); }
   if (scene === 'mela' && soundOn && Math.random() < dt * .35) bell();
+  if (story && story.step === 2 && dist(me, story.m) < 20) storyWin();
 }
 
 /* ---------- scenery (built once per scene, all in metres) ---------- */
@@ -490,6 +541,7 @@ function build(s) {
     sc.layers = [ringLayer(r, 2000, 20, 60, '#111622', 50)];
   }
   for (const p of sc.places) { o.push({ k: 'kiosk', x: p.x, z: p.z, p }); solid(p.x - 7, p.z - 7, p.x + 7, p.z + 7); }
+  if (s === 'trek') applyTod(sc);
   return sc;
 }
 
@@ -955,6 +1007,7 @@ function overlay(d, prev, dt) {
   cx.globalAlpha = 1;
 
   if (hover && !hover.me) { const v = P(hover.x, PH * 1.3, hover.z); if (v) pill(v.x, v.y - 4, T('who')(hover.name, d.get(hover) || 0, Math.round(dist(hover, me))), 'rgba(246,239,227,.95)', '#1C2016', 12); }
+  if (story) storyDraw(me, d);
   if (hint > 0 && introDone && !fly) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
   drawWeather(dt);
 }
@@ -1093,12 +1146,139 @@ if (wb) {
   wb.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') walkieEnd(); });
   wb.addEventListener('contextmenu', e => e.preventDefault());
 }
-document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('click', () => {
-  if (scene === b.dataset.scene) return;
-  scene = b.dataset.scene;
-  document.querySelectorAll('.w-scenes button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces();
-}));
+function setScene(id) {
+  if (scene === id) return;
+  if (story) storyEnd();
+  scene = id;
+  document.querySelectorAll('.w-scenes button').forEach(x => { const on = x.dataset.scene === id; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces(); seenScene(); todChip();
+}
+document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('click', () => setScene(b.dataset.scene)));
+function seenScene() {
+  let v = []; try { v = JSON.parse(localStorage.getItem('hc-scenes') || '[]'); } catch (e) { v = []; }
+  if (!v.includes(scene)) { v.push(scene); try { localStorage.setItem('hc-scenes', JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  if (v.length >= 7) award('explorer');
+}
+function todChip() {
+  const c = $('wTod'); if (!c) return;
+  c.hidden = scene !== 'trek'; c.textContent = T('tod')[TOD];
+}
+
+/* ---------- story: find Meera at the mela ---------- */
+let story = null;
+const PINK = '#E4407A';
+function storyStart() {
+  if (fly) return;
+  if (scene !== 'mela') setScene('mela'); else { populate(); }
+  if (story) storyEnd();
+  const me = people[0];
+  // Meera: the person furthest along the mesh, so the message has to hop
+  const { d } = bfs(); let m = null, best = -1;
+  for (const [p, h] of d) { if (p.me) continue; const sc = h * 1000 + dist(p, me); if (sc > best && dist(p, me) > RANGE * 1.6) { best = sc; m = p; } }
+  if (!m) for (const p of people) if (!p.me && (!m || dist(p, me) > dist(m, me))) m = p;
+  m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; m.meera = 1; m.still = true; m.pause = 1e9; m.col = PINK; m.help = 0;
+  story = { step: 0, t0: time, m, hops: 0 };
+  $('quest').hidden = true; $('story').hidden = false; storyRender();
+  $('storyBtn')?.setAttribute('aria-pressed', 'true'); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop;
+}
+function storyEnd() {
+  if (!story) return;
+  if (story.m) { story.m.meera = 0; story.m.pause = 2; story.m.still = false; }
+  story = null; $('story').hidden = true; $('quest').hidden = false;
+  $('storyBtn')?.setAttribute('aria-pressed', 'false'); if ($('storyBtn')) $('storyBtn').textContent = T('st').btn;
+}
+function storyReached(hops) {
+  if (!story || story.step !== 0) return;
+  story.hops = hops; story.step = 1;
+  later(.4, () => { if (story) say(story.m, T('st').reply, PINK, 3.6); });
+  storyRender();
+}
+function storyWin() {
+  const st = story, secs = Math.max(1, Math.round(time - st.t0));
+  st.step = 3; st.secs = secs;
+  const me = people[0];
+  st.m.tx = st.m.x; st.m.tz = st.m.z; say(st.m, T('st').found, PINK, 4);
+  for (let i = 0; i < 4; i++) later(i * .15, () => { ring(me.x, me.z, PINK, 30 + i * 22, 1); ring(st.m.x, st.m.z, ACC, 20 + i * 16, 1); });
+  tone(660, .12, 'sine', .06); tone(880, .12, 'sine', .06, .12); tone(1320, .2, 'sine', .05, .24); buzz([40, 60, 40, 60, 120]);
+  award('hero'); if (secs < 30) award('speedy');
+  storyRender();
+}
+function storyRender() {
+  const box = $('story'); if (!box || !story) return;
+  const t = T('st');
+  box.textContent = '';
+  const top = document.createElement('div'); top.className = 'st-top';
+  const k = document.createElement('small'); k.textContent = story.step < 3 ? `${t.k} ${story.step + 1}/3` : `${t.k} ✓`;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'st-x'; x.textContent = '✕'; x.setAttribute('aria-label', t.stop); x.onclick = storyEnd;
+  top.append(k, x);
+  const h = document.createElement('b'); h.textContent = t.t;
+  const p = document.createElement('p'); p.textContent = story.step < 3 ? t.s[story.step] : t.win(story.secs, story.hops);
+  box.append(top, h, p);
+  if (story.step === 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b ghost'; b.textContent = t.send; b.onclick = () => send(story.m); box.appendChild(b); }
+  if (story.step === 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b'; b.textContent = t.radar; b.onclick = () => { story.step = 2; storyRender(); }; box.appendChild(b); setTimeout(() => b.focus({ preventScroll: true }), 50); }
+  if (story.step === 2) { const c = document.createElement('canvas'); c.className = 'st-radar'; c.width = 300; c.height = 300; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Radar'); box.appendChild(c); story.radar = c; }
+  if (story.step === 3) {
+    const row = document.createElement('div'); row.className = 'st-row';
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'st-b'; a.textContent = t.again; a.onclick = storyStart;
+    const s = document.createElement('button'); s.type = 'button'; s.className = 'st-b ghost'; s.textContent = t.share; s.onclick = () => storyShare(s);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b ghost'; b.textContent = t.back; b.onclick = storyEnd;
+    row.append(a, s, b); box.appendChild(row);
+  }
+}
+function storyShare(btn) {
+  const t = T('st'), url = location.origin + location.pathname + '?story=meera', text = t.shareT(story.secs, story.hops);
+  if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {});
+  else navigator.clipboard?.writeText(text + ' ' + url).then(() => { btn.textContent = t.copied; });
+}
+function storyDraw(me, d) {
+  const m = story.m, t = T('st'), md = Math.round(dist(me, m));
+  // a pin over Meera, always
+  const v = P(m.x, PH * 1.55, m.z), label = '📍 ' + (story.step >= 2 ? t.away(md) : m.name);
+  if (v && v.x > 40 && v.x < W - 40 && v.y > 60 && v.y < H - 40) pill(v.x, v.y - 10 * U, label, PINK, '#fff', 12.5);
+  else {
+    // off screen: a marker on the edge, pointing her way
+    const dx = m.x - me.x, dz = m.z - me.z, fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+    const sx = dx * RT.x + dz * RT.z, sy = -(dx * fx + dz * fz), a = Math.atan2(sy, sx);
+    const cx0 = W / 2, cy0 = H * .55, k = Math.min((W / 2 - 70) / Math.abs(Math.cos(a) || 1e-6), (H * .35) / Math.abs(Math.sin(a) || 1e-6));
+    const x = cx0 + Math.cos(a) * k, y = cy0 + Math.sin(a) * k;
+    pill(x, y, (Math.cos(a) < 0 ? '◀ ' : '') + label + (Math.cos(a) >= 0 ? ' ▶' : ''), PINK, '#fff', 12.5);
+  }
+  if (story.step === 2) {
+    // an arrow on the ground pointing to her
+    const dx = m.x - me.x, dz = m.z - me.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, px = -uz, pz = ux;
+    const pulse = reduce ? 0 : Math.sin(time * 5) * 2;
+    const at = (a, s) => P(me.x + ux * a + px * s, .3, me.z + uz * a + pz * s);
+    const q = [at(10 + pulse, -2.2), at(24 + pulse, -2.2), at(24 + pulse, -5.5), at(34 + pulse, 0), at(24 + pulse, 5.5), at(24 + pulse, 2.2), at(10 + pulse, 2.2)];
+    if (q.every(Boolean)) { cx.fillStyle = 'rgba(228,64,122,.9)'; cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; pathOf(q, true); cx.fill(); cx.stroke(); }
+    radarDraw(me, d);
+  }
+}
+function radarDraw(me, d) {
+  const c = story.radar; if (!c || !c.isConnected) return;
+  const g = c.getContext('2d'), w = c.width, R = w / 2 - 10, SC = R / (RANGE * 3);
+  g.clearRect(0, 0, w, w); g.save(); g.translate(w / 2, w / 2);
+  g.fillStyle = '#10140E'; g.beginPath(); g.arc(0, 0, R + 8, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,122,26,.35)'; g.lineWidth = 1.5;
+  for (let i = 1; i <= 3; i++) { g.beginPath(); g.arc(0, 0, RANGE * i * SC, 0, 7); g.stroke(); }
+  if (!reduce) { const a = time * 2; const gr = g.createConicGradient ? g.createConicGradient(a, 0, 0) : null; if (gr) { gr.addColorStop(0, 'rgba(255,122,26,.28)'); gr.addColorStop(.12, 'rgba(255,122,26,0)'); gr.addColorStop(1, 'rgba(255,122,26,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); } }
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  for (const p of people) {
+    if (p.me) continue;
+    const dx = p.x - me.x, dz = p.z - me.z, rx = (dx * RT.x + dz * RT.z) * SC, ry = -(dx * fx + dz * fz) * SC;
+    const far = Math.hypot(rx, ry) > R; if (far && !p.meera) continue;
+    const k = far ? R / Math.hypot(rx, ry) : 1;
+    g.fillStyle = p.meera ? PINK : d.has(p) ? '#FF7A1A' : 'rgba(236,233,220,.35)';
+    g.beginPath(); g.arc(rx * k, ry * k, p.meera ? 9 : 5, 0, 7); g.fill();
+    if (p.meera) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+  }
+  g.fillStyle = '#FFF4E8'; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 7); g.lineTo(0, 3); g.lineTo(-7, 7); g.closePath(); g.fill();
+  g.restore();
+  g.fillStyle = '#ECE9DC'; g.font = '600 20px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center';
+  const h = d.get(story.m);
+  g.fillText(`${Math.round(dist(me, story.m))} ${T('m')}${h ? ` · ${h} ${lang() === 'hi' ? 'हॉप' : 'hops'}` : ''}`, w / 2, w - 4);
+}
+$('storyBtn')?.addEventListener('click', () => { if (story) storyEnd(); else storyStart(); });
+$('storyTool')?.addEventListener('click', () => { if (story) storyEnd(); else storyStart(); });
 
 /* ---------- places: each part of the site is somewhere in the world ---------- */
 let openId = null, holder = null, shownNear = null;
@@ -1182,7 +1362,10 @@ function frame(ts) {
 }
 new IntersectionObserver(es => { for (const e of es) { visible = e.isIntersecting; active = e.intersectionRatio > .5; } }, { threshold: [0, .5, 1] }).observe(cv);
 addEventListener('resize', resize);
-S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces();
+S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
+{ const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
+if (new URLSearchParams(location.search).get('story') === 'meera') setTimeout(storyStart, 900);
+document.addEventListener('hc-lang', () => { todChip(); if (story) { story.m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; storyRender(); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop; } });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
 
@@ -1207,5 +1390,5 @@ function setFly(id) {
   const a = Math.atan2(me.x - pl.x, me.z - pl.z), t = { x: pl.x + Math.sin(a) * 24, z: pl.z + Math.cos(a) * 24 }; keepIn(t);
   me.tx = t.x; me.tz = t.z; goTo = null; flyAt = time + 1.2;
 }
-window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
+window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();

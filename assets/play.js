@@ -1,0 +1,258 @@
+/* Build the chain: a puzzle about mesh range.
+ * Place phones so a message can hop from you to your friend. Each phone reaches
+ * 100 m; in a crowd about half that; no signal through concrete; no phones in water.
+ * The fewest phones for every level is worked out by a search on a 10 m grid,
+ * so "par" is always reachable. Progress stays on this device.
+ */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RANGE = 100, CROWD = 55;
+let lang = localStorage.getItem('hc-lang') || ((navigator.languages || [navigator.language || 'en']).some(l => /^hi\b/i.test(l)) ? 'hi' : 'en');
+const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* optional */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* none */ } };
+
+const STR = {
+  en: {
+    h: 'Build the chain', lead: 'Place phones so your message can hop to your friend. Use as few as you can.',
+    rules: ['Each phone reaches 100 m.', 'In a crowd, bodies absorb the signal: about 55 m.', 'No signal through concrete walls.', 'Phones cannot stand in water.'],
+    tap: 'Tap to place a phone. Tap one again to remove it, or drag it.', you: 'You', friend: 'Priya',
+    used: (n, p) => `${n} phone${n === 1 ? '' : 's'} · par ${p}`, level: n => `Level ${n}`,
+    reset: 'Clear', hint: 'Show me', next: 'Next level', retry: 'Try for fewer', share: 'Share', copied: 'Link copied',
+    win: (n, p) => n < p ? `Connected with ${n}. You beat par (${p})!` : n === p ? `Connected with ${n}, exactly par. Perfect.` : `Connected with ${n}. Par is ${p}: can you use fewer?`,
+    shown: 'Here is one way with the fewest phones.', bad: 'Not there: water, wall or edge.',
+    max: n => `That's all ${n} phones. Move or remove one.`, all: 'You solved every level. You are a mesh master.',
+    shareT: (name, n) => `I connected "${name}" with ${n} phones in Build the chain. No signal needed.`,
+    levels: 'Levels', back: 'Back to the world', pick: 'Choose a level',
+    names: ['Open field', 'Across the river', 'Mela crowd', 'City blackout', 'Flood rooftops', 'Mountain pass', 'Stadium exit', 'Desert crossing'],
+    tips: ['Space phones up to 100 m apart in a straight line.', 'Phones cannot stand in the river, but signal crosses it.', 'Through the crowd range drops. Is going round cheaper?', 'Concrete blocks signal. Follow the streets.', 'The water is everywhere. Only rooftops are dry.', 'The ridge blocks signal. Find the pass.', 'The stands are concrete. Use the gates.', 'A long, empty road. Every phone counts.'],
+  },
+  hi: {
+    h: 'चेन बनाएँ', lead: 'फ़ोन ऐसे रखें कि आपका मैसेज हॉप करके दोस्त तक पहुँचे। जितने कम हो सकें उतने।',
+    rules: ['हर फ़ोन 100 मीटर तक पहुँचता है।', 'भीड़ में शरीर सिग्नल सोख लेते हैं: लगभग 55 मीटर।', 'कंक्रीट की दीवार के पार सिग्नल नहीं जाता।', 'फ़ोन पानी में नहीं रखे जा सकते।'],
+    tap: 'फ़ोन रखने के लिए टैप करें। हटाने के लिए दोबारा टैप करें, या खींचें।', you: 'आप', friend: 'प्रिया',
+    used: (n, p) => `${n} फ़ोन · पार ${p}`, level: n => `लेवल ${n}`,
+    reset: 'साफ़ करें', hint: 'दिखाओ', next: 'अगला लेवल', retry: 'कम में करें', share: 'शेयर करें', copied: 'लिंक कॉपी हुआ',
+    win: (n, p) => n < p ? `${n} फ़ोन से जुड़ गया। आपने पार (${p}) को हरा दिया!` : n === p ? `${n} फ़ोन से जुड़ गया, बिल्कुल पार। शानदार।` : `${n} फ़ोन से जुड़ गया। पार ${p} है: क्या कम में हो सकता है?`,
+    shown: 'सबसे कम फ़ोन वाला एक तरीका यह है।', bad: 'यहाँ नहीं: पानी, दीवार या किनारा।',
+    max: n => `सभी ${n} फ़ोन लग गए। कोई हटाएँ या खिसकाएँ।`, all: 'आपने हर लेवल हल कर लिया। आप मेश मास्टर हैं।',
+    shareT: (name, n) => `मैंने "चेन बनाएँ" में "${name}" को ${n} फ़ोन से जोड़ा। सिग्नल की ज़रूरत नहीं।`,
+    levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें',
+    names: ['खुला मैदान', 'नदी के पार', 'मेले की भीड़', 'शहर में ब्लैकआउट', 'बाढ़ में छतें', 'पहाड़ी दर्रा', 'स्टेडियम से बाहर', 'रेगिस्तान पार'],
+    tips: ['सीधी लाइन में 100 मीटर तक की दूरी पर फ़ोन रखें।', 'नदी में फ़ोन नहीं रख सकते, पर सिग्नल पार जाता है।', 'भीड़ में रेंज घटती है। क्या घूमकर जाना सस्ता है?', 'कंक्रीट सिग्नल रोकता है। गलियों के साथ चलें।', 'हर तरफ़ पानी है। सिर्फ़ छतें सूखी हैं।', 'पहाड़ी सिग्नल रोकती है। दर्रा ढूँढें।', 'स्टैंड कंक्रीट के हैं। गेट से निकलें।', 'लंबी, खाली सड़क। हर फ़ोन गिना जाता है।'],
+  },
+};
+const T = k => STR[lang][k];
+
+/* metres; x right, y down */
+const LEVELS = [
+  { w: 600, h: 340, a: [80, 170], b: [450, 170] },
+  { w: 620, h: 360, a: [70, 180], b: [540, 180], water: [[260, 0, 340, 360]] },
+  { w: 660, h: 400, a: [60, 200], b: [600, 200], crowd: [[170, 40, 490, 360]] },
+  { w: 660, h: 430, a: [40, 215], b: [620, 215], walls: [[110, 0, 200, 175], [110, 255, 200, 430], [290, 80, 380, 350], [470, 0, 560, 175], [470, 255, 560, 430]] },
+  { w: 660, h: 420, a: [65, 210], b: [595, 210], water: [[0, 0, 660, 420]],
+    only: [[25, 170, 105, 250], [150, 110, 210, 170], [160, 270, 220, 330], [255, 190, 315, 250], [350, 100, 410, 160], [360, 280, 420, 340], [450, 200, 505, 255], [555, 170, 635, 250]] },
+  { w: 700, h: 420, a: [60, 340], b: [640, 80], walls: [[320, 0, 380, 165], [320, 235, 380, 420]] },
+  { w: 720, h: 460, a: [300, 230], b: [670, 230], walls: [[150, 90, 450, 110], [150, 350, 450, 370], [150, 110, 170, 200], [150, 260, 170, 350], [430, 110, 450, 350]], crowd: [[170, 110, 430, 350]] },
+  { w: 920, h: 300, a: [40, 150], b: [880, 150], walls: [[250, 60, 290, 240], [600, 60, 640, 240]] },
+];
+
+const inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+function segHitsRect(x1, y1, x2, y2, r) {
+  // Liang–Barsky clip: does the segment touch the rectangle's inside?
+  let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
+  const p = [-dx, dx, -dy, dy], q = [x1 - r[0], r[2] - x1, y1 - r[1], r[3] - y1];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return false; continue; }
+    const t = q[i] / p[i];
+    if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+  }
+  return t1 - t0 > 1e-6;
+}
+function linkRange(L, a, b) { const c = L.crowd || []; return c.some(r => inR(r, a[0], a[1]) || inR(r, b[0], b[1])) ? CROWD : RANGE; }
+function canLink(L, a, b) {
+  const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (d > linkRange(L, a, b)) return false;
+  for (const w of L.walls || []) if (segHitsRect(a[0], a[1], b[0], b[1], w)) return false;
+  return true;
+}
+function canPlace(L, x, y) {
+  if (x < 4 || y < 4 || x > L.w - 4 || y > L.h - 4) return false;
+  if (L.only) return L.only.some(r => inR(r, x, y));
+  if ((L.water || []).some(r => inR(r, x, y))) return false;
+  if ((L.walls || []).some(r => inR([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3], x, y))) return false;
+  return true;
+}
+/** Fewest phones, by breadth-first search over a 10 m grid. Returns the phones on one best path. */
+function solve(L) {
+  const pts = [L.a, L.b];
+  for (let x = 5; x < L.w; x += 10) for (let y = 5; y < L.h; y += 10) if (canPlace(L, x, y)) pts.push([x, y]);
+  const prev = new Int32Array(pts.length).fill(-1), seen = new Uint8Array(pts.length); seen[0] = 1; let q = [0];
+  while (q.length) {
+    const nq = [];
+    for (const i of q) for (let j = 1; j < pts.length; j++) {
+      if (seen[j] || Math.abs(pts[i][0] - pts[j][0]) > RANGE || Math.abs(pts[i][1] - pts[j][1]) > RANGE || !canLink(L, pts[i], pts[j])) continue;
+      seen[j] = 1; prev[j] = i; if (j === 1) { const path = []; let k = prev[1]; while (k > 0) { path.unshift(pts[k]); k = prev[k]; } return path; } nq.push(j);
+    }
+    q = nq;
+  }
+  return null;
+}
+
+/* ---------- state ---------- */
+const cv = $('#chain'), g = cv.getContext('2d');
+let last = null, li = 0, L = LEVELS[0], phones = [], par = 0, best = null, won = false, shown = false, hoverP = null, drag = null, msg = null, note = '', noteAt = 0, scale = 1, ox = 0, oy = 0, t = 0;
+let prog = {}; try { prog = JSON.parse(localStorage.getItem('hc-chain') || '{}') || {}; } catch (e) { prog = {}; }
+const save = () => { try { localStorage.setItem('hc-chain', JSON.stringify(prog)); } catch (e) { /* private mode */ } };
+const MAX = () => par + 4;
+
+function load(i) {
+  li = i; L = LEVELS[i]; phones = []; won = false; shown = false; msg = null; note = '';
+  best = L.best || (L.best = solve(L)); par = best ? best.length : 0;
+  history.replaceState(null, '', '?l=' + (i + 1));
+  fit(); ui(); levelsUi();
+}
+function chain() {
+  // breadth-first from you over placed phones; returns the path to Priya, or null, plus everything reached
+  const nodes = [L.a, ...phones, L.b], n = nodes.length, prev = new Array(n).fill(-1), seen = new Set([0]); const q = [0];
+  while (q.length) { const i = q.shift(); for (let j = 1; j < n; j++) if (!seen.has(j) && canLink(L, nodes[i], nodes[j])) { seen.add(j); prev[j] = i; q.push(j); } }
+  let path = null; if (seen.has(n - 1)) { path = []; let k = n - 1; while (k !== -1) { path.unshift(nodes[k]); k = prev[k]; } }
+  return { path, seen, nodes };
+}
+function check() {
+  const c = chain();
+  if (c.path && !won) {
+    won = true; msg = { path: c.path, i: 0, k: 0 };
+    const used = c.path.length - 2; // phones actually on the path
+    const stars = shown ? 1 : used <= par ? 3 : used === par + 1 ? 2 : 1;
+    prog[li] = Math.max(prog[li] || 0, stars); save(); buzz([30, 50, 30]);
+    const solved = Object.keys(prog).length;
+    if (solved >= 3) award('builder'); if (solved >= LEVELS.length) award('master');
+    last = { used, stars }; ui(); levelsUi();
+  } else if (!c.path && won) { won = false; msg = null; ui(); }
+}
+
+/* ---------- drawing ---------- */
+function fit() {
+  const box = cv.parentElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  const w = box.width, h = Math.min(innerHeight * .68, w * L.h / L.w);
+  scale = Math.min(w / L.w, h / L.h); ox = (w - L.w * scale) / 2; oy = 0;
+  cv.style.height = (L.h * scale) + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(L.h * scale * d);
+  g.setTransform(d, 0, 0, d, 0, 0);
+}
+const X = x => ox + x * scale, Y = y => oy + y * scale;
+function rect(r, fill, stroke) { g.fillStyle = fill; g.fillRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.strokeRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); } }
+function phone(p, col, label, big) {
+  const x = X(p[0]), y = Y(p[1]), s = big ? 1.25 : 1;
+  g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2;
+  g.beginPath(); g.roundRect ? g.roundRect(x - 7 * s, y - 12 * s, 14 * s, 24 * s, 4) : g.rect(x - 7 * s, y - 12 * s, 14 * s, 24 * s); g.fill(); g.stroke();
+  if (label) { g.fillStyle = '#ECE9DC'; g.font = '700 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(label, x, y + 30 * s); }
+}
+function draw() {
+  t += 1 / 60;
+  const w = cv.width / Math.min(2, devicePixelRatio || 1), h = cv.height / Math.min(2, devicePixelRatio || 1);
+  g.clearRect(0, 0, w, h);
+  rect([0, 0, L.w, L.h], '#1E2318');
+  g.strokeStyle = 'rgba(236,233,220,.05)'; g.lineWidth = 1;
+  for (let x = 0; x <= L.w; x += 50) { g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(L.h)); g.stroke(); }
+  for (let y = 0; y <= L.h; y += 50) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(L.w), Y(y)); g.stroke(); }
+  for (const r of L.water || []) { rect(r, '#1F4A66'); g.strokeStyle = 'rgba(170,210,235,.25)'; for (let y = r[1] + 12; y < r[3]; y += 22) { g.beginPath(); for (let x = r[0]; x <= r[2]; x += 6) { const yy = y + Math.sin((x + t * (reduce ? 0 : 30)) / 14) * 2.5; x === r[0] ? g.moveTo(X(x), Y(yy)) : g.lineTo(X(x), Y(yy)); } g.stroke(); } }
+  for (const r of L.only || []) rect(r, '#7A5338', '#A87652');
+  for (const r of L.crowd || []) { if (r[2] - r[0] < 1) continue; rect(r, 'rgba(201,162,39,.12)', 'rgba(201,162,39,.35)'); g.fillStyle = 'rgba(201,162,39,.4)'; for (let x = r[0] + 8; x < r[2]; x += 16) for (let y = r[1] + 8 + ((x / 16) % 2) * 6; y < r[3]; y += 16) { g.beginPath(); g.arc(X(x), Y(y), 2.2, 0, 7); g.fill(); } }
+  for (const r of L.walls || []) { rect(r, '#5A5E66', '#8A8E96'); }
+  // the ghost phone under the cursor and its reach
+  const c = chain();
+  if (hoverP && !drag && !won) { const ok = canPlace(L, hoverP[0], hoverP[1]); g.strokeStyle = ok ? 'rgba(255,122,26,.6)' : 'rgba(229,35,47,.6)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(X(hoverP[0]), Y(hoverP[1]), linkRange(L, hoverP, hoverP) * scale, 0, 7); g.stroke(); g.setLineDash([]); }
+  // reach of every phone that has the message
+  c.nodes.forEach((p, i) => { if (!c.seen.has(i) || i === c.nodes.length - 1) return; g.fillStyle = 'rgba(255,122,26,.06)'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), linkRange(L, p, p) * scale, 0, 7); g.fill(); });
+  // links
+  const N = c.nodes;
+  for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+    if (!canLink(L, N[i], N[j])) continue;
+    const on = c.seen.has(i) && c.seen.has(j), onPath = c.path && c.path.includes(N[i]) && c.path.includes(N[j]) && Math.abs(c.path.indexOf(N[i]) - c.path.indexOf(N[j])) === 1;
+    g.strokeStyle = onPath ? '#FF7A1A' : on ? 'rgba(255,122,26,.45)' : 'rgba(236,233,220,.25)'; g.lineWidth = onPath ? 3 : 1.6; g.setLineDash(onPath ? [] : [5, 6]);
+    g.beginPath(); g.moveTo(X(N[i][0]), Y(N[i][1])); g.lineTo(X(N[j][0]), Y(N[j][1])); g.stroke(); g.setLineDash([]);
+    const m = Math.round(Math.hypot(N[i][0] - N[j][0], N[i][1] - N[j][1]));
+    if (scale > .7 || onPath) { const mx = (X(N[i][0]) + X(N[j][0])) / 2, my = (Y(N[i][1]) + Y(N[j][1])) / 2; g.font = '600 11px "Space Grotesk",sans-serif'; const tw = g.measureText(m + ' m').width + 10; g.fillStyle = 'rgba(20,23,15,.85)'; g.fillRect(mx - tw / 2, my - 9, tw, 17); g.fillStyle = onPath ? '#FFB067' : '#ECE9DC'; g.textAlign = 'center'; g.fillText(m + ' m', mx, my + 4); }
+  }
+  phones.forEach((p, i) => phone(p, c.seen.has(i + 1) ? '#FF7A1A' : '#8A8F7A', ''));
+  phone(L.a, '#FF7A1A', T('you'), true); phone(L.b, '#9A6ACE', T('friend'), true);
+  // the message hopping along when connected
+  if (msg) {
+    msg.k += reduce ? 1 : .03; if (msg.k >= 1) { msg.k = 0; msg.i++; if (msg.i >= msg.path.length - 1) msg.i = 0; }
+    const A = msg.path[msg.i], B = msg.path[msg.i + 1], k = msg.k;
+    const x = X(A[0] + (B[0] - A[0]) * k), y = Y(A[1] + (B[1] - A[1]) * k) - Math.sin(k * Math.PI) * 14;
+    g.fillStyle = '#FF7A1A'; g.shadowColor = '#FF7A1A'; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.shadowBlur = 0;
+  }
+  if (note && t - noteAt < 2.4) { g.font = '600 14px "Space Grotesk",Mukta,sans-serif'; const tw = g.measureText(note).width + 24; g.fillStyle = 'rgba(20,23,15,.92)'; g.fillRect(w / 2 - tw / 2, 10, tw, 30); g.fillStyle = '#FFB067'; g.textAlign = 'center'; g.fillText(note, w / 2, 30); }
+  requestAnimationFrame(draw);
+}
+
+/* ---------- input ---------- */
+const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / scale, (e.clientY - r.top - oy) / scale]; };
+const near = p => phones.findIndex(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 16 / Math.min(1, scale));
+const say = s => { note = s; noteAt = t; };
+cv.addEventListener('pointerdown', e => {
+  if (won) return;
+  const p = at(e), i = near(p);
+  if (i >= 0) { drag = { i, moved: false, from: phones[i].slice() }; cv.setPointerCapture(e.pointerId); return; }
+  if (!canPlace(L, p[0], p[1])) { say(T('bad')); return; }
+  if (phones.length >= MAX()) { say(T('max')(MAX())); return; }
+  phones.push(p); buzz(10); ui(); check();
+});
+cv.addEventListener('pointermove', e => {
+  const p = at(e); hoverP = e.pointerType === 'mouse' ? p : null;
+  if (drag) { const d = Math.hypot(p[0] - drag.from[0], p[1] - drag.from[1]); if (d > 4) drag.moved = true; if (drag.moved && canPlace(L, p[0], p[1])) { phones[drag.i] = p; check(); } }
+});
+cv.addEventListener('pointerup', () => { if (drag && !drag.moved) { phones.splice(drag.i, 1); ui(); check(); } drag = null; });
+cv.addEventListener('pointerleave', () => { hoverP = null; });
+cv.style.touchAction = 'none';
+
+/* ---------- panel ---------- */
+function ui() {
+  const { used, stars } = last || { used: 0, stars: 0 };
+  $('#cName').textContent = `${T('level')(li + 1)} · ${T('names')[li]}`;
+  $('#cTip').textContent = shown ? T('shown') : T('tips')[li];
+  $('#cUsed').textContent = T('used')(phones.length, par);
+  const res = $('#cRes'); res.textContent = '';
+  if (won) {
+    const s = document.createElement('div'); s.className = 'c-stars'; s.setAttribute('aria-label', `${stars} / 3`); s.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    const p = document.createElement('p'); p.textContent = shown ? T('shown') : Object.keys(prog).length >= LEVELS.length && li === LEVELS.length - 1 ? T('all') : T('win')(used, par);
+    const row = document.createElement('div'); row.className = 'c-row';
+    if (li < LEVELS.length - 1) { const n = document.createElement('button'); n.className = 'btn pri'; n.type = 'button'; n.textContent = T('next'); n.onclick = () => load(li + 1); row.appendChild(n); setTimeout(() => n.focus({ preventScroll: true }), 60); }
+    const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = T('retry'); r.onclick = () => load(li); row.appendChild(r);
+    const sh = document.createElement('button'); sh.className = 'btn'; sh.type = 'button'; sh.textContent = T('share');
+    sh.onclick = () => { const url = location.origin + location.pathname + '?l=' + (li + 1), text = T('shareT')(T('names')[li], used); if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {}); else navigator.clipboard?.writeText(text + ' ' + url).then(() => { sh.textContent = T('copied'); }); };
+    row.appendChild(sh); res.append(s, p, row);
+  }
+}
+function levelsUi() {
+  const box = $('#cLevels'); box.textContent = '';
+  LEVELS.forEach((_, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'c-lv' + (i === li ? ' on' : '');
+    const st = prog[i] || 0; b.innerHTML = '';
+    const n = document.createElement('b'); n.textContent = i + 1; const s = document.createElement('small'); s.textContent = st ? '★'.repeat(st) : T('names')[i];
+    b.append(n, s); b.setAttribute('aria-label', `${T('level')(i + 1)}: ${T('names')[i]}${st ? ` · ${st}/3` : ''}`); if (i === li) b.setAttribute('aria-current', 'true');
+    b.onclick = () => load(i); box.appendChild(b);
+  });
+}
+function texts() {
+  document.documentElement.lang = lang;
+  $('#cH').textContent = T('h'); $('#cLead').textContent = T('lead'); $('#cHow').textContent = T('tap'); $('#cLvH').textContent = T('pick');
+  const ul = $('#cRules'); ul.textContent = ''; T('rules').forEach(r => { const l = document.createElement('li'); l.textContent = r; ul.appendChild(l); });
+  $('#cReset').textContent = T('reset'); $('#cHint').textContent = T('hint');
+  document.querySelectorAll('.tg button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  ui(); levelsUi();
+}
+$('#cReset').onclick = () => { phones = []; won = false; msg = null; shown = false; ui(); };
+$('#cHint').onclick = () => { if (!best) return; phones = best.map(p => p.slice()); shown = true; won = false; check(); };
+document.querySelectorAll('.tg button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('hc-lang', lang); texts(); });
+addEventListener('resize', fit);
+
+const q = +new URLSearchParams(location.search).get('l');
+load(q >= 1 && q <= LEVELS.length ? q - 1 : Math.min(LEVELS.length - 1, Object.keys(prog).length));
+texts();
+requestAnimationFrame(draw);
+window.__chain = { LEVELS, solve, canLink, canPlace, get par() { return par; }, get won() { return won; }, load, place: p => { phones.push(p); check(); }, get phones() { return phones; } };
+})();

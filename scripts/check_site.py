@@ -30,7 +30,7 @@ class Refs(HTMLParser):
         else:
             problems.append(f'unexpected </{tag}>')
 
-for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html')]:
+for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/**/*.html')]:
     text = page.read_text(encoding='utf-8')
     p = Refs(); p.feed(text)
     for r in p.refs:
@@ -48,7 +48,7 @@ for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html')]:
             problems.append(f'{page.name}: missing file {r}')
 
 # Privacy: the site must not point at the private app repo, builds or personal data.
-for f in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html'), *ROOT.glob('*.js'), *ROOT.glob('*.css')]:
+for f in [*ROOT.glob('*.html'), *ROOT.glob('blog/**/*.html'), *ROOT.glob('*.js'), *ROOT.glob('*.css')]:
     t = f.read_text(encoding='utf-8')
     if 'hopping-chat-offline' in t:
         problems.append(f'{f.name}: links to the private app repository')
