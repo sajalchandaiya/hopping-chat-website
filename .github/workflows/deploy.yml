@@ -32,7 +32,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -R *.html styles.css main.js assets .nojekyll _site/
+          cp -R *.html styles.css main.js assets .nojekyll robots.txt sitemap.xml manifest.webmanifest _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
