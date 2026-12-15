@@ -16,7 +16,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const lang = () => (window.HC && window.HC.lang === 'hi' ? 'hi' : 'en');
 const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* optional */ } };
-const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* none */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* none */ } };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const STR = {

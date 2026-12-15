@@ -9,6 +9,7 @@
  * Build: npm run build3d  (bundles three.js and this file into assets/world3d.js)
  */
 import * as THREE from 'three';
+import { rain, drift, fireworks, birds, makeComposer, MOOD } from './fx.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -191,6 +192,17 @@ async function start(HW) {
     renderer.shadowMap.enabled = Q > 0;
     const sz = Q === 2 ? 2048 : 1024; sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     renderer.setSize(HW.W, HW.H, false);
+    // glow on lights and a colour mood, on strong devices
+    if (Q === 2 && !post) { post = makeComposer(renderer, scene3, cam, HW.W, HW.H); applyMood(); }
+    if (Q < 2 && post) { post.comp.dispose(); post = null; }
+    if (post) { post.comp.setPixelRatio(renderer.getPixelRatio()); post.comp.setSize(HW.W, HW.H); }
+  }
+  let post = null, fxs = [], sunGlows = [], envRT = null;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  function applyMood() {
+    if (!post) return; const m = MOOD[HW.scene] || MOOD.trek, night = HW.S && HW.S.tod === 'night';
+    post.grade.uniforms.tint.value.setRGB(...m.tint); post.grade.uniforms.sat.value = m.sat; post.grade.uniforms.con.value = m.con; post.grade.uniforms.vig.value = m.vig;
+    post.bloom.strength = night ? .45 : m.bloom;
   }
 
   /* --- per-scene state --- */
@@ -204,7 +216,7 @@ async function start(HW) {
     disposables.forEach(d => d.dispose && d.dispose()); disposables.length = 0;
     world = new THREE.Group(); scene3.add(world);
     for (const k in houseMats) delete houseMats[k];
-    people3 = new Map(); ringPool = []; anim = []; occluders = []; hills = []; clouds = []; water = sea = palms = null; waterY = 0;
+    people3 = new Map(); ringPool = []; anim = []; fxs = []; sunGlows = []; occluders = []; hills = []; clouds = []; water = sea = palms = null; waterY = 0;
   }
 
   /** Many copies of one model in a few draw calls. */
@@ -263,7 +275,7 @@ async function start(HW) {
     clearWorld();
     const L = curL = Object.assign({}, LOOK[HW.scene] || LOOK.trek, S.look || {}), PH = HW.PH;
     const fogC = new THREE.Color(S.fogC[0] / 255, S.fogC[1] / 255, S.fogC[2] / 255);
-    scene3.fog = new THREE.Fog(fogC, 380, L.night ? 2600 : 3400);
+    scene3.fog = new THREE.Fog(fogC, S.tod === 'day' ? 700 : 380, L.night ? 2600 : S.tod === 'day' ? 6000 : 3400);
     const st = S.sky.slice(0, 4); while (st.length < 4) st.push(st[st.length - 1]);
     const u = sky.material.uniforms; ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => u[k].value.set(st[i][1])); u.p.value.set(st[0][0], st[1][0], st[2][0], st[3][0] + 1e-3);
     hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
@@ -300,7 +312,7 @@ async function start(HW) {
       const p = lights(pts, cs, 34, .6); p.material.fog = false; p.userData.sky = true; hills.push(p);
     }
     if (S.moon) { const m = glow(0, 0, 0, 380, 0xdde6ff); const d = new THREE.Vector3(S.moon.x, S.moon.y, S.moon.z).normalize().multiplyScalar(6500); m.userData.skyDir = d; hills.push(m); const core = glow(0, 0, 0, 120, 0xffffff); core.userData.skyDir = d; hills.push(core); }
-    if (S.sun) { const d = new THREE.Vector3(S.sun.x, S.sun.y, S.sun.z).normalize().multiplyScalar(6500); const a = glow(0, 0, 0, 1700, 0xffb070, .55); a.userData.skyDir = d; const b = glow(0, 0, 0, 320, 0xfff0d0); b.userData.skyDir = d; hills.push(a, b); }
+    if (S.sun) { const d = new THREE.Vector3(S.sun.x, S.sun.y, S.sun.z).normalize().multiplyScalar(6500); const a = glow(0, 0, 0, 1700, 0xffb070, .55); a.userData.skyDir = d; const b = glow(0, 0, 0, 320, 0xfff0d0); b.userData.skyDir = d; hills.push(a, b); sunGlows.push(a, b); }
     if (S.clouds) for (let i = 0; i < 16; i++) {
       const c = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: cloudTex, color: HW.scene === 'flood' ? 0x7e8a90 : 0x6e7880, transparent: true, opacity: .75, depthWrite: false, fog: false })));
       const a = Math.random() * 6.28, d = 1200 + Math.random() * 2500; c.position.set(Math.cos(a) * d, 650 + Math.random() * 500, Math.sin(a) * d); c.scale.set(1600, 700, 1); world.add(c); clouds.push(c);
@@ -424,7 +436,7 @@ async function start(HW) {
       const sparks = lights(sp, sc, 4, .8), sa = sparks.geometry.attributes.position;
       anim.push((t, dt) => { for (let i = 0; i < sa.count; i++) { let y = sa.getY(i) + dt * (14 + (i % 5) * 3); if (y > 60) y = 8; sa.setY(i, y); sa.setX(i, f.x + Math.sin(t * 2 + i) * (y - 8) * .15); } sa.needsUpdate = true; });
     }
-    if (HW.scene === 'mela') { warm.color.set(L.warm); warm.distance = 360; warm.intensity = 30000; anim.push(() => { const me = HW.people[0]; warm.position.set(me.x, 40, me.z); }); }
+    if (HW.scene === 'mela') { warm.color.set(L.warm); warm.distance = 360; warm.intensity = 12000; anim.push(() => { const me = HW.people[0]; warm.position.set(me.x, 40, me.z); }); }
     const stands = by('stand'); if (stands.length) addStands(stands);
     for (const f of by('flood')) addFloodlight(f);
     for (const k of by('kiosk')) addKiosk(k.p);
@@ -433,6 +445,26 @@ async function start(HW) {
     // rings on the ground: your range, the hovered person's, and the hop ripples
     rangeRing = ringMesh(); hoverRing = ringMesh();
     for (let i = 0; i < 30; i++) ringPool.push(ringMesh());
+
+    // weather and life
+    const sc = HW.scene, addFx = o => { if (!o) return; o.traverse(x => { if (x.geometry) x.geometry.userData.own = true; if (x.material) own(x.material); }); world.add(o); fxs.push(o); };
+    if (S.rain && !HW.reduce) addFx(rain(S.rain, S.wind, Q));
+    if (sc === 'desert' && !HW.reduce) addFx(drift('sand', glowTex, Q));
+    if (sc === 'trek' && S.tod === 'night') addFx(drift('fireflies', glowTex, Q));
+    if ((sc === 'mela' || sc === 'stadium') && !HW.reduce) {
+      // bursts ahead of the camera, low enough to be on screen
+      const f = fireworks(glowTex, Q, () => { const F = HW.FW, h = Math.hypot(F.x, F.z) || 1, d = 700; return { x: cam.position.x + F.x / h * d, z: cam.position.z + F.z / h * d, y: Math.max(60, cam.position.y + d * Math.tan(.33 - HW.cam.pitch)) }; }); f.userData.onBurst = () => { if (HW.boom) HW.boom(); }; addFx(f);
+    }
+    if (sc === 'trek' && S.tod !== 'night') addFx(birds(Q ? 9 : 5));
+    R3.rain = !!(S.rain && !HW.reduce);
+
+    // light bouncing off the scene's own sky, so metal and wet things reflect
+    const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(sky.geometry, sky.material));
+    const gnd = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col(L.tint).multiplyScalar(.35) })); gnd.position.y = -6; envScene.add(gnd);
+    if (envRT) envRT.dispose();
+    envRT = pmrem.fromScene(envScene, .02, .1, 20000); scene3.environment = envRT.texture; scene3.environmentIntensity = L.night ? .25 : .35;
+    gnd.geometry.dispose(); gnd.material.dispose();
+    applyMood();
   }
 
   function ringMesh() { const m = new THREE.Mesh(ringGeo, own(ringMaterial())); m.visible = false; m.renderOrder = 5; m.frustumCulled = false; world.add(m); return m; }
@@ -603,12 +635,14 @@ async function start(HW) {
     for (const h of hills) { if (h.userData.skyDir) h.position.copy(cam.position).add(h.userData.skyDir); else if (h.userData.sky) h.position.copy(cam.position); else h.position.set(HW.cam.x, 0, HW.cam.z * .3); }
     for (const c of clouds) { c.position.x += dt * (S.wind ? 14 : 5); if (c.position.x - cam.position.x > 3600) c.position.x -= 7200; }
     // sun and its shadows follow you
+    if (S.sunMoves) { sun.userData.L.set(S.L[0], Math.max(.35, S.L[1]), S.L[2]).normalize(); const d = new THREE.Vector3(S.sun.x, S.sun.y, S.sun.z).normalize().multiplyScalar(6500); for (const g of sunGlows) g.userData.skyDir.copy(d); }
     const Ld = sun.userData.L; sun.target.position.set(me.x, 0, me.z); sun.position.set(me.x + Ld.x * 600, Ld.y * 600, me.z + Ld.z * 600);
     const sc = sun.shadow.camera, ext = Q === 2 ? 260 : 200; if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 10; sc.far = 1400; sc.updateProjectionMatrix(); }
     // lightning
     const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (curL || LOOK.trek).hemi[2] * (1 + fl * 2.5);
     if (palms) for (const [g, list, name] of palms) { if (!g) continue; const parts = models[name].meshes; g.children.forEach((im, pi) => { list.forEach((t, i) => { tmpQ.setFromAxisAngle(UPY, t.ry); swayQ.setFromAxisAngle(XAX, Math.sin(t3 * 1.7 + t.p) * .06 + .05); tmpQ.premultiply(swayQ); tmpS.setScalar(t.s); tmpV.set(t.x, 0, t.z); tmpM.compose(tmpV, tmpQ, tmpS).multiply(parts[pi].matrix); im.setMatrixAt(i, tmpM); }); im.instanceMatrix.needsUpdate = true; }); }
     for (const f of anim) f(t3, dt);
+    const ps = HW.H * renderer.getPixelRatio() * .9; for (const o of fxs) o.userData.tick(t3, cam, ps, me);
     updatePeople(dt);
     // range rings
     const ry = waterY + .25;
@@ -623,7 +657,7 @@ async function start(HW) {
       const v = HW.P(o.x, 0, o.z), hide = !!(meV && v && v.d < meV.d - 25 && Math.abs(v.x - meV.x) < W * .28);
       if (hide !== !!o.faded) fade(o, hide);
     }
-    renderer.render(scene3, cam);
+    if (post) post.comp.render(dt); else renderer.render(scene3, cam);
     // keep an eye on the frame rate; step down, and in the end hand back to the drawn world
     const now = performance.now(); fpsN++; fpsT += now - last; last = now;
     if (fpsT > 3000) { const fps = fpsN * 1000 / fpsT; fpsN = 0; fpsT = 0; if (!FORCE && dt > 0 && document.visibilityState === 'visible') { if (fps < 28 && Q > 0) { Q--; setQuality(); } else if (fps < 20 && Q === 0) { if (++slow >= 2) stop(); } else slow = 0; } }
@@ -654,17 +688,28 @@ async function start(HW) {
       const sc = HW.scene;
       if (ready(sc)) { fadeMats.clear(); build(S); dom.style.opacity = '1'; return; }
       // not fetched yet: show the drawn world for a moment, then come back
-      dom.style.opacity = '0'; HW.plug(null);
+      dom.style.opacity = '0'; HW.plug(null); progress(sc);
       ensure(sc).then(() => { if (!stopped && HW.scene === sc) HW.plug(R3); }, () => {});
     },
     resize(w, h, dpr) { setQuality(); },
     frame(dt) { frame(dt); },
     get quality() { return Q; },
   };
+  /** A small "loading 3D" note with progress while a scene's files arrive. */
+  let chip = null;
+  function progress(sc) {
+    const need = [...CHARS_M, ...(NEEDS[sc] || [])];
+    if (!chip) { chip = document.createElement('div'); chip.className = 'w3d-load'; chip.setAttribute('aria-hidden', 'true'); host.appendChild(chip); }
+    const upd = () => { const n = need.filter(x => models[x] || tex[x]).length; chip.style.setProperty('--p', n / need.length); chip.textContent = (document.documentElement.lang === 'hi' ? '3D लोड हो रहा है' : 'Loading 3D') + ` · ${Math.round(n / need.length * 100)}%`; chip.hidden = n >= need.length || HW.scene !== sc; if (!chip.hidden) setTimeout(upd, 150); };
+    upd();
+  }
+  // fetch a scene's files as soon as someone points at its button
+  document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('pointerenter', () => { if (!conn.saveData) ensure(b.dataset.scene).catch(() => {}); }));
   setQuality();
   HW.plug(R3);
   requestAnimationFrame(() => { dom.style.transition = 'opacity .7s'; dom.style.opacity = '1'; });
   // on a fast desktop, quietly fetch the other scenes so switching is instant
+  if (Q === 1 && !conn.saveData && !/(^|-)2g|3g/.test(conn.effectiveType || '')) setTimeout(() => Object.keys(NEEDS).forEach(sc => ensure(sc).catch(() => {})), 25000);
   if (Q === 2 && !conn.saveData) setTimeout(() => Object.keys(NEEDS).forEach(sc => ensure(sc).catch(() => {})), 9000);
   window.__world3d = { get quality() { return Q; }, renderer, scene: scene3, camera: cam, get recs() { return people3; }, get people() { return people3.size; }, stop };
 }

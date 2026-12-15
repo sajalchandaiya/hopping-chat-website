@@ -11,7 +11,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RANGE = 100, CROWD = 55;
 let lang = localStorage.getItem('hc-lang') || ((navigator.languages || [navigator.language || 'en']).some(l => /^hi\b/i.test(l)) ? 'hi' : 'en');
 const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* optional */ } };
-const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* none */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* none */ } };
 
 const STR = {
   en: {

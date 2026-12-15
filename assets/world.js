@@ -83,12 +83,12 @@ STR.en.tod = { day: 'Daytime on the trail · your local time', dusk: 'Dusk on th
 STR.hi.tod = { day: 'रास्ते पर दिन · आपके समय के हिसाब से', dusk: 'रास्ते पर शाम · आपके समय के हिसाब से', night: 'रास्ते पर रात · आपके समय के हिसाब से' };
 const T = k => STR[lang()][k];
 const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* badges are optional */ } };
-const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* no vibration here */ } };
+const buzz = p => { try { if (navigator.vibrate && !reduce && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* no vibration here */ } };
 /* the trek follows your clock: day, dusk or night where you are (?tod=day|dusk|night to try) */
 const HOUR = (() => { const q = new URLSearchParams(location.search).get('tod'); return q === 'day' ? 12 : q === 'dusk' ? 18 : q === 'night' ? 23 : new Date().getHours(); })();
 const TOD = HOUR >= 7 && HOUR < 16 ? 'day' : (HOUR >= 16 && HOUR < 19) || (HOUR >= 5 && HOUR < 7) ? 'dusk' : 'night';
 function applyTod(sc) {
-  sc.tod = TOD;
+  sc.tod = TOD; sc.sunMoves = TOD !== 'night';
   if (TOD === 'day') {
     sc.sky = [[0, '#2F5F92'], [.55, '#6F9CC4'], [.86, '#B9CCD4'], [1, '#E4DCC4']];
     sc.sun = { x: 900, y: 2700, z: -4200, c: '#FFF8E8', glow: 'rgba(255,244,214,' };
@@ -415,6 +415,14 @@ function update(dt) {
   for (let i = events.length - 1; i >= 0; i--) if (events[i].at <= time) { const e = events.splice(i, 1)[0]; e.fn(); }
   if (scene === 'mela' && soundOn && Math.random() < dt * .35) bell();
   if (story && story.step === 2 && dist(me, story.m) < 20) storyWin();
+  // the trek's sun moves slowly: round the sky by day, sinking at dusk
+  if (S.sunMoves) {
+    if (!S.sun0) S.sun0 = { L: S.L.slice(), sun: { ...S.sun }, t: time };
+    const st = time - S.sun0.t, a = st * (S.tod === 'day' ? .004 : .0025), k = S.tod === 'dusk' ? Math.max(.3, 1 - st / 600) : 1, ca = Math.cos(a), sa = Math.sin(a);
+    const L0 = S.sun0.L, s0 = S.sun0.sun;
+    S.L = [L0[0] * ca - L0[2] * sa, L0[1] * k, L0[0] * sa + L0[2] * ca];
+    S.sun.x = s0.x * ca - s0.z * sa; S.sun.z = s0.x * sa + s0.z * ca; S.sun.y = s0.y * k;
+  }
 }
 
 /* ---------- scenery (built once per scene, all in metres) ---------- */
@@ -905,7 +913,7 @@ function drawPlaces() {
   }
 }
 function drawWeather(dt) {
-  if (S.rain) {
+  if (S.rain && !(R3 && R3.rain)) {
     cx.strokeStyle = 'rgba(200,214,230,.32)'; cx.lineWidth = 1; cx.beginPath();
     const n = Math.round(160 * S.rain), sl = S.wind ? 10 : 4;
     for (let i = 0; i < n; i++) { const x = ((i * 97.3 + (reduce ? 0 : time * 60 * (S.wind ? 3 : 1))) % (W + 80)) - 40, y = ((i * 57.7 + (reduce ? 0 : time * 900)) % (H + 40)) - 20; cx.moveTo(x, y); cx.lineTo(x - sl, y + 18); }
@@ -1405,6 +1413,7 @@ window.__hcWorld = {
   get time() { return time; }, get flash() { return flash; }, get C() { return C; }, get FW() { return FW; }, get UP() { return UP; },
   get F() { return F; }, get CY() { return CY; }, get W() { return W; }, get H() { return H; }, get PH() { return PH; }, get dpr() { return dpr; }, get walkie() { return walkie; },
   get near() { return near; }, cam, RANGE, reduce, canvas: cv, P,
+  boom() { if (soundOn && visible) { tone(70 + Math.random() * 40, .5, 'sine', .05); tone(900 + Math.random() * 600, .25, 'triangle', .012, .05); } },
   plug(r) { R3 = r; if (r) { r.build(S); r.resize(W, H, dpr); } $('q3d')?.setAttribute('aria-pressed', String(!!r)); },
 };
 document.dispatchEvent(new Event('hc-world'));

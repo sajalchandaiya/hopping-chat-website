@@ -44,7 +44,7 @@ function award(id) {
   got[id] = Date.now(); save();
   const i = document.createElement('span'); i.className = 'hc-ti'; i.textContent = b.icon;
   const w = document.createElement('span'); const s = document.createElement('small'); s.textContent = hi() ? 'नया बैज' : 'Badge earned'; const n = document.createElement('b'); n.textContent = b.name; w.append(s, n);
-  toast([i, w], 'badge'); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) {}
+  toast([i, w], 'badge'); try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([30, 40, 30]); } catch (e) {}
   document.dispatchEvent(new CustomEvent('hc-badge', { detail: id }));
   renderShelves(); return true;
 }

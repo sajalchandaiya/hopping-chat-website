@@ -477,3 +477,4 @@ html.tour .rail{opacity:1;pointer-events:auto}
 @media(max-width:760px){.hc-toasts{right:12px;left:12px;top:70px;align-items:center}}
 .world .story canvas.st-radar{position:static;inset:auto;width:150px;height:150px;z-index:auto;pointer-events:none}
 @media(max-width:760px){.world .story canvas.st-radar{width:110px;height:110px}.jy-steps li{justify-content:flex-end;min-height:78vh;padding-bottom:14vh}.jy-steps li:first-child{min-height:60vh}}
+.w3d-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,23,15,.82);color:#F6EFE3;font:600 13px 'Space Grotesk',Mukta;padding:8px 14px;border-radius:999px;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,rgba(255,122,26,.45) calc(var(--p,0)*100%),transparent 0)}
