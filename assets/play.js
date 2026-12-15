@@ -25,6 +25,10 @@ const STR = {
     max: n => `That's all ${n} phones. Move or remove one.`, all: 'You solved every level. You are a mesh master.',
     shareT: (name, n) => `I connected "${name}" with ${n} phones in Build the chain. No signal needed.`,
     levels: 'Levels', back: 'Back to the world', pick: 'Choose a level',
+    ed: { make: '✏️ Make your own', makeS: 'Draw a puzzle, share the link', title: 'Your puzzle', tools: 'Tools', a: 'Move you', b: 'Move Priya', wall: 'Wall', water: 'Water', crowd: 'Crowd', erase: 'Erase',
+      how: 'Pick a tool, then drag on the board to draw. Tap with Erase to remove. Play it to test, then Share sends the whole puzzle inside the link.',
+      play: 'Play it', clear: 'Clear all', exit: 'Back to levels', noWay: 'No route is possible yet. Remove a wall or some water.', shared: 'A puzzle someone made', tip: 'Made by a player and shared by link. Can you match par?', remix: 'Edit a copy',
+      shareT: n => `I made a Hopping Chat puzzle. I did it with ${n} phones; can you?` },
     dailyB: "📅 Today's puzzle", dailyN: d => `Today's puzzle · ${d}`, dailyTip: 'A new puzzle every day, the same for everyone. Come back tomorrow to keep your streak.', streak: n => n > 1 ? `Streak: ${n} days in a row.` : 'Streak started!', streakS: n => `${n}-day streak`, dailyShare: (d, n, s) => `Hopping Chat daily puzzle, ${d}: ${n} phones ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`,
     names: ['Open field', 'Across the river', 'Mela crowd', 'City blackout', 'Flood rooftops', 'Mountain pass', 'Stadium exit', 'Desert crossing'],
     tips: ['Space phones up to 100 m apart in a straight line.', 'Phones cannot stand in the river, but signal crosses it.', 'Through the crowd range drops. Is going round cheaper?', 'Concrete blocks signal. Follow the streets.', 'The water is everywhere. Only rooftops are dry.', 'The ridge blocks signal. Find the pass.', 'The stands are concrete. Use the gates.', 'A long, empty road. Every phone counts.'],
@@ -40,6 +44,10 @@ const STR = {
     max: n => `सभी ${n} फ़ोन लग गए। कोई हटाएँ या खिसकाएँ।`, all: 'आपने हर लेवल हल कर लिया। आप मेश मास्टर हैं।',
     shareT: (name, n) => `मैंने "चेन बनाएँ" में "${name}" को ${n} फ़ोन से जोड़ा। सिग्नल की ज़रूरत नहीं।`,
     levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें',
+    ed: { make: '✏️ अपनी पहेली बनाएँ', makeS: 'पहेली बनाइए, लिंक शेयर कीजिए', title: 'आपकी पहेली', tools: 'औज़ार', a: 'आपको खिसकाएँ', b: 'प्रिया को खिसकाएँ', wall: 'दीवार', water: 'पानी', crowd: 'भीड़', erase: 'मिटाएँ',
+      how: 'कोई औज़ार चुनें, फिर बोर्ड पर खींचकर बनाएँ। मिटाने के लिए "मिटाएँ" से टैप करें। "खेलें" से जाँचें, फिर शेयर करने पर पूरी पहेली लिंक में चली जाती है।',
+      play: 'खेलें', clear: 'सब साफ़ करें', exit: 'लेवल पर लौटें', noWay: 'अभी कोई रास्ता संभव नहीं। कोई दीवार या पानी हटाएँ।', shared: 'किसी की बनाई पहेली', tip: 'एक खिलाड़ी ने बनाई और लिंक से शेयर की। क्या आप पार बराबर कर सकते हैं?', remix: 'इसकी कॉपी बदलें',
+      shareT: n => `मैंने Hopping Chat की एक पहेली बनाई। मैंने ${n} फ़ोन से हल की; क्या आप कर सकते हैं?` },
     dailyB: '📅 आज की पहेली', dailyN: d => `आज की पहेली · ${d}`, dailyTip: 'हर दिन नई पहेली, सबके लिए एक जैसी। सिलसिला बनाए रखने के लिए कल फिर आइए।', streak: n => n > 1 ? `सिलसिला: लगातार ${n} दिन।` : 'सिलसिला शुरू!', streakS: n => `${n} दिन का सिलसिला`, dailyShare: (d, n, s) => `Hopping Chat की आज की पहेली, ${d}: ${n} फ़ोन ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`,
     names: ['खुला मैदान', 'नदी के पार', 'मेले की भीड़', 'शहर में ब्लैकआउट', 'बाढ़ में छतें', 'पहाड़ी दर्रा', 'स्टेडियम से बाहर', 'रेगिस्तान पार'],
     tips: ['सीधी लाइन में 100 मीटर तक की दूरी पर फ़ोन रखें।', 'नदी में फ़ोन नहीं रख सकते, पर सिग्नल पार जाता है।', 'भीड़ में रेंज घटती है। क्या घूमकर जाना सस्ता है?', 'कंक्रीट सिग्नल रोकता है। गलियों के साथ चलें।', 'हर तरफ़ पानी है। सिर्फ़ छतें सूखी हैं।', 'पहाड़ी सिग्नल रोकती है। दर्रा ढूँढें।', 'स्टैंड कंक्रीट के हैं। गेट से निकलें।', 'लंबी, खाली सड़क। हर फ़ोन गिना जाता है।'],
@@ -129,11 +137,61 @@ function makeDaily(date) {
 const DAILY = makeDaily(today);
 function streak() { let n = 0; const d = new Date(); for (;;) { const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!daily[k]) { if (n === 0 && k === today) { d.setDate(d.getDate() - 1); continue; } break; } n++; d.setDate(d.getDate() - 1); } return n; }
 const isDaily = () => li === -1;
+const isCustom = () => li === -2;
+
+/* ---------- make your own: drawn here, shared as a link, nothing stored anywhere else ---------- */
+let CUSTOM = null, editing = null;
+const enc = L => { const o = { w: L.w, h: L.h, a: L.a.map(Math.round), b: L.b.map(Math.round), W: (L.walls || []).map(r => r.map(Math.round)), R: (L.water || []).map(r => r.map(Math.round)), C: (L.crowd || []).map(r => r.map(Math.round)) };
+  return btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+function dec(str) {
+  try {
+    const o = JSON.parse(atob(str.replace(/-/g, '+').replace(/_/g, '/')));
+    const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+    if (!num(o.w, 200, 1200) || !num(o.h, 200, 800)) return null;
+    const pt = q => Array.isArray(q) && q.length === 2 && num(q[0], 0, o.w) && num(q[1], 0, o.h);
+    const rects = a => Array.isArray(a) && a.length <= 24 && a.every(r => Array.isArray(r) && r.length === 4 && r.every((v, i) => num(v, 0, i % 2 ? o.h : o.w)) && r[2] > r[0] && r[3] > r[1]);
+    if (!pt(o.a) || !pt(o.b) || !rects(o.W || []) || !rects(o.R || []) || !rects(o.C || [])) return null;
+    return { w: o.w, h: o.h, a: o.a, b: o.b, walls: o.W || [], water: o.R || [], crowd: o.C || [], custom: 1 };
+  } catch (e) { return null; }
+}
+function editStart(from) {
+  const src = from || { w: 660, h: 400, a: [60, 200], b: [600, 200] };
+  editing = { tool: 'wall', d: null, L: { w: src.w, h: src.h, a: src.a.slice(), b: src.b.slice(), walls: (src.walls || []).map(r => r.slice()), water: (src.water || []).map(r => r.slice()), crowd: (src.crowd || []).map(r => r.slice()) } };
+  L = editing.L; phones = []; won = false; msg = null; shown = false; last = null; li = -3;
+  fit(); ui(); levelsUi(); editUi();
+}
+function editUi() {
+  let box = $('#cEdit'); if (!box) { box = document.createElement('div'); box.id = 'cEdit'; box.className = 'c-edit'; $('#cRes').before(box); }
+  box.hidden = !editing; document.querySelector('.c-board > .c-tools').style.display = editing ? 'none' : ''; if (!editing) return;
+  const t = T('ed'); box.textContent = '';
+  const seg = document.createElement('div'); seg.className = 'c-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', t.tools);
+  for (const k of ['a', 'b', 'wall', 'water', 'crowd', 'erase']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t[k]; b.setAttribute('aria-pressed', String(editing.tool === k)); b.onclick = () => { editing.tool = k; editUi(); }; seg.appendChild(b); }
+  const row = document.createElement('div'); row.className = 'c-tools';
+  const mk = (label, fn, pri) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (pri ? ' pri' : ''); b.textContent = label; b.onclick = fn; row.appendChild(b); return b; };
+  mk(t.play, () => { const sol = solve(editing.L); if (!sol) { say(t.noWay); return; } CUSTOM = { ...editing.L, best: sol, custom: 1 }; editing = null; editUi(); load(-2); award('builder'); }, true);
+  mk(t.clear, () => { editing.L.walls = []; editing.L.water = []; editing.L.crowd = []; });
+  mk(t.exit, () => { editing = null; editUi(); load(0); });
+  const p = document.createElement('p'); p.className = 'c-tip'; p.textContent = t.how;
+  box.append(seg, p, row);
+}
+function editDown(p) {
+  const E = editing, R = E.L;
+  if (E.tool === 'a' || E.tool === 'b') { R[E.tool] = [Math.min(R.w - 10, Math.max(10, Math.round(p[0]))), Math.min(R.h - 10, Math.max(10, Math.round(p[1])))]; return; }
+  if (E.tool === 'erase') { for (const k of ['walls', 'water', 'crowd']) { const i = R[k].findIndex(r => inR(r, p[0], p[1])); if (i >= 0) { R[k].splice(i, 1); return; } } return; }
+  E.d = [p[0], p[1], p[0], p[1]];
+}
+function editMove(p) { if (editing && editing.d) { editing.d[2] = p[0]; editing.d[3] = p[1]; } }
+function editUp() {
+  const E = editing; if (!E || !E.d) return; const [x0, y0, x1, y1] = E.d; E.d = null;
+  const r = [Math.max(0, Math.min(x0, x1)), Math.max(0, Math.min(y0, y1)), Math.min(E.L.w, Math.max(x0, x1)), Math.min(E.L.h, Math.max(y0, y1))].map(Math.round);
+  if (r[2] - r[0] < 8 || r[3] - r[1] < 8) return;
+  const key = { wall: 'walls', water: 'water', crowd: 'crowd' }[E.tool]; if (E.L[key].length >= 24) return; E.L[key].push(r);
+}
 
 function load(i) {
-  li = i; L = i === -1 ? DAILY : LEVELS[i]; phones = []; won = false; shown = false; msg = null; note = '';
+  li = i; L = i === -1 ? DAILY : i === -2 ? CUSTOM : LEVELS[i]; phones = []; won = false; shown = false; msg = null; note = '';
   best = L.best || (L.best = solve(L)); par = best ? best.length : 0;
-  history.replaceState(null, '', '?l=' + (i === -1 ? 'daily' : i + 1));
+  history.replaceState(null, '', i === -2 ? '?c=' + enc(CUSTOM) : '?l=' + (i === -1 ? 'daily' : i + 1));
   fit(); ui(); levelsUi();
 }
 function chain() {
@@ -150,7 +208,7 @@ function check() {
     const used = c.path.length - 2; // phones actually on the path
     const stars = shown ? 1 : used <= par ? 3 : used === par + 1 ? 2 : 1;
     if (isDaily()) { daily[today] = Math.max(daily[today] || 0, stars); saveDaily(); }
-    else { prog[li] = Math.max(prog[li] || 0, stars); save(); }
+    else if (!isCustom()) { prog[li] = Math.max(prog[li] || 0, stars); save(); }
     buzz([30, 50, 30]);
     const solved = Object.keys(prog).length;
     if (solved >= 3) award('builder'); if (solved >= LEVELS.length) award('master');
@@ -186,6 +244,7 @@ function draw() {
   for (const r of L.only || []) rect(r, '#7A5338', '#A87652');
   for (const r of L.crowd || []) { if (r[2] - r[0] < 1) continue; rect(r, 'rgba(201,162,39,.12)', 'rgba(201,162,39,.35)'); g.fillStyle = 'rgba(201,162,39,.4)'; for (let x = r[0] + 8; x < r[2]; x += 16) for (let y = r[1] + 8 + ((x / 16) % 2) * 6; y < r[3]; y += 16) { g.beginPath(); g.arc(X(x), Y(y), 2.2, 0, 7); g.fill(); } }
   for (const r of L.walls || []) { rect(r, '#5A5E66', '#8A8E96'); }
+  if (editing && editing.d) { const [x0, y0, x1, y1] = editing.d; g.setLineDash([6, 5]); rect([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)], 'rgba(255,122,26,.15)', '#FF7A1A'); g.setLineDash([]); }
   // the ghost phone under the cursor and its reach
   const c = chain();
   if (hoverP && !drag && !won) { const ok = canPlace(L, hoverP[0], hoverP[1]); g.strokeStyle = ok ? 'rgba(255,122,26,.6)' : 'rgba(229,35,47,.6)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(X(hoverP[0]), Y(hoverP[1]), linkRange(L, hoverP, hoverP) * scale, 0, 7); g.stroke(); g.setLineDash([]); }
@@ -219,6 +278,7 @@ const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.l
 const near = p => phones.findIndex(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 16 / Math.min(1, scale));
 const say = s => { note = s; noteAt = t; };
 cv.addEventListener('pointerdown', e => {
+  if (editing) { e.preventDefault(); editDown(at(e)); cv.setPointerCapture(e.pointerId); return; }
   if (won) return;
   const p = at(e), i = near(p);
   if (i >= 0) { drag = { i, moved: false, from: phones[i].slice() }; cv.setPointerCapture(e.pointerId); return; }
@@ -227,28 +287,30 @@ cv.addEventListener('pointerdown', e => {
   phones.push(p); buzz(10); ui(); check();
 });
 cv.addEventListener('pointermove', e => {
-  const p = at(e); hoverP = e.pointerType === 'mouse' ? p : null;
+  const p = at(e); if (editing) { editMove(p); return; } hoverP = e.pointerType === 'mouse' ? p : null;
   if (drag) { const d = Math.hypot(p[0] - drag.from[0], p[1] - drag.from[1]); if (d > 4) drag.moved = true; if (drag.moved && canPlace(L, p[0], p[1])) { phones[drag.i] = p; check(); } }
 });
-cv.addEventListener('pointerup', () => { if (drag && !drag.moved) { phones.splice(drag.i, 1); ui(); check(); } drag = null; });
+cv.addEventListener('pointerup', () => { if (editing) { editUp(); return; } if (drag && !drag.moved) { phones.splice(drag.i, 1); ui(); check(); } drag = null; });
 cv.addEventListener('pointerleave', () => { hoverP = null; });
 cv.style.touchAction = 'none';
 
 /* ---------- panel ---------- */
 function ui() {
   const { used, stars } = last || { used: 0, stars: 0 };
-  $('#cName').textContent = isDaily() ? T('dailyN')(dateNice()) : `${T('level')(li + 1)} · ${T('names')[li]}`;
-  $('#cTip').textContent = shown ? T('shown') : isDaily() ? T('dailyTip') : T('tips')[li];
+  $('#cName').textContent = editing ? T('ed').title : isCustom() ? T('ed').shared : isDaily() ? T('dailyN')(dateNice()) : `${T('level')(li + 1)} · ${T('names')[li]}`;
+  $('#cTip').textContent = editing ? '' : shown ? T('shown') : isCustom() ? T('ed').tip : isDaily() ? T('dailyTip') : T('tips')[li];
+  $('#cUsed').hidden = !!editing;
   $('#cUsed').textContent = T('used')(phones.length, par);
   const res = $('#cRes'); res.textContent = '';
   if (won) {
     const s = document.createElement('div'); s.className = 'c-stars'; s.setAttribute('aria-label', `${stars} / 3`); s.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     const p = document.createElement('p'); p.textContent = shown ? T('shown') : isDaily() ? T('win')(used, par) + ' ' + T('streak')(streak()) : Object.keys(prog).length >= LEVELS.length && li === LEVELS.length - 1 ? T('all') : T('win')(used, par);
     const row = document.createElement('div'); row.className = 'c-row';
-    if (!isDaily() && li < LEVELS.length - 1) { const n = document.createElement('button'); n.className = 'btn pri'; n.type = 'button'; n.textContent = T('next'); n.onclick = () => load(li + 1); row.appendChild(n); setTimeout(() => n.focus({ preventScroll: true }), 60); }
+    if (isCustom()) { const e = document.createElement('button'); e.className = 'btn'; e.type = 'button'; e.textContent = T('ed').remix; e.onclick = () => editStart(CUSTOM); row.appendChild(e); }
+    if (!isDaily() && !isCustom() && li < LEVELS.length - 1) { const n = document.createElement('button'); n.className = 'btn pri'; n.type = 'button'; n.textContent = T('next'); n.onclick = () => load(li + 1); row.appendChild(n); setTimeout(() => n.focus({ preventScroll: true }), 60); }
     const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = T('retry'); r.onclick = () => load(li); row.appendChild(r);
     const sh = document.createElement('button'); sh.className = 'btn'; sh.type = 'button'; sh.textContent = T('share');
-    sh.onclick = () => { const url = location.origin + location.pathname + '?l=' + (isDaily() ? 'daily' : li + 1), text = isDaily() ? T('dailyShare')(dateNice(), used, stars) : T('shareT')(T('names')[li], used); if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {}); else navigator.clipboard?.writeText(text + ' ' + url).then(() => { sh.textContent = T('copied'); }); };
+    sh.onclick = () => { const url = location.origin + location.pathname + (isCustom() ? '?c=' + enc(CUSTOM) : '?l=' + (isDaily() ? 'daily' : li + 1)), text = isCustom() ? T('ed').shareT(used) : isDaily() ? T('dailyShare')(dateNice(), used, stars) : T('shareT')(T('names')[li], used); if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {}); else navigator.clipboard?.writeText(text + ' ' + url).then(() => { sh.textContent = T('copied'); }); };
     row.appendChild(sh); res.append(s, p, row);
   }
 }
@@ -258,13 +320,16 @@ function levelsUi() {
   const d = document.createElement('button'); d.type = 'button'; d.className = 'c-lv c-daily' + (isDaily() ? ' on' : '');
   const db = document.createElement('b'); db.textContent = T('dailyB'); const ds = document.createElement('small'); const st = streak();
   ds.textContent = (daily[today] ? '★'.repeat(daily[today]) + ' · ' : '') + (st ? T('streakS')(st) : dateNice());
-  d.append(db, ds); d.onclick = () => load(-1); if (isDaily()) d.setAttribute('aria-current', 'true'); box.appendChild(d);
+  d.append(db, ds); d.onclick = () => { editing = null; editUi(); load(-1); }; if (isDaily()) d.setAttribute('aria-current', 'true'); box.appendChild(d);
+  const e = document.createElement('button'); e.type = 'button'; e.className = 'c-lv c-daily c-make' + (editing ? ' on' : '');
+  const eb = document.createElement('b'); eb.textContent = T('ed').make; const es = document.createElement('small'); es.textContent = T('ed').makeS;
+  e.append(eb, es); e.onclick = () => editStart(); box.appendChild(e);
   LEVELS.forEach((_, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'c-lv' + (i === li ? ' on' : '');
     const st = prog[i] || 0; b.innerHTML = '';
     const n = document.createElement('b'); n.textContent = i + 1; const s = document.createElement('small'); s.textContent = st ? '★'.repeat(st) : T('names')[i];
     b.append(n, s); b.setAttribute('aria-label', `${T('level')(i + 1)}: ${T('names')[i]}${st ? ` · ${st}/3` : ''}`); if (i === li) b.setAttribute('aria-current', 'true');
-    b.onclick = () => load(i); box.appendChild(b);
+    b.onclick = () => { editing = null; editUi(); load(i); }; box.appendChild(b);
   });
 }
 function texts() {
@@ -280,9 +345,10 @@ $('#cHint').onclick = () => { if (!best) return; phones = best.map(p => p.slice(
 document.querySelectorAll('.tg button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('hc-lang', lang); texts(); });
 addEventListener('resize', fit);
 
-const qs = new URLSearchParams(location.search).get('l'), q = +qs;
-load(qs === 'daily' ? -1 : q >= 1 && q <= LEVELS.length ? q - 1 : Math.min(LEVELS.length - 1, Object.keys(prog).length));
+const qs = new URLSearchParams(location.search).get('l'), q = +qs, qc = new URLSearchParams(location.search).get('c');
+if (qc && (CUSTOM = dec(qc))) { CUSTOM.best = solve(CUSTOM); if (!CUSTOM.best) CUSTOM = null; }
+if (CUSTOM) load(-2); else load(qs === 'daily' ? -1 : q >= 1 && q <= LEVELS.length ? q - 1 : Math.min(LEVELS.length - 1, Object.keys(prog).length));
 texts();
 requestAnimationFrame(draw);
-window.__chain = { LEVELS, DAILY, makeDaily, streak, solve, canLink, canPlace, get par() { return par; }, get won() { return won; }, load, place: p => { phones.push(p); check(); }, get phones() { return phones; } };
+window.__chain = { LEVELS, DAILY, enc, dec, editStart, get editing() { return editing; }, get L() { return L; }, makeDaily, streak, solve, canLink, canPlace, get par() { return par; }, get won() { return won; }, load, place: p => { phones.push(p); check(); }, get phones() { return phones; } };
 })();
