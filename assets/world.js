@@ -77,8 +77,8 @@ STR.hi.st = {
   shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के मीरा को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
   away: m => `मीरा · ${m} मी`,
 };
-STR.en.tod = { day: '☀️ Daytime on the trail · your local time', dusk: '🌇 Dusk on the trail · your local time', night: '🌙 Night on the trail · your local time' };
-STR.hi.tod = { day: '☀️ रास्ते पर दिन · आपके समय के हिसाब से', dusk: '🌇 रास्ते पर शाम · आपके समय के हिसाब से', night: '🌙 रास्ते पर रात · आपके समय के हिसाब से' };
+STR.en.tod = { day: 'Daytime on the trail · your local time', dusk: 'Dusk on the trail · your local time', night: 'Night on the trail · your local time' };
+STR.hi.tod = { day: 'रास्ते पर दिन · आपके समय के हिसाब से', dusk: 'रास्ते पर शाम · आपके समय के हिसाब से', night: 'रास्ते पर रात · आपके समय के हिसाब से' };
 const T = k => STR[lang()][k];
 const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* badges are optional */ } };
 const buzz = p => { try { if (navigator.vibrate && !reduce) navigator.vibrate(p); } catch (e) { /* no vibration here */ } };
