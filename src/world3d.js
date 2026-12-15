@@ -290,6 +290,18 @@ async function start(HW) {
     const gt = (tex[L.ground] || tex.asphalt_02 || Object.values(tex)[0]).clone(); gt.needsUpdate = true; gt.repeat.set(L.rep * 6, L.rep * 6); own(gt);
     const groundM = std({ map: gt, color: L.tint, roughness: 1, metalness: 0 });
     const ground = new THREE.Mesh(geo(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2)), groundM); ground.receiveShadow = true; world.add(ground);
+    // hills and dunes: the same ground texture, lined up with the flat ground around them
+    if (S.hills) {
+      const hm = groundM.clone(); hm.polygonOffset = true; hm.polygonOffsetFactor = -1; hm.polygonOffsetUnits = -1; own(hm);
+      const seg = Q === 0 ? 24 : 48;
+      for (const h of S.hills) {
+        const R = Math.max(h.rx, h.rz) + 4, g = geo(new THREE.PlaneGeometry(R * 2, R * 2, seg, seg).rotateX(-Math.PI / 2)); g.translate(h.x, 0, h.z);
+        const pa = g.attributes.position, uv = g.attributes.uv;
+        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, HW.gh(x, z)); uv.setXY(i, x / 9000 + .5, -z / 9000 + .5); }
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, hm); m.receiveShadow = true; m.castShadow = Q > 0; world.add(m);
+      }
+    }
 
     // far hills all round, moving with you like the drawn ones
     for (const l of S.layers) {
@@ -670,7 +682,7 @@ async function start(HW) {
     list.forEach((p, i) => {
       let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
-      rec.wrap.position.set(p.x, 0, p.z);
+      rec.wrap.position.set(p.x, HW.gh(p.x, p.z), p.z);
       if (p.me) rec.wrap.visible = HW.view !== 'fpp';
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
@@ -724,7 +736,7 @@ async function start(HW) {
     if (HW.photo) rangeRing.visible = false;
     const hv = HW.hover; if (hv && !hv.me) setRing(hoverRing, hv.x, hv.z, HW.RANGE, '#ECE9DC', .6, 0, 1.3, 1); else hoverRing.visible = false;
     const rs = HW.rings; ringPool.forEach((m, i) => { const r = rs[i]; if (!r) { m.visible = false; return; } const flash = r.kind === 'flash', rad = flash ? r.max : 2 + r.age * r.max; const [c, a] = cssColor(r.col); setRing(m, r.x, r.z, rad, c, (1 - r.age) * (flash ? .5 : .9) * a, flash ? .12 : 0, flash ? 1.4 : 2.6, 0); });
-    rangeRing.position.y = hoverRing.position.y = ry; ringPool.forEach(m => { m.position.y = ry + .05; });
+    rangeRing.position.y = ry + HW.gh(me.x, me.z); hoverRing.position.y = ry + (hv ? HW.gh(hv.x, hv.z) : 0); ringPool.forEach(m => { m.position.y = ry + .05; });
     // whatever stands between the camera and you turns see-through
     const meV = HW.P(me.x, 0, me.z);
     for (const o of occluders) {

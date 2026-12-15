@@ -187,6 +187,7 @@ STR.en.micOn = 'Your voice stays on this device. Hold Walkie and talk.'; STR.hi.
 STR.en.micNo = 'No microphone here, so the walkie stays a sound effect'; STR.hi.micNo = 'माइक्रोफ़ोन नहीं मिला, वॉकी सिर्फ़ आवाज़-प्रभाव रहेगा';
 STR.en.ph = { tip: 'Photo mode · drag to look · WASD or arrows move the camera · Ctrl/⌘ + scroll to zoom', filter: 'Filter', f: { none: 'Natural', warm: 'Warm', mono: 'B&W', film: 'Film', night: 'Blue hour' }, frame: 'Postcard frame', shot: 'Take photo (P)', done: 'Done' };
 STR.hi.ph = { tip: 'फ़ोटो मोड · देखने के लिए खींचें · WASD या तीर से कैमरा चलाएँ · Ctrl/⌘ + स्क्रॉल से ज़ूम', filter: 'फ़िल्टर', f: { none: 'असली', warm: 'गर्म', mono: 'श्वेत-श्याम', film: 'फ़िल्म', night: 'नीली शाम' }, frame: 'पोस्टकार्ड फ़्रेम', shot: 'फ़ोटो लें (P)', done: 'हो गया' };
+STR.en.hill = 'hill in the way'; STR.hi.hill = 'बीच में पहाड़ी';
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
 STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
 STR.en.dropNo = 'No spare phones: tap one to pick it up'; STR.hi.dropNo = 'कोई फ़ालतू फ़ोन नहीं: उठाने के लिए किसी पर टैप करें';
@@ -267,13 +268,14 @@ let C = { x: 0, y: 0, z: 0 }, FW = { x: 0, y: 0, z: -1 }, RT = { x: 1, y: 0, z: 
 function camSet() {
   const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   FW = { x: -sy * cp, y: -sp, z: -cy * cp };
-  C = { x: cam.x - FW.x * cam.dist, y: cam.look - FW.y * cam.dist, z: cam.z - FW.z * cam.dist };
+  C = { x: cam.x - FW.x * cam.dist, y: cam.look + (cam.gy || 0) - FW.y * cam.dist, z: cam.z - FW.z * cam.dist };
   RT = { x: cy, y: 0, z: -sy };
   UP = { x: RT.y * FW.z - RT.z * FW.y, y: RT.z * FW.x - RT.x * FW.z, z: RT.x * FW.y - RT.y * FW.x };
   HZ = CY - F * Math.tan(cam.pitch); // horizon line on screen
 }
 /** World point → screen point, with s = pixels per metre there and d = depth. */
 function P(x, y, z) {
+  if (S && S.hills) y += hgt(x, z);
   const dx = x - C.x, dy = y - C.y, dz = z - C.z;
   const d = dx * FW.x + dy * FW.y + dz * FW.z; if (d < 4) return null;
   const s = F / d;
@@ -284,7 +286,9 @@ function ground(sx, sy) {
   const a = (sx - W / 2) / F, b = (CY - sy) / F;
   const dx = FW.x + RT.x * a + UP.x * b, dy = FW.y + UP.y * b, dz = FW.z + RT.z * a + UP.z * b;
   if (dy > -1e-3) return null;
-  const t = -C.y / dy; return { x: C.x + dx * t, z: C.z + dz * t };
+  let t = -C.y / dy, x = C.x + dx * t, z = C.z + dz * t;
+  if (S && S.hills) for (let i = 0; i < 4; i++) { t = (hgt(x, z) - C.y) / dy; if (t < 0) break; x = C.x + dx * t; z = C.z + dz * t; } // settle onto the slope
+  return { x, z };
 }
 
 function resize() {
@@ -337,6 +341,25 @@ function box(x0, z0, x1, z1, y0, y1, col, d, top) {
   return vis;
 }
 /** Ground circle (or ellipse) as screen points. */
+/* ---------- hills and dunes: you walk over them, and they block the signal ---------- */
+/** Ground height here: smooth mounds, each an ellipse turned by a. */
+function hgt(x, z) {
+  const hs = S && S.hills; if (!hs) return 0; let y = 0;
+  for (const h of hs) {
+    const dx = x - h.x, dz = z - h.z; if (Math.abs(dx) > h.rx + h.rz && Math.abs(dz) > h.rx + h.rz) continue;
+    const u = dx * h.ca + dz * h.sa, v = -dx * h.sa + dz * h.ca, q = (u / h.rx) ** 2 + (v / h.rz) ** 2;
+    if (q < 1) y += h.h * (1 - q) * (1 - q);
+  }
+  return y;
+}
+/** Can phone a see phone b over the ground in between? */
+function los(a, b) {
+  if (!S.hills) return true;
+  const ya = hgt(a.x, a.z) + PH * .7, yb = hgt(b.x, b.z) + PH * .7;
+  for (let i = 1; i < 12; i++) { const t = i / 12; if (hgt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) > ya + (yb - ya) * t + 1) return false; }
+  return true;
+}
+const link = (a, b) => dist(a, b) < RANGE && los(a, b);
 function gcircle(x, z, r, n = 48) {
   const q = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, v = P(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); if (v) q.push(v); }
   return q;
@@ -392,7 +415,7 @@ function bfs() {
   const d = new Map([[people[0], 0]]), prev = new Map(), q = [people[0]];
   while (q.length) {
     const a = q.shift();
-    for (const b of people) if (!d.has(b) && dist(a, b) < RANGE) { d.set(b, d.get(a) + 1); prev.set(b, a); q.push(b); }
+    for (const b of people) if (!d.has(b) && link(a, b)) { d.set(b, d.get(a) + 1); prev.set(b, a); q.push(b); }
   }
   return { d, prev };
 }
@@ -552,6 +575,7 @@ function update(dt) {
   const k = fpp() ? 1 : Math.min(1, dt * 3); // first person: the camera is your eyes, no lag
   const fx = photo ? cam.px : me.x, fz = photo ? cam.pz : me.z;
   cam.x += (fx - cam.x) * k; cam.z += (fz - cam.z) * k;
+  cam.gy = (cam.gy || 0) + (hgt(cam.x, cam.z) - (cam.gy || 0)) * Math.min(1, dt * (fpp() ? 10 : 3));
   const drift = reduce || fpp() ? 0 : Math.sin(time * .08) * .07;
   cam.yaw += (cam.uyaw + drift - cam.yaw) * Math.min(1, dt * 6);
   // zoomed in, the camera comes down towards eye level and looks at faces, not feet
@@ -749,6 +773,25 @@ function build(s) {
   for (const p of sc.places) { o.push({ k: 'kiosk', x: p.x, z: p.z, p }); solid(p.x - 7, p.z - 7, p.x + 7, p.z + 7); }
   if (s === 'trek') applyTod(sc);
   else if (s === 'flood' || s === 'beach') stormTod(sc);
+  if (s === 'trek' || s === 'desert') {
+    const n = s === 'trek' ? 5 : 8, hills = [];
+    for (let k = 0; k < 60 && hills.length < n; k++) {
+      const x = (r() - .5) * 1300, z = (r() - .5) * 1300, dune = s === 'desert';
+      const rx = dune ? 200 + r() * 120 : 130 + r() * 90, rz = dune ? 60 + r() * 30 : rx * (.7 + r() * .3), a = r() * Math.PI, h = dune ? 20 + r() * 12 : 26 + r() * 18;
+      const R = Math.max(rx, rz) + 35;
+      if (!clear(x, z, R + 30)) continue;
+      if (s === 'trek' && Math.abs(z - sc.trail(x)) < rz + 40) continue;
+      if (hills.some(q => Math.hypot(q.x - x, q.z - z) < R + Math.max(q.rx, q.rz))) continue;
+      if (solids.some(b => Math.hypot((b[0] + b[2]) / 2 - x, (b[1] + b[3]) / 2 - z) < R)) continue;
+      hills.push({ x, z, rx, rz, a, h, ca: Math.cos(a), sa: Math.sin(a) });
+    }
+    sc.hills = hills;
+    // nothing stands half-buried on a slope
+    const inHill = (x, z) => hills.some(q => { const dx = x - q.x, dz = z - q.z, u = dx * q.ca + dz * q.sa, v = -dx * q.sa + dz * q.ca; return (u / (q.rx + 12)) ** 2 + (v / (q.rz + 12)) ** 2 < 1; });
+    for (let i = o.length - 1; i >= 0; i--) if (o[i].k !== 'fire' && o[i].k !== 'place' && inHill(o[i].x, o[i].z)) o.splice(i, 1);
+    sc.tufts = sc.tufts.filter(t => !inHill(t.x, t.z));
+    for (const q of hills) o.push({ k: 'hill', x: q.x, z: q.z, q });
+  }
   applyWeather(sc, s);
   return sc;
 }
@@ -851,6 +894,15 @@ function pyramid(x, z, hw, y, h, col, d) {
 function drawObj(ob, v) {
   const d = v.d;
   switch (ob.k) {
+    case 'hill': {
+      const q = ob.q, base = hex(S.gNear || '#3A3020'), far = hex(S.gFar || '#5A4632');
+      for (let ring = 0; ring < 5; ring++) {
+        const k = 1 - ring / 5, pts = [];
+        for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, u = Math.cos(a) * q.rx * k, w = Math.sin(a) * q.rz * k, x = q.x + u * q.ca - w * q.sa, z = q.z + u * q.sa + w * q.ca, v = P(x, 0, z); if (!v) return; pts.push(v); }
+        const mix = .25 + ring * .12; cx.fillStyle = fog('#' + base.map((c, i) => Math.round(c + (far[i] - c) * mix).toString(16).padStart(2, '0')).join(''), d); pathOf(pts, true); cx.fill();
+      }
+      return;
+    }
     case 'rangoli': {
       const n = 10; cx.save();
       ['#E5232F', '#FF7A1A', '#F2C200'].forEach((c, ri) => { const rr2 = ob.s * (1 - ri * .3) / 2; cx.fillStyle = fog(c, d); cx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, rad = rr2 * (1 + .18 * Math.cos(a * n)), q = P(ob.x + Math.cos(a) * rad, 0, ob.z + Math.sin(a) * rad); if (!q) { cx.restore(); return; } i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y); } cx.fill(); });
@@ -1196,6 +1248,10 @@ function overlay(d, prev, dt) {
     const A = people[i], B = people[j], m = dist(A, B); if (m >= RANGE) continue;
     if (Math.hypot(A.x - cam.x, A.z - cam.z) > 1200) continue;
     const pts = arc(A, B).map(p => P(...p)); if (pts.some(q => !q)) continue;
+    if (!los(A, B)) { // in range, but the hill is in the way: show it for you and whoever you point at
+      if (A.me || B.me || hover === A || hover === B) { cx.strokeStyle = 'rgba(229,35,47,.55)'; pathOf(pts); cx.stroke(); labels.push([pts[8], T('hill'), false]); }
+      continue;
+    }
     if (Math.max(pts[0].x, pts[16].x) < -40 || Math.min(pts[0].x, pts[16].x) > W + 40) continue;
     const tree = prev.get(A) === B || prev.get(B) === A, on = d.has(A) && d.has(B);
     cx.strokeStyle = tree ? 'rgba(255,122,26,.85)' : on ? 'rgba(255,122,26,.3)' : 'rgba(236,233,220,.16)';
@@ -1459,7 +1515,7 @@ function peekRender() {
   box.append(top, h, ul, c, b); peekLines();
 }
 function peekLines() {
-  const p = peek.p, t = T('pk'), n = people.filter(q => q !== p && dist(q, p) < RANGE).length, path = pathTo(p);
+  const p = peek.p, t = T('pk'), n = people.filter(q => q !== p && link(q, p)).length, path = pathTo(p);
   const lines = [t.hears(n), path ? t.hops(path.length - 1) : t.out, path ? t.route(path.map(q => q.me ? T('you') : q.name).join(' → ')) : t.walk];
   const key = lines.join('|'); if (peek.key === key) return; peek.key = key;
   peek.ul.textContent = ''; lines.forEach(l => { const li = document.createElement('li'); li.textContent = l; peek.ul.appendChild(li); });
@@ -1478,7 +1534,7 @@ function peekDraw() {
   if (path) { g.strokeStyle = ACC; g.lineWidth = 3; g.beginPath(); path.forEach((q, i) => { const [x, y] = at(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
   for (const q of people) {
     if (q === p) continue; const [x, y] = at(q); if (Math.hypot(x, y) > R) continue;
-    g.fillStyle = q.me ? ACC : dist(q, p) < RANGE ? '#ECE9DC' : 'rgba(236,233,220,.3)';
+    g.fillStyle = q.me ? ACC : link(q, p) ? '#ECE9DC' : 'rgba(236,233,220,.3)';
     g.beginPath(); g.arc(x, y, q.me ? 8 : q.relay ? 4 : 5, 0, 7); g.fill();
     if (q.me) { g.fillStyle = '#FFB067'; g.font = '700 20px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(T('you'), x, y - 14); }
   }
@@ -1491,7 +1547,7 @@ cv.addEventListener('pointermove', e => {
     const dx = p.x - down.x, dy = p.y - down.y;
     if (!dragged && Math.hypot(dx, dy) > 8) { dragged = true; hint = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } }
     if (dragged) {
-      cam.uyaw = down.yaw + dx * .005;
+      cam.uyaw = down.yaw - dx * .005;
       if (fpp()) cam.fpitch = clamp(down.fpitch + dy * .003, -.35, .7);
       else if (e.pointerType === 'mouse' || photo) cam.upitch = clamp(down.pitch + dy * .003, photo ? .03 : .14, photo ? 1.3 : .95);
       cv.style.cursor = 'grabbing'; return;
@@ -1776,6 +1832,7 @@ requestAnimationFrame(frame);
 // for automated checks
 // the 3D renderer reads the world through this
 window.__hcWorld = {
+  gh: (x, z) => hgt(x, z), los: (a, b) => los(a, b),
   get photo() { return !!photo; },
   get view() { return fpp() ? 'fpp' : 'tpp'; },
   get S() { return S; }, get scene() { return scene; }, get people() { return people; }, get rings() { return rings; }, get hover() { return hover; },

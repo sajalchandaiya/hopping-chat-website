@@ -497,3 +497,4 @@ html.photo .world canvas.w3d~#world{opacity:0}
 .ph-tip{margin:0;font-size:13px;color:#55594A;text-align:center}.ph-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ph-fr{border:1px solid rgba(28,32,22,.2);background:#fff;border-radius:999px;padding:8px 12px;font:600 13.5px 'Space Grotesk',Mukta;cursor:pointer}.ph-fr[aria-pressed="true"]{background:#1C2016;color:#F6EFE3}
 .c-edit{display:grid;gap:10px;margin-top:10px}.c-seg{display:flex;flex-wrap:wrap;gap:6px}.c-seg button{border:1px solid var(--line,rgba(236,233,220,.2));background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:600 13.5px 'Space Grotesk',Mukta;cursor:pointer}.c-seg button[aria-pressed="true"]{background:#FF7A1A;color:#1A1206;border-color:#FF7A1A}
+.photo-bar[hidden],.c-edit[hidden],.env-pop[hidden],.peek[hidden]{display:none!important}
