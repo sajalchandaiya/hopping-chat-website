@@ -489,3 +489,4 @@ html.tour .rail{opacity:1;pointer-events:auto}
 @media(max-width:760px){.env-pop{right:62px;left:10px;width:auto;top:auto;bottom:140px;padding:12px}.env-seg button{padding:6px 10px}}
 .c-daily{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,122,26,.18),var(--s2))}.c-daily b{font-size:16px}
 .vbtn{font:700 12px "Space Grotesk",sans-serif;letter-spacing:.02em}.vbtn[aria-pressed="true"]{background:#1C2016!important;color:#FFB067!important}
+.w-acts .mic{flex:0 0 auto!important;padding:12px!important}.w-acts .mic[aria-pressed="true"]{background:#1C2016;color:#FFB067}

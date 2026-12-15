@@ -81,7 +81,7 @@
     <p data-i18n="heroP2">Walk around. Every phone passes your message on.</p>
     <div class="w-stats" id="wStats" aria-live="polite"></div>
     <div class="w-tod" id="wTod" hidden></div>
-    <button class="w-story" id="storyBtn" type="button" aria-pressed="false" data-i18n="storyBtn">▶ Story: find Meera</button>
+    <button class="w-story" id="storyBtn" type="button" aria-pressed="false">▶ Story: find Meera</button>
   </div>
   <div class="story" id="story" hidden aria-live="polite"></div>
   <div class="quest" id="quest" aria-live="polite"><small id="qStep">QUEST 1/5</small><b id="qT"></b><span id="qH"></span><div class="qbar"><i id="qBar"></i></div></div>
@@ -92,7 +92,7 @@
     <button id="viewBtn" class="vbtn" type="button" aria-pressed="false" aria-label="Switch to first-person view">TPP</button>
     <button id="dropBtn" type="button" aria-label="Drop a relay phone (R)" data-i18n-al="dropL"><svg width="20" height="20"><use href="#i-drop"/></svg></button>
     <button id="envBtn" type="button" aria-label="Weather and time of day" aria-expanded="false" aria-controls="envPop" data-i18n-al="envL"><svg width="20" height="20"><use href="#i-cloud"/></svg></button>
-    <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Meera" data-i18n-al="storyBtn">📍</button>
+    <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Meera">📍</button>
     <button id="mapBtn" aria-label="Places" aria-expanded="false" aria-controls="wPlaces"><svg width="20" height="20"><use href="#i-pin"/></svg></button>
   </div>
   <div class="w-places" id="wPlaces" hidden></div>
@@ -110,6 +110,7 @@
   </div>
   <div class="w-acts">
     <button id="aMsg"><span data-i18n="aMsg">Message</span> <kbd>M</kbd></button>
+    <button id="aMic" class="mic" type="button" aria-pressed="false" aria-label="Use my real voice on the walkie (stays on this device)" data-i18n-al="micL"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="aWalk"><span data-i18n="aWalk">Hold: Walkie</span> <kbd>V</kbd></button>
     <button id="aSos" class="sos">SOS <kbd>H</kbd></button>
   </div>

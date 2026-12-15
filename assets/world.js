@@ -77,10 +77,114 @@ STR.hi.st = {
   shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के मीरा को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
   away: m => `मीरा · ${m} मी`,
 };
+/* Each place has its own story. Same steps: message them, see the reply, use the radar, walk there. */
+const STORIES = {
+  en: {
+    mela: { who: 'Meera' },
+    trek: { who: 'Tara', btn: '▶ Story: find Tara', t: 'Find Tara',
+      s: ['Tara fell behind on the trail and the fog is coming in. There is no signal up here. Tap Tara (pink pin) to send her a message.',
+          'She replied! She sat down to rest and lost the path. Open the radar to find her.',
+          'Follow the arrow and the radar. Walk to Tara before it gets dark: drag the ground, use the arrows, or tap where to go.'],
+      reply: 'I stopped to rest and lost the trail. Rocks and pines all round.', found: 'Tara! Am I glad to see you 🙌',
+      win: (s, h) => `You found Tara in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'} through other trekkers' phones, with no network at all.`,
+      shareT: (s, h) => `I found a lost trekker in ${s} s, ${h} hops, no network. Can you beat it?` },
+    city: { who: 'Lata', btn: '▶ Story: check on Lata', t: 'Check on Lata aunty',
+      s: ['A blackout hit the whole city and the towers are down. Lata aunty, 78, lives alone on your street. Tap her (pink pin) to send a message.',
+          'She replied! She is fine but her torch is dying. Open the radar to find her building.',
+          'Follow the arrow and the radar. Walk over with your phone light: drag the ground, use the arrows, or tap where to go.'],
+      send: 'Send to Lata', reply: 'Beta, I am okay. Just dark here, and the torch is weak.', found: 'You came! Sit, sit 🙏',
+      win: (s, h) => `You reached Lata aunty in ${s} s. Your message took ${h} hop${h === 1 ? '' : 's'} through your neighbours' phones, with the towers down.`,
+      shareT: (s, h) => `In a city blackout I checked on my neighbour in ${s} s, ${h} hops, no towers. Can you beat it?` },
+    flood: { who: 'Asha', btn: '▶ Story: rooftop rescue', t: 'Reach Asha',
+      s: ['The river came in overnight. Asha is waiting on a roof and the mobile network is gone. Tap Asha (pink pin) to send a message.',
+          'She replied! She is safe for now, but the water is still rising. Open the radar to find her roof.',
+          'Follow the arrow and the radar. Wade over: drag the ground, use the arrows, or tap where to go.'],
+      send: 'Send to Asha', reply: 'On the roof with my two goats! Water is at the window.', found: 'Here! Over here! 👋',
+      win: (s, h) => `You reached Asha in ${s} s. Your message hopped ${h} time${h === 1 ? '' : 's'} across a flooded village with no network.`,
+      shareT: (s, h) => `I reached someone on a flooded rooftop in ${s} s, ${h} hops, no network. Can you beat it?` },
+    beach: { who: 'Raju', btn: '▶ Story: warn Raju', t: 'Warn Raju',
+      s: ['The cyclone warning is up and the towers are swaying. Raju is still out by the boats with no signal. Tap Raju (pink pin) to warn him.',
+          'He replied! He heard you, but he cannot see the way back in the rain. Open the radar to find him.',
+          'Follow the arrow and the radar. Bring him back: drag the ground, use the arrows, or tap where to go.'],
+      send: 'Warn Raju', reply: 'Got it! Tying the boat, I cannot see a thing in this rain.', found: 'Let\'s go, quick! 🌀',
+      win: (s, h) => `You reached Raju in ${s} s. Your warning took ${h} hop${h === 1 ? '' : 's'} along the beach, through the storm, with no network.`,
+      shareT: (s, h) => `I warned a fisherman about a cyclone in ${s} s, ${h} hops, no network. Can you beat it?` },
+    desert: { who: 'Zoya', btn: '▶ Story: find Zoya', t: 'Find Zoya',
+      s: ['A sandstorm blew through the desert camp and Zoya wandered off to take photos. There is no signal out here. Tap Zoya (pink pin) to send a message.',
+          'She replied! Every dune looks the same to her now. Open the radar to find her.',
+          'Follow the arrow and the radar. Walk to Zoya: drag the ground, use the arrows, or tap where to go.'],
+      send: 'Send to Zoya', reply: 'I followed a camel for a photo. Now every dune looks the same!', found: 'Found you! Next time, no camels 🐪',
+      win: (s, h) => `You found Zoya in ${s} s. Your message took ${h} hop${h === 1 ? '' : 's'} across the camp, with no network.`,
+      shareT: (s, h) => `I found a friend lost in the dunes in ${s} s, ${h} hops, no network. Can you beat it?` },
+    stadium: { who: 'Kabir', btn: '▶ Story: meet at Gate 4', t: 'Meet Kabir',
+      s: ['The match just ended and 40,000 phones jammed the network. Kabir has your ticket stubs. Tap Kabir (pink pin) to send a message.',
+          'He replied! He is lost in the crowd somewhere near the field. Open the radar to find him.',
+          'Follow the arrow and the radar. Meet Kabir: drag the ground, use the arrows, or tap where to go.'],
+      send: 'Send to Kabir', reply: 'Lost! Is this Gate 4 or Gate 6? Everyone looks the same.', found: 'There you are! What a match 🏏',
+      win: (s, h) => `You met Kabir in ${s} s. Your message took ${h} hop${h === 1 ? '' : 's'} through the crowd while the network was jammed.`,
+      shareT: (s, h) => `I found my friend in a jammed stadium in ${s} s, ${h} hops, no network. Can you beat it?` },
+  },
+  hi: {
+    mela: { who: 'मीरा' },
+    trek: { who: 'तारा', btn: '▶ कहानी: तारा को ढूँढें', t: 'तारा को ढूँढें',
+      s: ['तारा ट्रेल पर पीछे छूट गई और कोहरा आ रहा है। ऊपर कोई सिग्नल नहीं। मैसेज भेजने के लिए तारा (गुलाबी पिन) पर टैप करें।',
+          'जवाब आया! वह आराम करने बैठी और रास्ता खो गया। उसे ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। अँधेरा होने से पहले तारा तक पहुँचें: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'तारा को भेजें', reply: 'मैं आराम करने रुकी और रास्ता खो गया। चारों ओर पत्थर और चीड़ हैं।', found: 'तारा! शुक्र है 🙌',
+      win: (s, h) => `आपने ${s} सेकंड में तारा को ढूँढ लिया। पहला मैसेज दूसरे ट्रेकर्स के फ़ोन से ${h} हॉप में पहुँचा, बिना नेटवर्क के।`,
+      shareT: (s, h) => `मैंने ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के एक खोए ट्रेकर को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?` },
+    city: { who: 'लता', btn: '▶ कहानी: लता आंटी का हाल', t: 'लता आंटी का हाल लें',
+      s: ['पूरे शहर में बिजली गई और टावर बंद हैं। 78 साल की लता आंटी आपकी गली में अकेली रहती हैं। मैसेज भेजने के लिए उन पर (गुलाबी पिन) टैप करें।',
+          'जवाब आया! वे ठीक हैं पर टॉर्च बुझ रही है। उनकी इमारत ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। फ़ोन की रोशनी लेकर जाइए: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'लता आंटी को भेजें', reply: 'बेटा, मैं ठीक हूँ। बस अँधेरा है और टॉर्च कमज़ोर है।', found: 'आ गए! बैठो, बैठो 🙏',
+      win: (s, h) => `आप ${s} सेकंड में लता आंटी तक पहुँचे। टावर बंद थे, फिर भी मैसेज पड़ोसियों के फ़ोन से ${h} हॉप में पहुँचा।`,
+      shareT: (s, h) => `शहर के ब्लैकआउट में मैंने ${s} सेकंड में, ${h} हॉप से, बिना टावर के पड़ोसी का हाल लिया। क्या आप इससे तेज़ कर सकते हैं?` },
+    flood: { who: 'आशा', btn: '▶ कहानी: छत से बचाव', t: 'आशा तक पहुँचें',
+      s: ['रात में नदी गाँव में घुस आई। आशा छत पर इंतज़ार कर रही है और मोबाइल नेटवर्क चला गया। मैसेज भेजने के लिए आशा (गुलाबी पिन) पर टैप करें।',
+          'जवाब आया! वह अभी सुरक्षित है, पर पानी बढ़ रहा है। उसकी छत ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। पानी में चलकर जाइए: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'आशा को भेजें', reply: 'अपनी दो बकरियों के साथ छत पर हूँ! पानी खिड़की तक है।', found: 'यहाँ! इधर! 👋',
+      win: (s, h) => `आप ${s} सेकंड में आशा तक पहुँचे। बाढ़ वाले गाँव में बिना नेटवर्क के मैसेज ${h} हॉप में पहुँचा।`,
+      shareT: (s, h) => `मैं ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के बाढ़ में छत पर फँसे किसी तक पहुँचा। क्या आप इससे तेज़ कर सकते हैं?` },
+    beach: { who: 'राजू', btn: '▶ कहानी: राजू को चेताएँ', t: 'राजू को चेताएँ',
+      s: ['चक्रवात की चेतावनी आ गई और टावर हिल रहे हैं। राजू अभी भी नावों के पास है, बिना सिग्नल के। चेताने के लिए राजू (गुलाबी पिन) पर टैप करें।',
+          'जवाब आया! उसने सुन लिया, पर बारिश में लौटने का रास्ता नहीं दिख रहा। उसे ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। उसे वापस लाइए: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'राजू को चेताएँ', reply: 'समझ गया! नाव बाँध रहा हूँ, इस बारिश में कुछ नहीं दिख रहा।', found: 'चलो, जल्दी! 🌀',
+      win: (s, h) => `आप ${s} सेकंड में राजू तक पहुँचे। तूफ़ान में बिना नेटवर्क के चेतावनी तट पर ${h} हॉप में पहुँची।`,
+      shareT: (s, h) => `मैंने ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के एक मछुआरे को चक्रवात से चेताया। क्या आप इससे तेज़ कर सकते हैं?` },
+    desert: { who: 'ज़ोया', btn: '▶ कहानी: ज़ोया को ढूँढें', t: 'ज़ोया को ढूँढें',
+      s: ['रेगिस्तान कैंप में आँधी आई और ज़ोया फ़ोटो लेने दूर चली गई। यहाँ कोई सिग्नल नहीं। मैसेज भेजने के लिए ज़ोया (गुलाबी पिन) पर टैप करें।',
+          'जवाब आया! उसे अब हर टीला एक जैसा लग रहा है। उसे ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। ज़ोया तक जाएँ: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'ज़ोया को भेजें', reply: 'फ़ोटो के लिए एक ऊँट के पीछे गई। अब हर टीला एक जैसा लगता है!', found: 'मिल गई! अगली बार ऊँट नहीं 🐪',
+      win: (s, h) => `आपने ${s} सेकंड में ज़ोया को ढूँढ लिया। बिना नेटवर्क के मैसेज कैंप में ${h} हॉप में पहुँचा।`,
+      shareT: (s, h) => `मैंने ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के टीलों में खोई दोस्त को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?` },
+    stadium: { who: 'कबीर', btn: '▶ कहानी: गेट 4 पर मिलें', t: 'कबीर से मिलें',
+      s: ['मैच अभी ख़त्म हुआ और 40,000 फ़ोन से नेटवर्क जाम है। टिकट कबीर के पास हैं। मैसेज भेजने के लिए कबीर (गुलाबी पिन) पर टैप करें।',
+          'जवाब आया! वह मैदान के पास भीड़ में कहीं खो गया है। उसे ढूँढने के लिए रडार खोलें।',
+          'तीर और रडार के पीछे चलें। कबीर से मिलें: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'कबीर को भेजें', reply: 'खो गया! ये गेट 4 है या 6? सब एक जैसे दिखते हैं।', found: 'ये रहे! क्या मैच था 🏏',
+      win: (s, h) => `आप ${s} सेकंड में कबीर से मिले। नेटवर्क जाम था, फिर भी मैसेज भीड़ में ${h} हॉप में पहुँचा।`,
+      shareT: (s, h) => `जाम स्टेडियम में मैंने ${s} सेकंड में, ${h} हॉप से, दोस्त को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?` },
+  },
+};
+/** The story strings for the place you are in. */
+function ST() {
+  const L = lang() === 'hi' ? 'hi' : 'en', base = T('st'), o = STORIES[L][scene] || STORIES[L].mela, who = o.who;
+  return { ...base, ...o, away: m => `${who} · ${m} ${L === 'hi' ? 'मी' : 'm'}` };
+}
+function storyLabel() {
+  const t = ST(), b = $('storyBtn'), tb = $('storyTool');
+  if (b) b.textContent = story ? t.btnStop : t.btn; if (tb) tb.setAttribute('aria-label', story ? t.btnStop : t.btn);
+}
 STR.en.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + scroll to zoom in · pinch on a trackpad';
 STR.hi.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + स्क्रॉल से ज़ूम करें · ट्रैकपैड पर पिंच करें';
 STR.en.view = { fpp: 'FPP', tpp: 'TPP', toF: 'Switch to first-person view', toT: 'Switch to third-person view' };
 STR.hi.view = { fpp: 'FPP', tpp: 'TPP', toF: 'अपनी आँखों से देखें (फ़र्स्ट-पर्सन)', toT: 'पीछे से देखें (थर्ड-पर्सन)' };
+STR.en.micOn = 'Your voice stays on this device. Hold Walkie and talk.'; STR.hi.micOn = 'आपकी आवाज़ इसी डिवाइस पर रहती है। वॉकी दबाए रखें और बोलें।';
+STR.en.micNo = 'No microphone here, so the walkie stays a sound effect'; STR.hi.micNo = 'माइक्रोफ़ोन नहीं मिला, वॉकी सिर्फ़ आवाज़-प्रभाव रहेगा';
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
 STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
 STR.en.dropNo = 'No spare phones: tap one to pick it up'; STR.hi.dropNo = 'कोई फ़ालतू फ़ोन नहीं: उठाने के लिए किसी पर टैप करें';
@@ -329,16 +433,52 @@ function walkieStart() {
   if (walkie) return;
   walkie = { start: time, next: 0 }; say(people[0], T('talking'), ACC, 99); staticOn(true); buzz(25);
   $('aWalk')?.classList.add('live');
+  if (mic.on) micRec(walkie);
 }
+/* ---------- your real voice: recorded and played back here only, never sent anywhere ---------- */
+const mic = { on: false };
+async function micRec(w) {
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (walkie !== w) { st.getTracks().forEach(t => t.stop()); return; } // let go before it started
+    const rec = new MediaRecorder(st), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); w.blob = new Blob(parts, { type: rec.mimeType }); w.ready && w.ready(); };
+    rec.start(); w.rec = rec;
+  } catch (e) { mic.on = false; micUi(); say(people[0], T('micNo'), CREAM, 3); }
+}
+/** Plays your clip back like it came over a handheld radio, after it hopped through the mesh. */
+async function micPlay(blob, delay) {
+  if (!ac) return;
+  try {
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800;
+    const sh = ac.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 2.2); } sh.curve = c;
+    const g = ac.createGain(); g.gain.value = .9;
+    src.connect(hp).connect(lp).connect(sh).connect(g).connect(ac.destination);
+    const t0 = ac.currentTime + delay; tone(1200, .05, 'square', .03, delay - .08); src.start(t0); tone(900, .06, 'square', .03, delay + buf.duration + .02);
+  } catch (e) { /* could not decode: nothing to play */ }
+}
+function micUi() { const b = $('aMic'); if (b) b.setAttribute('aria-pressed', String(mic.on)); }
+$('aMic')?.addEventListener('click', () => {
+  if (!navigator.mediaDevices || !window.MediaRecorder) { say(people[0], T('micNo'), CREAM, 3); return; }
+  mic.on = !mic.on; micUi();
+  if (mic.on) { if (!soundOn) $('sndBtn')?.click(); say(people[0], T('micOn'), CREAM, 4); }
+});
 function walkieEnd() {
   if (!walkie) return;
-  const dur = time - walkie.start; walkie = null; staticOn(false);
+  const w = walkie, dur = time - walkie.start; walkie = null; staticOn(false);
+  if (w.rec && w.rec.state === 'recording') w.rec.stop();
   $('aWalk')?.classList.remove('live');
   bubbles = bubbles.filter(b => b.p !== people[0]);
   if (dur < .25) return;
   const { d } = bfs(); let any = false;
   for (const [p, h] of d) { if (p.me) continue; any = true; later(h * .3, () => { ring(p.x, p.z, ACC, 30); if (p.relay) return; say(p, `${T('heard')} · 0:0${Math.max(1, Math.round(dur))}`, ACC, 2.4); p.act = 'Interact'; p.actUntil = time + 1.8; }); }
   if (any) { complete('walkie'); award('walkie'); } else say(people[0], T('noRoute'));
+  // your own voice comes back as the farthest phone heard it, a little later for every hop
+  if (any && w.rec) { let far = 0; for (const [p, h] of d) if (!p.me && !p.relay) far = Math.max(far, h); const go = () => micPlay(w.blob, .25 + far * .3); if (w.blob) go(); else w.ready = go; }
 }
 
 /* ---------- quests ---------- */
@@ -1308,7 +1448,7 @@ function setScene(id) {
   peekClose();
   scene = id;
   document.querySelectorAll('.w-scenes button').forEach(x => { const on = x.dataset.scene === id; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces(); seenScene(); todChip(); envUi();
+  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces(); seenScene(); todChip(); envUi(); storyLabel();
 }
 document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('click', () => setScene(b.dataset.scene)));
 function seenScene() {
@@ -1322,39 +1462,39 @@ function todChip() {
 }
 
 /* ---------- story: find Meera at the mela ---------- */
-let story = null;
+let story = null; queueMicrotask(storyLabel);
 const PINK = '#E4407A';
 function storyStart() {
   if (fly) return;
-  if (scene !== 'mela') setScene('mela'); else { populate(); }
+  populate();
   if (story) storyEnd();
   const me = people[0];
   // Meera: the person furthest along the mesh, so the message has to hop
   const { d } = bfs(); let m = null, best = -1;
   for (const [p, h] of d) { if (p.me) continue; const sc = h * 1000 + dist(p, me); if (sc > best && dist(p, me) > RANGE * 1.6) { best = sc; m = p; } }
   if (!m) for (const p of people) if (!p.me && (!m || dist(p, me) > dist(m, me))) m = p;
-  m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; m.meera = 1; m.still = true; m.pause = 1e9; m.col = PINK; m.help = 0;
+  m.name = ST().who; m.meera = 1; m.still = true; m.pause = 1e9; m.col = PINK; m.help = 0;
   story = { step: 0, t0: time, m, hops: 0 };
   $('quest').hidden = true; $('story').hidden = false; storyRender();
-  $('storyBtn')?.setAttribute('aria-pressed', 'true'); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop;
+  $('storyBtn')?.setAttribute('aria-pressed', 'true'); if ($('storyBtn')) $('storyBtn').textContent = ST().btnStop;
 }
 function storyEnd() {
   if (!story) return;
   if (story.m) { story.m.meera = 0; story.m.pause = 2; story.m.still = false; }
   story = null; $('story').hidden = true; $('quest').hidden = false;
-  $('storyBtn')?.setAttribute('aria-pressed', 'false'); if ($('storyBtn')) $('storyBtn').textContent = T('st').btn;
+  $('storyBtn')?.setAttribute('aria-pressed', 'false'); if ($('storyBtn')) $('storyBtn').textContent = ST().btn;
 }
 function storyReached(hops) {
   if (!story || story.step !== 0) return;
   story.hops = hops; story.step = 1;
-  later(.4, () => { if (story) say(story.m, T('st').reply, PINK, 3.6); });
+  later(.4, () => { if (story) say(story.m, ST().reply, PINK, 3.6); });
   storyRender();
 }
 function storyWin() {
   const st = story, secs = Math.max(1, Math.round(time - st.t0));
   st.step = 3; st.secs = secs;
   const me = people[0];
-  st.m.tx = st.m.x; st.m.tz = st.m.z; say(st.m, T('st').found, PINK, 4); st.m.act = 'Wave'; st.m.actUntil = time + 4;
+  st.m.tx = st.m.x; st.m.tz = st.m.z; say(st.m, ST().found, PINK, 4); st.m.act = 'Wave'; st.m.actUntil = time + 4;
   for (let i = 0; i < 4; i++) later(i * .15, () => { ring(me.x, me.z, PINK, 30 + i * 22, 1); ring(st.m.x, st.m.z, ACC, 20 + i * 16, 1); });
   tone(660, .12, 'sine', .06); tone(880, .12, 'sine', .06, .12); tone(1320, .2, 'sine', .05, .24); buzz([40, 60, 40, 60, 120]);
   award('hero'); if (secs < 30) award('speedy');
@@ -1362,7 +1502,7 @@ function storyWin() {
 }
 function storyRender() {
   const box = $('story'); if (!box || !story) return;
-  const t = T('st');
+  const t = ST();
   box.textContent = '';
   const top = document.createElement('div'); top.className = 'st-top';
   const k = document.createElement('small'); k.textContent = story.step < 3 ? `${t.k} ${story.step + 1}/3` : `${t.k} ✓`;
@@ -1383,12 +1523,12 @@ function storyRender() {
   }
 }
 function storyShare(btn) {
-  const t = T('st'), url = location.origin + location.pathname + '?story=meera', text = t.shareT(story.secs, story.hops);
+  const t = ST(), url = location.origin + location.pathname + '?story=' + scene, text = t.shareT(story.secs, story.hops);
   if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {});
   else navigator.clipboard?.writeText(text + ' ' + url).then(() => { btn.textContent = t.copied; });
 }
 function storyDraw(me, d) {
-  const m = story.m, t = T('st'), md = Math.round(dist(me, m));
+  const m = story.m, t = ST(), md = Math.round(dist(me, m));
   // a pin over Meera, always
   const v = P(m.x, PH * 1.55, m.z), label = '📍 ' + (story.step >= 2 ? t.away(md) : m.name);
   if (v && v.x > 40 && v.x < W - 40 && v.y > 60 && v.y < H - 40) pill(v.x, v.y - 10 * U, label, PINK, '#fff', 12.5);
@@ -1540,9 +1680,9 @@ new IntersectionObserver(es => { for (const e of es) { visible = e.isIntersectin
 addEventListener('resize', resize);
 S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
 { const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
-if (new URLSearchParams(location.search).get('story') === 'meera') setTimeout(storyStart, 900);
+{ const q = new URLSearchParams(location.search).get('story'); if (q) setTimeout(() => { if (q !== 'meera' && q !== scene && ['trek', 'mela', 'city', 'flood', 'beach', 'desert', 'stadium'].includes(q)) setScene(q); storyStart(); }, 900); }
 document.addEventListener('hc-lang', () => { envUi(); viewUi(); if (peek) peekRender();
-  todChip(); if (story) { story.m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; storyRender(); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop; } });
+  todChip(); if (story) { story.m.name = ST().who; storyRender(); } storyLabel(); });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
 
