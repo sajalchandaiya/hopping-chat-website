@@ -596,6 +596,7 @@ function drawObj(ob, v) {
     case 'btree': {
       const top = P(ob.x, ob.h, ob.z); if (!top) return;
       const h = v.y - top.y, lx = S.L[0] * RT.x + S.L[2] * RT.z, col = ob.dry ? '#5E6A3A' : '#3E5A2E';
+      if (!(h > 2)) return; // too far or seen from an odd angle: nothing to draw
       cx.strokeStyle = fog('#3A2A1E', d); cx.lineWidth = Math.max(1, h * .07); cx.beginPath(); cx.moveTo(v.x, v.y); cx.lineTo(v.x, v.y - h * .55); cx.stroke();
       for (const [ox, oy, rr0] of [[-.22, .62, .3], [.24, .66, .28], [0, .8, .34]]) {
         const X = v.x + ox * h, Y = v.y - oy * h, R0 = rr0 * h, gg = cx.createRadialGradient(X + (lx > 0 ? 1 : -1) * R0 * .35, Y - R0 * .35, 1, X, Y, R0);
@@ -1138,11 +1139,17 @@ function intro() {
 }
 function frame(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-  if (visible && !document.hidden) {
-    time += dt; update(dt); draw(dt);
-    if (time - statAt > .25) { statAt = time; stats(); }
-  }
+  // schedule the next frame first, so one bad frame can never freeze the world
   requestAnimationFrame(frame);
+  if (visible && !document.hidden) {
+    try {
+      time += dt; update(dt); draw(dt);
+      if (time - statAt > .25) { statAt = time; stats(); }
+    } catch (err) {
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.shadowBlur = 0; cx.setLineDash([]);
+      if (!frame.warned) { frame.warned = 1; console.warn('Hopping Valley: skipped a frame', err); }
+    }
+  }
 }
 new IntersectionObserver(es => { for (const e of es) { visible = e.isIntersecting; active = e.intersectionRatio > .5; } }, { threshold: [0, .5, 1] }).observe(cv);
 addEventListener('resize', resize);
