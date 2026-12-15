@@ -236,3 +236,62 @@ export function farCrowd(n, inner, outer, PH, seed = 1) {
   g.userData.tick(0); g.userData.dispose = () => { body.dispose(); head.dispose(); mb.material.dispose(); mh.material.dispose(); mb.dispose(); mh.dispose(); };
   return g;
 }
+
+/* ---------- things in the sky: kites, a rescue helicopter, a hot-air balloon, paragliders ---------- */
+const flat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, side: THREE.DoubleSide, ...o });
+export function kites(n, around, PH) {
+  const g = new THREE.Group(), list = [], cols = ['#E5232F', '#F2C200', '#1F7A7A', '#6A3FA0', '#FF7A1A', '#2E7D32', '#E91E63'];
+  for (let i = 0; i < n; i++) {
+    const k = new THREE.Group(), s = PH * .9;
+    const sh = new THREE.Shape(); sh.moveTo(0, 1); sh.lineTo(.7, 0); sh.lineTo(0, -1.1); sh.lineTo(-.7, 0); sh.closePath();
+    const body = new THREE.Mesh(new THREE.ShapeGeometry(sh), flat(cols[i % cols.length])); body.scale.setScalar(s); k.add(body);
+    const tail = new THREE.Mesh(new THREE.PlaneGeometry(.12 * s, 2.4 * s).translate(0, -1.2 * s - 1.1 * s, 0), flat(cols[(i + 3) % cols.length])); k.add(tail);
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * around;
+    list.push({ k, x: Math.cos(a) * d, z: Math.sin(a) * d, h: 140 + Math.random() * 120, ph: Math.random() * 6 }); g.add(k);
+  }
+  g.userData.tick = t => { for (const o of list) {
+    const x = o.x + Math.sin(t * .5 + o.ph) * 14, y = o.h + Math.sin(t * .8 + o.ph) * 10, z = o.z + Math.cos(t * .4 + o.ph) * 10;
+    o.k.position.set(x, y, z); o.k.rotation.set(Math.sin(t * 1.3 + o.ph) * .25, t * .1 + o.ph, Math.sin(t * 1.1 + o.ph) * .35);
+  } };
+  return g;
+}
+export function helicopter(PH, R = 520, night = false) {
+  const g = new THREE.Group(), s = PH / 1.7;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.4, 14, 10).scale(1.6, 1, 1), flat('#E8E2D2')); g.add(body);
+  const stripe = new THREE.Mesh(new THREE.SphereGeometry(1.42, 14, 10, 0, Math.PI * 2, 1.2, .5).scale(1.6, 1, 1), flat('#E5232F')); g.add(stripe);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(.18, .32, 4.2, 6).rotateZ(Math.PI / 2).translate(-3.8, .3, 0), flat('#E8E2D2')); g.add(boom);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.2, .1).translate(-5.8, .9, 0), flat('#E5232F')); g.add(fin);
+  for (const z of [-.7, .7]) g.add(new THREE.Mesh(new THREE.BoxGeometry(3, .08, .1).translate(0, -1.4, z), flat('#333')));
+  const rotor = new THREE.Mesh(new THREE.BoxGeometry(9, .05, .35).translate(0, 1.5, 0), flat('#222', { transparent: true, opacity: .7 })); g.add(rotor);
+  const tailR = new THREE.Mesh(new THREE.BoxGeometry(1.4, .04, .18).rotateX(Math.PI / 2).translate(-5.9, .9, .15), flat('#222')); g.add(tailR);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6).translate(0, -1, 0), new THREE.MeshBasicMaterial({ color: 0xff3030, toneMapped: false })); g.add(beacon);
+  let spot = null;
+  if (night) { spot = new THREE.Mesh(new THREE.ConeGeometry(14, 60, 20, 1, true).translate(0, -30, 0), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); spot.scale.set(1 / s, 1 / s, 1 / s); g.add(spot); }
+  g.scale.setScalar(s);
+  g.userData.tick = t => {
+    const a = t * .12; g.position.set(Math.cos(a) * R, 170 + Math.sin(t * .3) * 8, Math.sin(a) * R); g.rotation.set(0, -a - Math.PI / 2 + Math.PI, Math.sin(t * .5) * .05);
+    rotor.rotation.y = t * 30; tailR.rotation.z = t * 40; beacon.visible = Math.sin(t * 6) > .3;
+  };
+  return g;
+}
+export function balloon(PH, at) {
+  const g = new THREE.Group(), s = PH / 1.7 * 2.2, cols = ['#E5232F', '#F2C200', '#FF7A1A', '#1F7A7A'];
+  for (let i = 0; i < 8; i++) { const seg = new THREE.Mesh(new THREE.SphereGeometry(2.6, 6, 14, i / 8 * Math.PI * 2, Math.PI * 2 / 8).scale(1, 1.2, 1), flat(cols[i % 4])); g.add(seg); }
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1, .8, 1).translate(0, -4.4, 0), flat('#7A5A3A')));
+  for (const [x, z] of [[.45, .45], [-.45, .45], [.45, -.45], [-.45, -.45]]) g.add(new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1.7).translate(x, -3.3, z), flat('#555')));
+  const fire = new THREE.Mesh(new THREE.SphereGeometry(.25, 8, 6).translate(0, -3.5, 0), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); g.add(fire);
+  g.scale.setScalar(s);
+  g.userData.tick = t => { g.position.set(at.x + Math.sin(t * .05) * 200, 260 + Math.sin(t * .2) * 20, at.z + Math.cos(t * .04) * 120); g.rotation.y = t * .05; fire.visible = Math.sin(t * 1.7) > .2; };
+  return g;
+}
+export function gliders(n, PH, around) {
+  const g = new THREE.Group(), list = [];
+  for (let i = 0; i < n; i++) {
+    const p = new THREE.Group(), s = PH / 1.7;
+    const wing = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1.6, 16, 1, true, -.9, 1.8).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), flat(['#FF7A1A', '#1F7A7A', '#E5232F'][i % 3])); wing.position.y = 2.5; p.add(wing);
+    p.add(new THREE.Mesh(new THREE.BoxGeometry(.4, .9, .3).translate(0, -1.3, 0), flat('#333')));
+    p.scale.setScalar(s * 2); g.add(p); list.push({ p, R: 200 + Math.random() * around, h: 300 + Math.random() * 150, ph: Math.random() * 6, w: .05 + Math.random() * .04 });
+  }
+  g.userData.tick = t => { for (const o of list) { const a = t * o.w + o.ph; o.p.position.set(Math.cos(a) * o.R, o.h + Math.sin(t * .1 + o.ph) * 30, Math.sin(a) * o.R); o.p.rotation.set(0, -a, .25); } };
+  return g;
+}

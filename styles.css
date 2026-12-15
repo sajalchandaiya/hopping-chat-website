@@ -498,3 +498,38 @@ html.photo .world canvas.w3d~#world{opacity:0}
 .ph-fr{border:1px solid rgba(28,32,22,.2);background:#fff;border-radius:999px;padding:8px 12px;font:600 13.5px 'Space Grotesk',Mukta;cursor:pointer}.ph-fr[aria-pressed="true"]{background:#1C2016;color:#F6EFE3}
 .c-edit{display:grid;gap:10px;margin-top:10px}.c-seg{display:flex;flex-wrap:wrap;gap:6px}.c-seg button{border:1px solid var(--line,rgba(236,233,220,.2));background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:600 13.5px 'Space Grotesk',Mukta;cursor:pointer}.c-seg button[aria-pressed="true"]{background:#FF7A1A;color:#1A1206;border-color:#FF7A1A}
 .photo-bar[hidden],.c-edit[hidden],.env-pop[hidden],.peek[hidden]{display:none!important}
+/* ===== play: game mode, full screen, missions ===== */
+.w-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.w-play{border:0;border-radius:999px;padding:11px 20px;font:700 15px 'Space Grotesk',Mukta;cursor:pointer;background:#FF7A1A;color:#1A1206;box-shadow:0 4px 0 #A84A08,0 12px 28px rgba(0,0,0,.3)}
+.w-play:hover{transform:translateY(-1px)}
+html.game,html.game body,html.fsx,html.fsx body{overflow:hidden}
+html.game .world,html.fsx .world,html.fs .world{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh;z-index:1000;margin:0}
+html.game .world .w-top,html.game .quest,html.game .rail,html.game .w-down,html.game .w-places,html.game #storyTool,html.game .story{display:none!important}
+html.game .nav,html.fsx .nav,html.fs .nav{visibility:hidden}
+.m-hud,.m-card,.m-list{position:absolute;z-index:8;background:rgba(246,239,227,.97);color:#1C2016;border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.m-hud{left:20px;top:20px;width:330px;padding:14px 16px}
+.m-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.m-top small{font:700 11px 'Space Grotesk',Mukta;letter-spacing:1.4px;color:#C25400}
+.m-x{border:0;background:#1C2016;color:#F6EFE3;border-radius:999px;padding:5px 11px;font:700 12px 'Space Grotesk',Mukta;cursor:pointer}
+.m-hud b{display:block;font:700 19px 'Space Grotesk',Mukta;margin:6px 0 2px}.m-brief{margin:0;font-size:14px;line-height:1.4;color:#3A3E30}
+.m-meta{display:flex;gap:10px;align-items:center;margin-top:10px;font:700 13px 'Space Grotesk',Mukta}.m-meta .low{color:#E5232F}
+.m-list-b{margin-left:auto;border:1px solid rgba(28,32,22,.2);background:#fff;border-radius:999px;padding:5px 11px;font:600 12.5px 'Space Grotesk',Mukta;cursor:pointer}
+.m-card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));padding:22px;text-align:center}
+.m-card small{font:700 12px 'Space Grotesk',Mukta;letter-spacing:2px;color:#C25400}.m-card b{display:block;font:700 26px 'Space Grotesk',Mukta;margin:6px 0}.m-card p{margin:0 0 14px;color:#3A3E30}
+.m-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.m-list{left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100% - 32px));max-height:80vh;overflow:auto;padding:18px}
+.m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
+.m-it{text-align:left;border:1px solid rgba(28,32,22,.15);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font-family:'Space Grotesk',Mukta;color:#1C2016}
+.m-it b{display:block;font-size:14.5px}.m-it small{color:#626752;font-size:12px}.m-it.ok{background:#EEF6E8}.m-it.on{outline:2px solid #FF7A1A}
+.w-ride{bottom:140px}
+.w-drone-tip{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:6;background:rgba(20,23,15,.85);color:#ECE9DC;border-radius:999px;padding:8px 14px;font:600 13px 'Space Grotesk',Mukta;white-space:nowrap}
+.m-hud[hidden],.m-card[hidden],.m-list[hidden],.w-drone-tip[hidden],.w-ride[hidden]{display:none!important}
+#fsBtn[aria-pressed="true"],#droneBtn[aria-pressed="true"]{background:#1C2016;color:#FFB067}
+@media(max-width:760px){.m-hud{left:10px;right:10px;top:10px;width:auto;padding:10px 12px}.m-hud b{font-size:16px}.m-brief{font-size:13px}.w-drone-tip{top:auto;bottom:150px;white-space:normal;max-width:90%}html.game .w-tools{top:auto}}
+.w-drone-tip.low{background:#E5232F;color:#fff}
+@media(max-width:760px){
+ .quest{top:252px}.world .w-top .w-cta{margin-top:6px}.w-play{padding:9px 16px;font-size:14px}
+ .w-tools{display:grid!important;grid-template-columns:40px 40px;grid-auto-flow:row;direction:rtl;gap:7px}
+ .w-tools>*{direction:ltr}
+ html.game .w-tools{bottom:128px}
+ .story{top:252px}
+}

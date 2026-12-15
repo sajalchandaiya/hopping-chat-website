@@ -56,6 +56,22 @@ function parts(kind, k) {
     P.push([box(1.0, .7, .1, -1.6, 1.7, 2.03), '#FFD58A', { glow: .7 }]);
     P.push([box(1.0, .7, .1, 1.6, 1.7, 2.03), '#FFD58A', { glow: .7 }]);
     P.push([box(3, .5, .8, 0, .25, 3.3), '#7A5A3A']);                                // bench
+  } else if (kind === 'boat') {
+    // a small flat-bottomed rescue boat with an outboard
+    P.push([box(3.2, .5, 1.5, 0, .35, 0), '#E8E2D2']);
+    P.push([box(3.3, .14, 1.6, 0, .66, 0), '#E5232F']);                           // gunwale stripe
+    P.push([box(.9, .5, 1.52, 1.75, .45, 0).rotateZ(.35), '#E8E2D2']);            // bow
+    P.push([box(.4, .7, .4, -1.75, .75, 0), '#222']);                              // outboard
+    P.push([box(.5, .12, 1.3, -.3, .7, 0), '#7A5A3A']);                            // seat
+  } else if (kind === 'jeep') {
+    P.push([box(3.0, .9, 1.6, 0, .85, 0), '#556B2F']);
+    P.push([box(1.6, .75, 1.55, -.45, 1.7, 0), '#4A5E28']);
+    P.push([box(.08, .7, 1.4, .38, 1.65, 0), '#8FB3C0', { metal: .4, rough: .2 }]);
+    P.push([box(.5, .12, 1.7, -.45, 2.1, 0), '#2A2A24']);
+    for (const [x, z] of [[1, .8], [1, -.8], [-1, .8], [-1, -.8]]) P.push([cyl(.38, .38, .3, 12, x, .38, z, Math.PI / 2), '#141414']);
+    P.push([cyl(.36, .36, .25, 10, -1.6, 1.0, 0, 0, Math.PI / 2), '#141414']);       // spare wheel
+    P.push([box(.06, .16, .3, 1.52, .95, .5), '#FFF6D0', { glow: 1 }]);
+    P.push([box(.06, .16, .3, 1.52, .95, -.5), '#FFF6D0', { glow: 1 }]);
   } else if (kind === 'diya') {
     P.push([cyl(.12, .07, .08, 8, 0, .04, 0), '#B5652E']);
     P.push([cyl(.03, .0, .12, 5, 0, .16, 0), '#FFB347', { glow: 1 }]);
@@ -100,4 +116,18 @@ export function rangoli(seed, size) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: 0x8a8a8a, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.receiveShadow = true; m.renderOrder = 1; m.userData.tex = tex;
   return m;
+}
+
+/** A small quadcopter that carries a mesh relay. Rotors spin in tick(). */
+export function drone(std) {
+  const g = new THREE.Group(), dark = std({ color: '#22252A', roughness: .5, metalness: .3 });
+  g.add(new THREE.Mesh(box(.5, .16, .5), dark));
+  const rotors = [];
+  for (const [x, z] of [[.42, .42], [-.42, .42], [.42, -.42], [-.42, -.42]]) {
+    const arm = new THREE.Mesh(box(.62, .05, .06).rotateY(Math.atan2(z, x) * -1), dark); arm.position.set(x / 2, 0, z / 2); g.add(arm);
+    const r = new THREE.Mesh(box(.5, .01, .05, 0, .09, 0), std({ color: '#9AA0A8', roughness: .4, transparent: true, opacity: .75 })); r.position.set(x, 0, z); g.add(r); rotors.push(r);
+  }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff7a1a, toneMapped: false })); led.position.set(0, -.1, .2); g.add(led);
+  g.userData.tick = t => { rotors.forEach((r, i) => { r.rotation.y = t * 40 * (i % 2 ? 1 : -1); }); led.visible = Math.sin(t * 8) > -.3; };
+  return g;
 }

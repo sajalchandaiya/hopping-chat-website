@@ -9,9 +9,9 @@
  * Build: npm run build3d  (bundles three.js and this file into assets/world3d.js)
  */
 import * as THREE from 'three';
-import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers, farCrowd } from './fx.js';
+import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers, farCrowd, kites, helicopter, balloon, gliders } from './fx.js';
 import { Water } from 'three/examples/jsm/objects/Water.js';
-import { propSet, rangoli } from './props.js';
+import { propSet, rangoli, drone as droneMesh } from './props.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -200,7 +200,7 @@ async function start(HW) {
     if (Q < 2 && water && water.isWater && HW.S) queueMicrotask(() => R3.build(HW.S));
     if (post) { post.comp.setPixelRatio(renderer.getPixelRatio()); post.comp.setSize(HW.W, HW.H); }
   }
-  let post = null, fxs = [], sunGlows = [], envRT = null, mirror = null;
+  let post = null, fxs = [], sunGlows = [], envRT = null, mirror = null, rides3 = [];
   const pmrem = new THREE.PMREMGenerator(renderer);
   function applyMood() {
     if (!post) return; const m = MOOD[HW.scene] || MOOD.trek, night = HW.S && HW.S.tod === 'night';
@@ -488,6 +488,18 @@ async function start(HW) {
     // the wider crowd past the edge, so a mela feels like thousands, not forty
     const FAR = { mela: [640, 1150, 700], city: [560, 1000, 160] }[HW.scene];
     if (FAR && Q > 0) { const fc = farCrowd(Math.round(FAR[2] * (Q === 2 ? 1 : .5)), FAR[0], FAR[1], HW.PH / 1.7, 7); world.add(fc); fxs.push(fc); disposables.push({ dispose: fc.userData.dispose }); }
+    // vehicles you can get into
+    rides3 = [];
+    for (const r of S.rides || []) { const g = propSet(r.t, [{ x: 0, z: 0, a: 0 }], std, { scale: HW.PH / 1.7, shadow: Q > 0 }); g.traverse(o => { if (o.isInstancedMesh) { own(o.geometry); own(o.material); } }); world.add(g); rides3.push([r, g]); }
+    // things in the sky
+    const skyFx = [];
+    if (HW.scene === 'mela') skyFx.push(kites(Q === 2 ? 9 : 5, 400, HW.PH));
+    if (HW.scene === 'beach' && !S.storm) skyFx.push(kites(4, 300, HW.PH));
+    if (HW.scene === 'flood') skyFx.push(helicopter(HW.PH, 520, S.tod === 'night' || L.night));
+    if (HW.scene === 'desert') skyFx.push(balloon(HW.PH, { x: -300, z: -700 }));
+    if (HW.scene === 'trek' && S.tod !== 'night') skyFx.push(gliders(Q === 0 ? 1 : 3, HW.PH, 500));
+    if (HW.scene === 'city') skyFx.push(helicopter(HW.PH, 700, true));
+    for (const o of skyFx) { o.traverse(m => { if (m.isMesh || m.isLine) { own(m.geometry); own(m.material); m.castShadow = false; } }); world.add(o); fxs.push(o); }
     const stands = by('stand'); if (stands.length) addStands(stands);
     for (const f of by('flood')) addFloodlight(f);
     for (const k of by('kiosk')) addKiosk(k.p);
@@ -642,6 +654,12 @@ async function start(HW) {
     varMats.set(key, m); return m;
   }
   /** A spare phone on a little stand, dropped to bridge a gap. */
+  function drone3(p) {
+    const wrap = new THREE.Group(), d = droneMesh(std); d.scale.setScalar(HW.PH / 1.7 * 1.6); wrap.add(d); world.add(wrap);
+    d.traverse(o => { if (o.isMesh) { own(o.geometry); o.castShadow = Q > 0; } });
+    const pg = glow(0, 0, 0, HW.PH * .5, 0xff7a1a, .8); world.remove(pg); wrap.add(pg);
+    return { p, wrap, relay: true, droneR: true, d, pg, scr: null };
+  }
   function relay3(p) {
     const wrap = new THREE.Group(), PH = HW.PH;
     const leg = std({ color: 0x2a2e24, roughness: .8 });
@@ -654,6 +672,7 @@ async function start(HW) {
   }
   const phoneGeo = new THREE.BoxGeometry(.09, .16, .015);
   function person3(p, i) {
+    if (p.drone) return drone3(p);
     if (p.relay) return relay3(p);
     let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) name = CHARS[i % 5];
     const m = models[name];
@@ -685,8 +704,9 @@ async function start(HW) {
     list.forEach((p, i) => {
       let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
-      rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0), p.z);
-      if (p.me) rec.wrap.visible = HW.view !== 'fpp';
+      rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0) + (p.fy || 0), p.z);
+      if (rec.droneR) { rec.d.userData.tick(HW.time); rec.d.rotation.z = (p.svx || 0) * -.003; rec.d.rotation.x = (p.svz || 0) * .003; return; }
+      if (p.me) rec.wrap.visible = HW.view !== 'fpp' && !p.ride;
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * (p.me ? 7 : 10)); }
       else if (p.me) { /* keep */ }
@@ -732,6 +752,7 @@ async function start(HW) {
     const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (curL || LOOK.trek).hemi[2] * (1 + fl * 2.5);
     if (palms) for (const [g, list, name] of palms) { if (!g) continue; const parts = models[name].meshes; g.children.forEach((im, pi) => { list.forEach((t, i) => { tmpQ.setFromAxisAngle(UPY, t.ry); swayQ.setFromAxisAngle(XAX, Math.sin(t3 * 1.7 + t.p) * .06 + .05); tmpQ.premultiply(swayQ); tmpS.setScalar(t.s); tmpV.set(t.x, 0, t.z); tmpM.compose(tmpV, tmpQ, tmpS).multiply(parts[pi].matrix); im.setMatrixAt(i, tmpM); }); im.instanceMatrix.needsUpdate = true; }); }
     for (const f of anim) f(t3, dt);
+    for (const [r, g] of rides3) { g.position.set(r.x, HW.gh(r.x, r.z) + (r.t === 'boat' ? waterY - 1 + Math.sin(t3 * 2) * .3 : 0), r.z); g.rotation.y = r.a - Math.PI / 2; g.rotation.z = r.t === 'boat' ? Math.sin(t3 * 1.6) * .03 : 0; }
     const ps = HW.H * renderer.getPixelRatio() * .9; for (const o of fxs) o.userData.tick(t3, cam, ps, me, dt);
     updatePeople(dt);
     // range rings

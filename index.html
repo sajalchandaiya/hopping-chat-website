@@ -81,7 +81,7 @@
     <p data-i18n="heroP2">Walk around. Every phone passes your message on.</p>
     <div class="w-stats" id="wStats" aria-live="polite"></div>
     <div class="w-tod" id="wTod" hidden></div>
-    <button class="w-story" id="storyBtn" type="button" aria-pressed="false">▶ Story: find Meera</button>
+    <div class="w-cta"><button class="w-play" id="playBtn" type="button" data-i18n="gPlay">▶ Play missions</button><button class="w-story" id="storyBtn" type="button" aria-pressed="false">▶ Story: find Meera</button></div>
   </div>
   <div class="story" id="story" hidden aria-live="polite"></div>
   <div class="quest" id="quest" aria-live="polite"><small id="qStep">QUEST 1/5</small><b id="qT"></b><span id="qH"></span><div class="qbar"><i id="qBar"></i></div></div>
@@ -90,6 +90,8 @@
     <button id="snap" aria-label="Take a postcard" data-i18n-al="snap"><svg width="20" height="20"><use href="#i-cam"/></svg></button>
     <button id="q3d" class="q3d" aria-pressed="false" aria-label="Realistic 3D view" data-i18n-al="q3d">3D</button>
     <button id="viewBtn" class="vbtn" type="button" aria-pressed="false" aria-label="Switch to first-person view">TPP</button>
+    <button id="fsBtn" type="button" aria-pressed="false" aria-label="Full screen (F)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="droneBtn" type="button" aria-pressed="false" aria-label="Launch the drone relay (G)" data-i18n-al="droneL"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <button id="dropBtn" type="button" aria-label="Drop a relay phone (R)" data-i18n-al="dropL"><svg width="20" height="20"><use href="#i-drop"/></svg></button>
     <button id="envBtn" type="button" aria-label="Weather and time of day" aria-expanded="false" aria-controls="envPop" data-i18n-al="envL"><svg width="20" height="20"><use href="#i-cloud"/></svg></button>
     <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Meera">📍</button>
@@ -100,6 +102,11 @@
   <div class="photo-bar" id="photoBar" hidden role="toolbar" aria-label="Photo mode"></div>
   <div class="story peek" id="peek" hidden aria-live="polite"></div>
   <button class="w-open" id="wOpen" hidden></button>
+  <button class="w-open w-ride" id="rideBtn" type="button" hidden></button>
+  <div class="w-drone-tip" id="droneTip" hidden></div>
+  <div class="m-hud" id="mHud" hidden aria-live="polite"></div>
+  <div class="m-card" id="mCard" hidden role="status"></div>
+  <div class="m-list" id="mList" hidden></div>
   <div class="w-scenes" role="group" aria-label="Scene">
     <button data-scene="trek" class="on" aria-pressed="true" data-i18n="scTrek">Trek</button>
     <button data-scene="mela" aria-pressed="false" data-i18n="scMela">Mela</button>

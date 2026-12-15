@@ -25,6 +25,10 @@ const LIST = [
   ['planner', '🗺️', 'Ready to go', 'Make a trip plan', 'तैयार', 'एक ट्रिप प्लान बनाएँ'],
   ['owl', '🦉', 'Night owl', 'Visit the world after dark, your time', 'उल्लू', 'अपने समय पर रात में दुनिया देखें'],
   ['photographer', '📷', 'Photographer', 'Take a photo in photo mode', 'फ़ोटोग्राफ़र', 'फ़ोटो मोड में फ़ोटो लें'],
+  ['driver', '🛺', 'Driver', 'Get into a vehicle in the world', 'चालक', 'दुनिया में किसी गाड़ी में बैठें'],
+  ['pilot', '🛸', 'Drone pilot', 'Fly the drone relay', 'ड्रोन पायलट', 'ड्रोन रिले उड़ाएँ'],
+  ['agent', '🎯', 'Field agent', 'Finish 3 missions', 'फ़ील्ड एजेंट', '3 मिशन पूरे करें'],
+  ['legend', '🏆', 'Mesh legend', 'Finish every mission', 'मेश लेजेंड', 'सारे मिशन पूरे करें'],
   ['offline', '📴', 'No bars needed', 'Open this site while offline', 'बिना सिग्नल', 'ऑफ़लाइन रहते हुए यह साइट खोलें'],
 ];
 const KEY = 'hc-badges';
