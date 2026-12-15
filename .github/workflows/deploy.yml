@@ -28,7 +28,7 @@ jobs:
       - name: Check links, assets, accessibility basics and privacy
         run: python3 scripts/check_site.py
       - name: Check JavaScript syntax
-        run: node --check main.js && node --check assets/world.js
+        run: node --check main.js && node --check assets/world.js && node --check assets/page.js
       - name: Assemble site
         run: |
           mkdir -p _site

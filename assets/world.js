@@ -72,6 +72,7 @@ let visible = true, active = false, scene = 'trek', S = null;
 let people = [], packets = [], rings = [], bubbles = [], events = [], keys = {};
 let walkie = null, sosUntil = 0, hover = null, introDone = false, dragged = false, near = null, goTo = null, roamed = false;
 const done = new Set();
+let fly = null, flyAt = 0, distBase = 330; // fly: the page below is scrolled, the camera tours the place for that section
 let R3 = null; // the realistic 3D renderer (assets/world3d.js) plugs in here; without it the world is drawn on this canvas
 const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -111,7 +112,7 @@ function resize() {
   const fov = (portrait ? 50 : 38) * Math.PI / 180;
   F = (H / 2) / Math.tan(fov / 2);
   CY = H * (portrait ? .70 : .72);
-  cam.dist = portrait ? 420 : 330;
+  distBase = portrait ? 420 : 330; if (!fly) cam.dist = distBase;
   PH = portrait ? 17 : 13;
   if (!cam.set) { cam.upitch = portrait ? .36 : .3; cam.set = 1; }
   camSet();
@@ -329,7 +330,13 @@ function update(dt) {
   cam.x += (me.x - cam.x) * k; cam.z += (me.z - cam.z) * k;
   const drift = reduce ? 0 : Math.sin(time * .08) * .07;
   cam.yaw += (cam.uyaw + drift - cam.yaw) * Math.min(1, dt * 6);
-  cam.pitch += (cam.upitch - cam.pitch) * Math.min(1, dt * 6);
+  cam.pitch += ((fly ? .46 : cam.upitch) - cam.pitch) * Math.min(1, dt * 3);
+  cam.dist += ((fly ? distBase * 1.3 : distBase) - cam.dist) * Math.min(1, dt * 2);
+  if (fly && !reduce) {
+    cam.uyaw += dt * .07;
+    // keep the mesh busy while people read: a message hops every few seconds
+    if (time > flyAt) { flyAt = time + 3.2; const { d } = bfs(); let best = null, bd = 0; for (const [q, h] of d) if (h > bd) { bd = h; best = q; } const path = best && pathTo(best); if (path) { packets.push({ path, i: 0, t: 0, kind: 'auto' }); ring(me.x, me.z, ACC, RANGE, .9, 'flash'); } }
+  }
   camSet();
 
   for (let j = packets.length - 1; j >= 0; j--) {
@@ -341,7 +348,7 @@ function update(dt) {
         packets.splice(j, 1);
         const hops = pk.path.length - 1, r = T('replies');
         later(.25, () => say(n, r[(Math.random() * r.length) | 0], CREAM, 2.8));
-        complete('hi'); if (hops >= 3) complete('far');
+        if (pk.kind !== 'auto') { complete('hi'); if (hops >= 3) complete('far'); }
       } else ring(n.x, n.z, CREAM, RANGE, .9, 'flash'); // the relay's own range
     }
   }
@@ -798,7 +805,7 @@ function drawPerson(p, v) {
   cx.fillStyle = inMesh ? (p.help > time ? RED : ACC) : '#4A5040'; if (inMesh) { cx.shadowColor = cx.fillStyle; cx.shadowBlur = 8; }
   cx.fillRect(px - 1.8 * s, py - 3.6 * s, 3.6 * s, 6.6 * s); cx.shadowBlur = 0;
   p.hand = { x: p.x + p.dir * RT.x * PH * .17, z: p.z + p.dir * RT.z * PH * .17 };
-  if (p.me) {
+  if (p.me && !fly) {
     const ay = Y - 70 * s + (reduce ? 0 : Math.sin(time * 3) * 3);
     cx.fillStyle = ACC; cx.font = `700 ${13 * U}px "Space Grotesk",Mukta,sans-serif`; cx.textAlign = 'center'; cx.fillText(T('you'), X, ay - 8 * U);
     cx.beginPath(); cx.moveTo(X - 5 * U, ay - 4 * U); cx.lineTo(X + 5 * U, ay - 4 * U); cx.lineTo(X, ay + 2 * U); cx.fill();
@@ -872,7 +879,7 @@ function draw(dt = 1 / 60) {
   }
   cx.globalAlpha = 1;
 
-  if (R3) { const v = P(me.x, PH * 1.25, me.z); if (v) youTag(v); }
+  if (R3 && !fly) { const v = P(me.x, PH * 1.25, me.z); if (v) youTag(v); }
   else drawThings(me);
   overlay(d, prev, dt);
 }
@@ -933,7 +940,7 @@ function overlay(d, prev, dt) {
     cx.fillStyle = '#FFF4E8'; cx.beginPath(); cx.arc(v.x - r * .25, v.y - r * .25, r * .4, 0, 7); cx.fill(); cx.shadowBlur = 0;
   }
 
-  drawPlaces();
+  if (!fly) drawPlaces();
 
   for (const b of bubbles) {
     const p = P(b.p.x, PH * 1.18, b.p.z); if (!p || p.x < -200 || p.x > W + 200) continue;
@@ -948,7 +955,7 @@ function overlay(d, prev, dt) {
   cx.globalAlpha = 1;
 
   if (hover && !hover.me) { const v = P(hover.x, PH * 1.3, hover.z); if (v) pill(v.x, v.y - 4, T('who')(hover.name, d.get(hover) || 0, Math.round(dist(hover, me))), 'rgba(246,239,227,.95)', '#1C2016', 12); }
-  if (hint > 0 && introDone) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
+  if (hint > 0 && introDone && !fly) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
   drawWeather(dt);
 }
 /* ---------- sound (off until the visitor turns it on) ---------- */
@@ -1021,6 +1028,7 @@ const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.i
 const K2 = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
 addEventListener('keydown', e => {
   if (openId) { if (e.key === 'Escape') closePlace(); return; }
+  if (fly) return;
   if (!active || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = K2[e.key];
   if (k) { keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); return; }
@@ -1186,5 +1194,16 @@ window.__hcWorld = {
   plug(r) { R3 = r; if (r) { r.build(S); r.resize(W, H, dpr); } $('q3d')?.setAttribute('aria-pressed', String(!!r)); },
 };
 document.dispatchEvent(new Event('hc-world'));
-window.__world = { get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
+/** The page below the world calls this as you scroll: you walk to the place for that section. */
+function setFly(id) {
+  if (reduce) id = null;
+  if (id === fly) return;
+  fly = id; keys = {};
+  if (!id) return;
+  walkieEnd();
+  const pl = S.places.find(p => p.id === id), me = people[0]; if (!pl) return;
+  const a = Math.atan2(me.x - pl.x, me.z - pl.z), t = { x: pl.x + Math.sin(a) * 24, z: pl.z + Math.cos(a) * 24 }; keepIn(t);
+  me.tx = t.x; me.tz = t.z; goTo = null; flyAt = time + 1.2;
+}
+window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();

@@ -50,7 +50,7 @@ cmp:{ble:[['Opens with no internet the first time','Yes','Often no'],['Walkie-ta
 cmpH:['','Hopping','They']
 });
 let lang=localStorage.getItem('hc-lang')||'en';
-window.HC={get lang(){return lang}};
+window.HC={get lang(){return lang},S:k=>S(k)};
 const S=k=>(T[lang][k]??T.en[k]);
 const orig=new Map();
 function applyLang(){
