@@ -688,7 +688,7 @@ async function start(HW) {
       rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0), p.z);
       if (p.me) rec.wrap.visible = HW.view !== 'fpp';
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
-      if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
+      if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * (p.me ? 7 : 10)); }
       else if (p.me) { /* keep */ }
       rec.wrap.rotation.y = rec.yaw;
       const fast = p.me ? !!p.running : p.help > HW.time;

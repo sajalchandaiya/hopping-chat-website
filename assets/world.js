@@ -539,14 +539,21 @@ function update(dt) {
   if (photo && (kx || kf)) { const sp = 140 * cam.zoom * (keys.run ? 2.2 : 1); cam.px += (RT.x * kx - Math.sin(cam.yaw) * kf) * sp * dt; cam.pz += (RT.z * kx - Math.cos(cam.yaw) * kf) * sp * dt; }
   else if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; }
   else { const dx = me.tx - me.x, dz = me.tz - me.z, m = Math.hypot(dx, dz); if (m > 1.5) { vx = dx / m; vz = dz / m; } }
-  if (vx || vz) {
-    const sp = me.sp * (me.running ? 2 : 1), m = Math.hypot(vx, vz) || 1, nx = me.x + vx / m * sp * dt, nz = me.z + vz / m * sp * dt;
+  // ease in and out: speed builds over a moment and the direction bends instead of snapping
+  const sp = me.sp * (me.running ? 2 : 1), vm = Math.hypot(vx, vz);
+  let wx = 0, wz = 0;
+  if (vm) { wx = vx / vm * sp; wz = vz / vm * sp; if (!(kx || kf)) { const k = Math.min(1, Math.hypot(me.tx - me.x, me.tz - me.z) / 14); wx *= k; wz *= k; } }
+  const ease = Math.min(1, dt * (vm ? 7 : 10));
+  me.svx = (me.svx || 0) + (wx - (me.svx || 0)) * ease; me.svz = (me.svz || 0) + (wz - (me.svz || 0)) * ease;
+  const spd = Math.hypot(me.svx, me.svz);
+  if (spd > 2) {
+    const nx = me.x + me.svx * dt, nz = me.z + me.svz * dt;
     const bx = solidAt(nx, me.z), bz = solidAt(me.x, nz);
-    if (!bx) me.x = nx; if (!bz) me.z = nz;
+    if (!bx) me.x = nx; else me.svx = 0; if (!bz) me.z = nz; else me.svz = 0;
     if (bx && bz) { me.tx = me.x; me.tz = me.z; }
-    me.vx = vx; me.vz = vz; me.ph += dt * (me.running ? 17 : 10); me.moving = true;
+    me.vx = me.svx; me.vz = me.svz; me.ph += dt * (me.running ? 17 : 10) * Math.min(1, spd / me.sp); me.moving = true;
     if (!roamed) { roamed = true; cv.closest('.world')?.classList.add('roam'); }
-  } else me.moving = false;
+  } else { me.moving = false; if (!vm) me.svx = me.svz = 0; }
   keepIn(me);
 
   // the nearest place, and opening it when you walked there from the list
