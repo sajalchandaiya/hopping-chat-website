@@ -185,6 +185,8 @@ STR.en.view = { fpp: 'FPP', tpp: 'TPP', toF: 'Switch to first-person view', toT:
 STR.hi.view = { fpp: 'FPP', tpp: 'TPP', toF: 'अपनी आँखों से देखें (फ़र्स्ट-पर्सन)', toT: 'पीछे से देखें (थर्ड-पर्सन)' };
 STR.en.micOn = 'Your voice stays on this device. Hold Walkie and talk.'; STR.hi.micOn = 'आपकी आवाज़ इसी डिवाइस पर रहती है। वॉकी दबाए रखें और बोलें।';
 STR.en.micNo = 'No microphone here, so the walkie stays a sound effect'; STR.hi.micNo = 'माइक्रोफ़ोन नहीं मिला, वॉकी सिर्फ़ आवाज़-प्रभाव रहेगा';
+STR.en.ph = { tip: 'Photo mode · drag to look · WASD or arrows move the camera · Ctrl/⌘ + scroll to zoom', filter: 'Filter', f: { none: 'Natural', warm: 'Warm', mono: 'B&W', film: 'Film', night: 'Blue hour' }, frame: 'Postcard frame', shot: 'Take photo (P)', done: 'Done' };
+STR.hi.ph = { tip: 'फ़ोटो मोड · देखने के लिए खींचें · WASD या तीर से कैमरा चलाएँ · Ctrl/⌘ + स्क्रॉल से ज़ूम', filter: 'फ़िल्टर', f: { none: 'असली', warm: 'गर्म', mono: 'श्वेत-श्याम', film: 'फ़िल्म', night: 'नीली शाम' }, frame: 'पोस्टकार्ड फ़्रेम', shot: 'फ़ोटो लें (P)', done: 'हो गया' };
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
 STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
 STR.en.dropNo = 'No spare phones: tap one to pick it up'; STR.hi.dropNo = 'कोई फ़ालतू फ़ोन नहीं: उठाने के लिए किसी पर टैप करें';
@@ -508,7 +510,8 @@ function update(dt) {
   // you: keys move relative to where the camera looks, or walk to a tapped point
   const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kf = (keys.u ? 1 : 0) - (keys.d ? 1 : 0);
   let vx = 0, vz = 0;
-  if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; }
+  if (photo && (kx || kf)) { const sp = 140 * cam.zoom; cam.px += (RT.x * kx - Math.sin(cam.yaw) * kf) * sp * dt; cam.pz += (RT.z * kx - Math.cos(cam.yaw) * kf) * sp * dt; }
+  else if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; }
   else { const dx = me.tx - me.x, dz = me.tz - me.z, m = Math.hypot(dx, dz); if (m > 1.5) { vx = dx / m; vz = dz / m; } }
   if (vx || vz) {
     const m = Math.hypot(vx, vz) || 1, nx = me.x + vx / m * me.sp * dt, nz = me.z + vz / m * me.sp * dt;
@@ -547,7 +550,8 @@ function update(dt) {
 
   // camera follows you; drag turns it all the way round; a slow drift keeps it alive
   const k = fpp() ? 1 : Math.min(1, dt * 3); // first person: the camera is your eyes, no lag
-  cam.x += (me.x - cam.x) * k; cam.z += (me.z - cam.z) * k;
+  const fx = photo ? cam.px : me.x, fz = photo ? cam.pz : me.z;
+  cam.x += (fx - cam.x) * k; cam.z += (fz - cam.z) * k;
   const drift = reduce || fpp() ? 0 : Math.sin(time * .08) * .07;
   cam.yaw += (cam.uyaw + drift - cam.yaw) * Math.min(1, dt * 6);
   // zoomed in, the camera comes down towards eye level and looks at faces, not feet
@@ -1278,23 +1282,72 @@ function mark(g, x, y, size) {
   g.globalAlpha = .4; g.lineWidth = 26; g.beginPath(); g.arc(732, 380, 146, 0, 7); g.stroke(); g.restore();
 }
 function postcard() {
-  const c = document.createElement('canvas'); c.width = 1200; c.height = 820; const g = c.getContext('2d');
-  g.fillStyle = '#F4EEE0'; g.fillRect(0, 0, 1200, 820);
-  const iw = 1120, ih = 620; g.save(); g.beginPath(); if (g.roundRect) g.roundRect(40, 40, iw, ih, 18); else g.rect(40, 40, iw, ih); g.clip();
+  const framed = !photo || photo.frame, f = photo ? photo.f : 'none';
+  const c = document.createElement('canvas'); c.width = 1200; c.height = framed ? 820 : 750; const g = c.getContext('2d');
+  g.fillStyle = '#F4EEE0'; g.fillRect(0, 0, c.width, c.height);
+  const ox = framed ? 40 : 0, oy = framed ? 40 : 0, iw = framed ? 1120 : 1200, ih = framed ? 620 : 750;
+  g.save(); g.beginPath(); if (framed && g.roundRect) g.roundRect(ox, oy, iw, ih, 18); else g.rect(ox, oy, iw, ih); g.clip();
   const s = Math.max(iw / cv.width, ih / cv.height), dw = cv.width * s, dh = cv.height * s;
-  if (R3) { R3.frame(0); g.drawImage(R3.canvas, 40 + (iw - dw) / 2, 40 + (ih - dh) / 2, dw, dh); }
-  g.drawImage(cv, 40 + (iw - dw) / 2, 40 + (ih - dh) / 2, dw, dh); g.restore();
+  if (R3) { R3.frame(0); g.drawImage(R3.canvas, ox + (iw - dw) / 2, oy + (ih - dh) / 2, dw, dh); }
+  if (!(photo && R3)) g.drawImage(cv, ox + (iw - dw) / 2, oy + (ih - dh) / 2, dw, dh); // in photo mode the 3D shot stays clean, no labels
+  g.restore(); grade(g, ox, oy, iw, ih, f);
+  if (!framed) { g.fillStyle = 'rgba(20,23,15,.55)'; g.beginPath(); if (g.roundRect) g.roundRect(1200 - 236, 750 - 64, 216, 44, 12); else g.rect(1200 - 236, 750 - 64, 216, 44); g.fill(); g.fillStyle = '#F4EEE0'; g.font = '700 20px "Space Grotesk",sans-serif'; g.textAlign = 'right'; g.fillText('Hopping Chat', 1200 - 34, 750 - 35); mark(g, 1200 - 210, 750 - 42, 30); }
+  else {
   g.fillStyle = '#1C2016'; g.font = '700 36px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'left'; g.fillText(T('pcTitle'), 40, 722);
   g.fillStyle = '#626752'; g.font = '500 22px "Space Grotesk",Mukta,sans-serif'; g.fillText(`${T('scn')[scene]} · ${statText}`, 40, 764);
   g.fillStyle = '#1C2016'; g.textAlign = 'right'; g.font = '700 24px "Space Grotesk",sans-serif'; g.fillText('Hopping Chat', 1090, 752);
   g.fillStyle = '#14170F'; g.beginPath(); if (g.roundRect) g.roundRect(1100, 706, 60, 60, 14); else g.rect(1100, 706, 60, 60); g.fill(); mark(g, 1130, 736, 60);
+  }
+  if (photo) award('photographer');
+  c.toBlob(b => { pcBlob = b; const sh = $('pcShare'); if (sh) sh.hidden = !(b && navigator.canShare && navigator.canShare({ files: [new File([b], 'hopping-chat.png', { type: 'image/png' })] })); });
   let url = null; try { url = c.toDataURL('image/png'); } catch (e) { /* tainted canvas: skip */ }
   const fl = $('wFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1500, .05, 'square', .03);
   if (url) { $('pcImg').src = url; $('pcSave').href = url; $('pc').hidden = false; $('pcClose').focus(); }
   complete('photo');
 }
-$('snap')?.addEventListener('click', postcard);
-$('pcClose')?.addEventListener('click', () => { $('pc').hidden = true; $('snap')?.focus(); });
+$('snap')?.addEventListener('click', () => photo ? photoEnd() : photoStart());
+/* ---------- photo mode: free camera, filters, a frame, then save or share ---------- */
+let photo = null;
+const FILTERS = { none: null, warm: [1.12, .02, 0, 0, .02, 1.0, 0, 0, 0, 0, .84, 0], mono: 'mono', film: [1.05, .05, 0, .02, .04, .98, .02, .01, 0, .06, .9, .04], night: [.8, 0, .1, 0, 0, .9, .1, 0, .05, .1, 1.2, .02] };
+const CSSF = { none: '', warm: 'sepia(.25) saturate(1.2)', mono: 'grayscale(1) contrast(1.1)', film: 'sepia(.15) contrast(1.08) saturate(.9)', night: 'hue-rotate(190deg) saturate(.7) brightness(.9)' };
+function photoStart() {
+  if (fly || photo) return; if (story) storyEnd(); peekClose();
+  photo = { f: 'none', frame: true }; cam.px = people[0].x; cam.pz = people[0].z;
+  if (cam.view === 'fpp') { photo.wasF = 1; cam.view = 'tpp'; }
+  document.documentElement.classList.add('photo'); $('photoBar').hidden = false; photoUi(); $('phShot')?.focus({ preventScroll: true });
+  tone(1200, .05, 'sine', .03);
+}
+function photoEnd() {
+  if (!photo) return; if (photo.wasF) cam.view = 'fpp';
+  photo = null; document.documentElement.classList.remove('photo'); $('photoBar').hidden = true; setLiveFilter('none'); cam.upitch = clamp(cam.upitch, .14, .95);
+}
+function setLiveFilter(f) { const v = CSSF[f] || ''; cv.style.filter = v; if (R3 && R3.canvas) R3.canvas.style.filter = v; }
+function photoUi() {
+  const bar = $('photoBar'); if (!bar || !photo) return; const t = T('ph');
+  bar.textContent = '';
+  const tip = document.createElement('p'); tip.className = 'ph-tip'; tip.textContent = t.tip;
+  const fl = document.createElement('div'); fl.className = 'env-seg'; fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', t.filter);
+  Object.keys(FILTERS).forEach(f => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.f[f]; b.setAttribute('aria-pressed', String(photo.f === f)); b.onclick = () => { photo.f = f; setLiveFilter(f); photoUi(); }; fl.appendChild(b); });
+  const fr = document.createElement('button'); fr.type = 'button'; fr.className = 'ph-fr'; fr.textContent = t.frame; fr.setAttribute('aria-pressed', String(photo.frame)); fr.onclick = () => { photo.frame = !photo.frame; photoUi(); };
+  const row = document.createElement('div'); row.className = 'ph-row';
+  const shot = document.createElement('button'); shot.type = 'button'; shot.id = 'phShot'; shot.className = 'btn pri'; shot.textContent = t.shot; shot.onclick = postcard;
+  const done = document.createElement('button'); done.type = 'button'; done.className = 'btn'; done.textContent = t.done; done.onclick = photoEnd;
+  row.append(fr, shot, done); bar.append(tip, fl, row);
+}
+/** Colour-grade the pixels the same way the live preview looks (canvas filters are not everywhere yet). */
+function grade(g, x, y, w, h, f) {
+  const m = FILTERS[f]; if (!m) return;
+  let im; try { im = g.getImageData(x, y, w, h); } catch (e) { return; } const d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gg = d[i + 1], b = d[i + 2];
+    if (m === 'mono') { const l = Math.min(255, (r * .3 + gg * .59 + b * .11 - 128) * 1.1 + 128); d[i] = d[i + 1] = d[i + 2] = l; continue; }
+    d[i] = r * m[0] + gg * m[1] + b * m[2] + 255 * m[3]; d[i + 1] = r * m[4] + gg * m[5] + b * m[6] + 255 * m[7]; d[i + 2] = r * m[8] + gg * m[9] + b * m[10] + 255 * m[11];
+  }
+  g.putImageData(im, x, y);
+}
+$('pcClose')?.addEventListener('click', () => { $('pc').hidden = true; (photo ? $('phShot') : $('snap'))?.focus(); });
+let pcBlob = null;
+$('pcShare')?.addEventListener('click', () => { if (!pcBlob) return; navigator.share({ files: [new File([pcBlob], 'hopping-chat.png', { type: 'image/png' })], title: 'Hopping Chat' }).catch(() => {}); });
 $('pc')?.addEventListener('click', e => { if (e.target.id === 'pc') $('pc').hidden = true; });
 
 
@@ -1316,7 +1369,7 @@ addEventListener('keydown', e => {
   if (c === 'q' || c === 'z') { cam.uyaw += c === 'q' ? -.12 : .12; hint = 0; return; }
   if (c === 'e' && !e.repeat) { if (near) openPlace(near.id); return; }
   if (e.repeat) return;
-  if (c === 'm') sendFarthest(); else if (c === 'v') walkieStart(); else if (c === 'h') sos(); else if (c === 'p') postcard(); else if (c === 'escape') $('pc').hidden = true;
+  if (c === 'm') sendFarthest(); else if (c === 'v') walkieStart(); else if (c === 'h') sos(); else if (c === 'p') { if (photo) postcard(); else photoStart(); } else if (c === 'escape') { if (!$('pc').hidden) $('pc').hidden = true; else photoEnd(); }
 });
 addEventListener('keyup', e => { const k = K2[e.key]; if (k) keys[k] = false; if (e.key.toLowerCase() === 'v') walkieEnd(); });
 addEventListener('blur', () => { keys = {}; walkieEnd(); });
@@ -1440,7 +1493,7 @@ cv.addEventListener('pointermove', e => {
     if (dragged) {
       cam.uyaw = down.yaw + dx * .005;
       if (fpp()) cam.fpitch = clamp(down.fpitch + dy * .003, -.35, .7);
-      else if (e.pointerType === 'mouse') cam.upitch = clamp(down.pitch + dy * .003, .14, .95);
+      else if (e.pointerType === 'mouse' || photo) cam.upitch = clamp(down.pitch + dy * .003, photo ? .03 : .14, photo ? 1.3 : .95);
       cv.style.cursor = 'grabbing'; return;
     }
   }
@@ -1478,6 +1531,7 @@ if (wb) {
 function setScene(id) {
   if (scene === id) return;
   if (story) storyEnd();
+  photoEnd();
   peekClose();
   scene = id;
   document.querySelectorAll('.w-scenes button').forEach(x => { const on = x.dataset.scene === id; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
@@ -1714,7 +1768,7 @@ addEventListener('resize', resize);
 S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
 { const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
 { const q = new URLSearchParams(location.search).get('story'); if (q) setTimeout(() => { if (q !== 'meera' && q !== scene && ['trek', 'mela', 'city', 'flood', 'beach', 'desert', 'stadium'].includes(q)) setScene(q); storyStart(); }, 900); }
-document.addEventListener('hc-lang', () => { envUi(); viewUi(); if (peek) peekRender();
+document.addEventListener('hc-lang', () => { envUi(); viewUi(); photoUi(); if (peek) peekRender();
   todChip(); if (story) { story.m.name = ST().who; storyRender(); } storyLabel(); });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
@@ -1722,6 +1776,7 @@ requestAnimationFrame(frame);
 // for automated checks
 // the 3D renderer reads the world through this
 window.__hcWorld = {
+  get photo() { return !!photo; },
   get view() { return fpp() ? 'fpp' : 'tpp'; },
   get S() { return S; }, get scene() { return scene; }, get people() { return people; }, get rings() { return rings; }, get hover() { return hover; },
   get time() { return time; }, get flash() { return flash; }, get C() { return C; }, get FW() { return FW; }, get UP() { return UP; },
@@ -1742,5 +1797,5 @@ function setFly(id) {
   const a = Math.atan2(me.x - pl.x, me.z - pl.z), t = { x: pl.x + Math.sin(a) * 24, z: pl.z + Math.cos(a) * 24 }; keepIn(t);
   me.tx = t.x; me.tz = t.z; goTo = null; flyAt = time + 1.2;
 }
-window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, setView, get view() { return cam.view; }, dropPhone, peekOpen, peekClose, envSet, get env() { return env; }, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
+window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, photoStart, photoEnd, get photo() { return photo; }, setView, get view() { return cam.view; }, dropPhone, peekOpen, peekClose, envSet, get env() { return env; }, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();

@@ -721,6 +721,7 @@ async function start(HW) {
     // range rings
     const ry = waterY + .25;
     setRing(rangeRing, me.x, me.z, HW.RANGE, '#FF7A1A', .85, .07, 1.8, 1);
+    if (HW.photo) rangeRing.visible = false;
     const hv = HW.hover; if (hv && !hv.me) setRing(hoverRing, hv.x, hv.z, HW.RANGE, '#ECE9DC', .6, 0, 1.3, 1); else hoverRing.visible = false;
     const rs = HW.rings; ringPool.forEach((m, i) => { const r = rs[i]; if (!r) { m.visible = false; return; } const flash = r.kind === 'flash', rad = flash ? r.max : 2 + r.age * r.max; const [c, a] = cssColor(r.col); setRing(m, r.x, r.z, rad, c, (1 - r.age) * (flash ? .5 : .9) * a, flash ? .12 : 0, flash ? 1.4 : 2.6, 0); });
     rangeRing.position.y = hoverRing.position.y = ry; ringPool.forEach(m => { m.position.y = ry + .05; });

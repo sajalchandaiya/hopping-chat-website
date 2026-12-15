@@ -24,6 +24,7 @@ const LIST = [
   ['master', '🏆', 'Mesh master', 'Solve every chain puzzle', 'मेश मास्टर', 'सभी चेन पहेलियाँ हल करें'],
   ['planner', '🗺️', 'Ready to go', 'Make a trip plan', 'तैयार', 'एक ट्रिप प्लान बनाएँ'],
   ['owl', '🦉', 'Night owl', 'Visit the world after dark, your time', 'उल्लू', 'अपने समय पर रात में दुनिया देखें'],
+  ['photographer', '📷', 'Photographer', 'Take a photo in photo mode', 'फ़ोटोग्राफ़र', 'फ़ोटो मोड में फ़ोटो लें'],
   ['offline', '📴', 'No bars needed', 'Open this site while offline', 'बिना सिग्नल', 'ऑफ़लाइन रहते हुए यह साइट खोलें'],
 ];
 const KEY = 'hc-badges';
