@@ -1,0 +1,12 @@
+{
+  "name": "hopping-chat-website",
+  "private": true,
+  "description": "Builds the 3D world bundle (assets/world3d.js). The site itself needs no build.",
+  "scripts": {
+    "build3d": "esbuild src/world3d.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=assets/world3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

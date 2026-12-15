@@ -72,6 +72,7 @@ let visible = true, active = false, scene = 'trek', S = null;
 let people = [], packets = [], rings = [], bubbles = [], events = [], keys = {};
 let walkie = null, sosUntil = 0, hover = null, introDone = false, dragged = false, near = null, goTo = null, roamed = false;
 const done = new Set();
+let R3 = null; // the realistic 3D renderer (assets/world3d.js) plugs in here; without it the world is drawn on this canvas
 const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -114,6 +115,7 @@ function resize() {
   PH = portrait ? 17 : 13;
   if (!cam.set) { cam.upitch = portrait ? .36 : .3; cam.set = 1; }
   camSet();
+  if (R3) R3.resize(W, H, dpr);
 }
 
 /* ---------- colour & light ---------- */
@@ -850,26 +852,36 @@ function drawWeather(dt) {
   }
 }
 function draw(dt = 1 / 60) {
-  drawSky(); drawGround();
+  if (R3) { cx.clearRect(0, 0, W, H); R3.frame(dt); } else { drawSky(); drawGround(); }
   const { d, prev } = bfs(), me = people[0];
   for (const p of people) p.inMesh = d.has(p);
 
-  rangeCircle(me, .07, 'rgba(255,122,26,.7)', [8, 9]);
+  if (!R3) rangeCircle(me, .07, 'rgba(255,122,26,.7)', [8, 9]);
   const e = P(me.x + RT.x * RANGE, 0, me.z + RT.z * RANGE), c0 = P(me.x, 0, me.z);
   if (e && c0) {
     cx.strokeStyle = 'rgba(255,122,26,.85)'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(c0.x, c0.y); cx.lineTo(e.x, e.y); cx.stroke();
     cx.fillStyle = ACC; cx.beginPath(); cx.arc(e.x, e.y, 3.5, 0, 7); cx.fill();
     pill((c0.x + e.x) / 2, (c0.y + e.y) / 2 + 12 * U, T('range')(RANGE), 'rgba(255,122,26,.92)', '#1A1206', 11.5);
   }
-  if (hover && !hover.me) rangeCircle(hover, 0, 'rgba(236,233,220,.55)', [4, 6], 1.2);
+  if (hover && !hover.me && !R3) rangeCircle(hover, 0, 'rgba(236,233,220,.55)', [4, 6], 1.2);
 
-  for (const r of rings) {
+  if (!R3) for (const r of rings) {
     const rad = r.kind === 'flash' ? r.max : 2 + r.age * r.max, q = gcircle(r.x, r.z, rad, r.kind === 'flash' ? 72 : 40); if (q.length < 3) continue;
     cx.globalAlpha = (1 - r.age) * (r.kind === 'flash' ? .5 : .9); cx.strokeStyle = r.col; cx.lineWidth = r.kind === 'flash' ? 1.4 : 2.5; pathOf(q, true); cx.stroke();
     if (r.kind === 'flash') { cx.fillStyle = r.col; cx.globalAlpha *= .12; cx.fill(); }
   }
   cx.globalAlpha = 1;
 
+  if (R3) { const v = P(me.x, PH * 1.25, me.z); if (v) youTag(v); }
+  else drawThings(me);
+  overlay(d, prev, dt);
+}
+function youTag(v) {
+  const ay = v.y - 6 * U + (reduce ? 0 : Math.sin(time * 3) * 3);
+  cx.fillStyle = ACC; cx.font = `700 ${13 * U}px "Space Grotesk",Mukta,sans-serif`; cx.textAlign = 'center'; cx.fillText(T('you'), v.x, ay - 8 * U);
+  cx.beginPath(); cx.moveTo(v.x - 5 * U, ay - 4 * U); cx.lineTo(v.x + 5 * U, ay - 4 * U); cx.lineTo(v.x, ay + 2 * U); cx.fill();
+}
+function drawThings(me) {
   const items = [], VIEW = 1700;
   for (const ob of S.objs) {
     const ox = ob.x + (ob.w && ob.k !== 'flags' ? ob.w / 2 : 0), oz = ob.z;
@@ -892,7 +904,9 @@ function draw(dt = 1 / 60) {
     drawObj(ob, v);
     if (block) cx.globalAlpha = 1;
   }
-
+}
+function overlay(d, prev, dt) {
+  const me = people[0];
   cx.save(); cx.lineWidth = 1.6; cx.setLineDash([5, 7]); cx.lineDashOffset = reduce ? 0 : -time * 30;
   const labels = [];
   for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) {
@@ -986,6 +1000,7 @@ function postcard() {
   g.fillStyle = '#F4EEE0'; g.fillRect(0, 0, 1200, 820);
   const iw = 1120, ih = 620; g.save(); g.beginPath(); if (g.roundRect) g.roundRect(40, 40, iw, ih, 18); else g.rect(40, 40, iw, ih); g.clip();
   const s = Math.max(iw / cv.width, ih / cv.height), dw = cv.width * s, dh = cv.height * s;
+  if (R3) { R3.frame(0); g.drawImage(R3.canvas, 40 + (iw - dw) / 2, 40 + (ih - dh) / 2, dw, dh); }
   g.drawImage(cv, 40 + (iw - dw) / 2, 40 + (ih - dh) / 2, dw, dh); g.restore();
   g.fillStyle = '#1C2016'; g.font = '700 36px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'left'; g.fillText(T('pcTitle'), 40, 722);
   g.fillStyle = '#626752'; g.font = '500 22px "Space Grotesk",Mukta,sans-serif'; g.fillText(`${T('scn')[scene]} · ${statText}`, 40, 764);
@@ -1074,7 +1089,7 @@ document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('c
   if (scene === b.dataset.scene) return;
   scene = b.dataset.scene;
   document.querySelectorAll('.w-scenes button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  closePlace(); S = build(scene); populate(); ambient(); introDone = false; intro(); renderPlaces();
+  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces();
 }));
 
 /* ---------- places: each part of the site is somewhere in the world ---------- */
@@ -1121,6 +1136,10 @@ $('place')?.addEventListener('click', e => {
   if (e.target.id === 'place') { closePlace(); return; }
   const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) closePlace(); // in-page links: close, then let the page scroll
 });
+// realistic 3D on or off (remembered on this device)
+$('q3d')?.addEventListener('click', () => {
+  try { if (R3 && window.__world3d) { localStorage.setItem('hc-3d', 'off'); window.__world3d.stop(); } else { localStorage.removeItem('hc-3d'); location.reload(); } } catch (e) { /* private mode */ }
+});
 $('mapBtn')?.addEventListener('click', e => { const box = $('wPlaces'); box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); });
 
 /* ---------- labels that follow the page language ---------- */
@@ -1158,5 +1177,14 @@ cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
 
 // for automated checks
+// the 3D renderer reads the world through this
+window.__hcWorld = {
+  get S() { return S; }, get scene() { return scene; }, get people() { return people; }, get rings() { return rings; }, get hover() { return hover; },
+  get time() { return time; }, get flash() { return flash; }, get C() { return C; }, get FW() { return FW; }, get UP() { return UP; },
+  get F() { return F; }, get CY() { return CY; }, get W() { return W; }, get H() { return H; }, get PH() { return PH; }, get dpr() { return dpr; }, get walkie() { return walkie; },
+  get near() { return near; }, cam, RANGE, reduce, canvas: cv, P,
+  plug(r) { R3 = r; if (r) { r.build(S); r.resize(W, H, dpr); } $('q3d')?.setAttribute('aria-pressed', String(!!r)); },
+};
+document.dispatchEvent(new Event('hc-world'));
 window.__world = { get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();

@@ -251,3 +251,8 @@ kbd{font:700 11px 'Space Grotesk',sans-serif;border:1px solid currentColor;borde
  .place{padding:0}.place-card{border-radius:0;max-height:100svh;height:100svh}
 }
 .w-places[hidden],.w-open[hidden]{display:none}
+
+/* the 3D world sits under the drawn layer, which keeps the labels */
+.world canvas.w3d{pointer-events:none;cursor:auto}
+.q3d{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.02em}
+.q3d[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
