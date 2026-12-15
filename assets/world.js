@@ -615,6 +615,8 @@ function build(s) {
   PLACES.forEach((id, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; sc.places.push({ id, x: Math.cos(a) * PR, z: Math.sin(a) * PR, c: PLACE_C[id] }); });
   const clear = (x, z, m = 42) => Math.hypot(x - sc.spawn.x, z - sc.spawn.z) > m && sc.places.every(p => Math.hypot(x - p.x, z - p.z) > m);
   const solid = (x0, z0, x1, z1) => solids.push([x0, z0, x1, z1]);
+  const solidAt0 = (x, z) => solids.some(b => x > b[0] - 20 && x < b[2] + 20 && z > b[1] - 20 && z < b[3] + 20);
+  const prop = (t, x, z, a = 0, big = 0) => { if (!clear(x, z, 34)) return false; o.push({ k: 'prop', t, x, z, a }); if (big) solid(x - big, z - big, x + big, z + big); return true; };
   const tufts = n => { for (let i = 0; i < n; i++) sc.tufts.push({ x: (r() - .5) * 2 * (sc.size + 200), z: (r() - .5) * 2 * (sc.size + 200), h: 1.5 + r() * 2.5, p: r() * 6 }); };
 
   if (s === 'trek') {
@@ -631,6 +633,8 @@ function build(s) {
     [[-330, -280, '#C25400'], [360, -120, '#5B7A2E'], [-200, 330, '#2E6E8E'], [420, 380, '#9E5B2E']].forEach(([x, z, c]) => { o.push({ k: 'tent', x, z, c }); solid(x - 12, z - 10, x + 12, z + 10); });
     for (let i = 0; i < 9; i++) { const x = (r() - .5) * 1200, z = (r() - .5) * 1200; if (clear(x, z, 60)) o.push({ k: 'flags', x, z, w: 70 }); }
     for (let i = 0; i < 70; i++) { const x = (r() - .5) * 1400, z = (r() - .5) * 1400; if (clear(x, z, 30)) o.push({ k: 'rock', x, z, s: 1.5 + r() * 4 }); }
+    for (const x of [-150, 290]) { const z = sc.trail(x) + 42; if (!solidAt0(x, z) && clear(x, z, 70)) { o.push({ k: 'prop', t: 'teahouse', x, z, a: Math.PI }); solid(x - 20, z - 17, x + 20, z + 17); } }
+    prop('chai', -120, sc.trail(-120) - 26, 0, 9);
     tufts(260);
   } else if (s === 'mela') {
     sc.size = 600; sc.crowd = 38;
@@ -648,6 +652,10 @@ function build(s) {
         if (Math.round(x) % 3 === 0 || r() < .3) { const pole = { k: 'pole', x, z: z + 20, h: 24 }; if (prevPole && x - prevPole.x < 160) prevPole.next = pole; o.push(pole); prevPole = pole; }
       }
     }
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, d = 60 + (i % 2) * 45; o.push({ k: 'rangoli', x: Math.cos(a) * d, z: Math.sin(a) * d + 20, s: 18 + r() * 10, seed: i }); }
+    for (const st of o.filter(q => q.k === 'stall')) for (let x = st.x + 2; x < st.x + st.w; x += 4) o.push({ k: 'prop', t: 'diya', x, z: st.z + 9, a: 0 });
+    prop('chai', -60, 190, 1.2, 9); prop('chai', 120, -170, 4, 9); prop('chai', -230, 40, 2, 9);
+    prop('cow', 200, 60, 1, 7); prop('cow', -320, 180, 4, 7);
     tufts(120); sc.tuftC = 'rgba(30,20,16,.45)';
   } else if (s === 'city') {
     sc.L = [.5, .7, .5]; sc.amb = .46; sc.dif = .55; sc.fogC = [30, 37, 51]; sc.crowd = 26;
@@ -668,12 +676,20 @@ function build(s) {
     }
     o.push({ k: 'tower', x: 560, z: -560, h: 130 });
     for (const v of roads) for (let t = -650; t < 650; t += 130) { o.push({ k: 'lamp', x: t, z: v - 20 }); o.push({ k: 'lamp', x: v + 20, z: t + 60 }); }
+    for (const v of roads) for (let i = 0; i < 4; i++) {
+      const t = (r() - .5) * 1200, side = r() < .5 ? -1 : 1;
+      prop(r() < .6 ? 'auto' : 'scooter', t, v + side * 11, side > 0 ? 0 : Math.PI, 6);
+      prop(r() < .6 ? 'auto' : 'scooter', v + side * 11, t, Math.PI / 2, 6);
+    }
+    for (let i = 0; i < 7; i++) { const v = roads[i % 4], t = (r() - .5) * 900; prop('cow', i % 2 ? t : v + (r() - .5) * 16, i % 2 ? v + (r() - .5) * 16 : t, r() * 6, 7); }
+    prop('chai', -120, 120, .4, 9); prop('chai', 140, -130, 2.4, 9);
     tufts(90); sc.tuftC = 'rgba(120,126,140,.25)';
   } else if (s === 'flood') {
     sc.size = 600; sc.crowd = 24;
     sc.L = [-.4, .75, .5]; sc.amb = .55; sc.dif = .5; sc.fogC = [92, 104, 110];
     sc.sky = [[0, '#2B3238'], [.6, '#46525A'], [1, '#6E7A7E']]; sc.gFar = '#5A6866'; sc.gNear = '#2E3A38';
     sc.water = '#3E4E4C'; sc.rain = 1; sc.storm = 1; sc.clouds = 1; sc.ripples = 1;
+    prop('auto', 90, -260, .5, 6); prop('auto', -310, 120, 2.2, 6); prop('scooter', 230, 210, 1, 4);
     sc.layers = [ringLayer(r, 1900, 60, 200, '#3E4A44', 70), ringLayer(r, 1100, 30, 90, '#33403A', 60)];
     const roofs = ['#8E3B46', '#9E5B2E', '#46608E', '#6B6E5A', '#B08A1E'];
     for (let i = 0; i < 70; i++) {
@@ -696,6 +712,8 @@ function build(s) {
     for (let i = 0; i < 16; i++) { const x = (r() - .5) * 1200, z = sc.shore + 160 + r() * 600; if (!clear(x, z, 50)) continue; o.push({ k: 'house', x: x - 8, z: z + 7, w: 16, d: 14, h: 6, c: '#B89A6A', roof: '#6E5A3A' }); solid(x - 8, z - 7, x + 8, z + 7); }
     for (let i = 0; i < 14; i++) { const x = (r() - .5) * 1100, z = sc.shore + 18 + r() * 40; if (clear(x, z, 40)) o.push({ k: 'boat', x, z, a: Math.PI / 2 + (r() - .5) * .6, c: ['#2E6E8E', '#C25400', '#E5232F', '#C9A227'][i % 4], dry: 1 }); }
     o.push({ k: 'tower', x: 430, z: 300, h: 110 });
+    for (let i = 0; i < 5; i++) prop('scooter', (r() - .5) * 900, sc.shore + 120 + r() * 300, r() * 6, 4);
+    prop('chai', -90, sc.shore + 90, 1, 9); prop('chai', 200, sc.shore + 140, 2.5, 9); prop('cow', 300, sc.shore + 260, 1.3, 7);
     tufts(150); sc.tuftC = 'rgba(70,58,40,.45)';
   } else if (s === 'desert') {
     sc.size = 760; sc.crowd = 20;
@@ -708,6 +726,7 @@ function build(s) {
     for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, x = camp.x + Math.cos(a) * 70, z = camp.z + Math.sin(a) * 70; if (!clear(x, z, 30)) continue; o.push({ k: 'tent', x, z, c: ['#B5476B', '#C9A227', '#C25400', '#7A5A9E'][i % 4] }); solid(x - 12, z - 10, x + 12, z + 10); }
     for (let i = 0; i < 14; i++) { const a = r() * Math.PI * 2, d = 110 + r() * 380, x = Math.cos(a) * d, z = Math.sin(a) * d; if (clear(x, z, 30)) o.push({ k: 'camel', x, z, dir: r() < .5 ? -1 : 1, p: r() * 6 }); }
     for (let i = 0; i < 40; i++) { const x = (r() - .5) * 1800, z = (r() - .5) * 1800; if (clear(x, z, 50)) o.push({ k: 'btree', x, z, h: 8 + r() * 6, dry: 1 }); }
+    prop('chai', 60, -90, 3.6, 9);
     tufts(320); sc.tuftC = 'rgba(150,110,70,.35)'; sc.sand = 1;
   } else if (s === 'stadium') {
     sc.size = 150; sc.round = true; sc.crowd = 40; sc.spawn = { x: 0, z: 30 };
@@ -828,6 +847,20 @@ function pyramid(x, z, hw, y, h, col, d) {
 function drawObj(ob, v) {
   const d = v.d;
   switch (ob.k) {
+    case 'rangoli': {
+      const n = 10; cx.save();
+      ['#E5232F', '#FF7A1A', '#F2C200'].forEach((c, ri) => { const rr2 = ob.s * (1 - ri * .3) / 2; cx.fillStyle = fog(c, d); cx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, rad = rr2 * (1 + .18 * Math.cos(a * n)), q = P(ob.x + Math.cos(a) * rad, 0, ob.z + Math.sin(a) * rad); if (!q) { cx.restore(); return; } i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y); } cx.fill(); });
+      cx.restore(); return;
+    }
+    case 'prop': {
+      const s = v.s * PH / 13;
+      if (ob.t === 'diya') { cx.fillStyle = 'rgba(255,170,70,.9)'; cx.beginPath(); cx.arc(v.x, v.y - 1.5 * s, Math.max(1, 1.4 * s), 0, 7); cx.fill(); return; }
+      const SZ = { auto: [18, 16, '#F2C200', '#2E7D32'], scooter: [10, 9, '#C62828', '#222'], cow: [13, 12, '#E8E0D0', '#C9B79C'], chai: [17, 19, '#E5232F', '#6D4C33'], teahouse: [40, 24, '#5B4030', '#B98B5E'] }[ob.t];
+      if (!SZ) return; const [w, h, top, bot] = SZ;
+      cx.fillStyle = fog(bot, d); rr(v.x - w / 2 * s, v.y - h * .55 * s, w * s, h * .55 * s, 2 * s); cx.fill();
+      cx.fillStyle = fog(top, d); rr(v.x - w / 2 * s * .9, v.y - h * s, w * s * .9, h * .48 * s, 2 * s); cx.fill();
+      return;
+    }
     case 'tree': {
       const top = P(ob.x, ob.h, ob.z); if (!top) return;
       const h = v.y - top.y, w = ob.h * .42 * v.s, lx = S.L[0] * RT.x + S.L[2] * RT.z;

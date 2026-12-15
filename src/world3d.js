@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { rain, drift, fireworks, birds, makeComposer, MOOD, ripples, breakers } from './fx.js';
 import { Water } from 'three/examples/jsm/objects/Water.js';
+import { propSet, rangoli } from './props.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -464,6 +465,14 @@ async function start(HW) {
       anim.push((t, dt) => { for (let i = 0; i < sa.count; i++) { let y = sa.getY(i) + dt * (14 + (i % 5) * 3); if (y > 60) y = 8; sa.setY(i, y); sa.setX(i, f.x + Math.sin(t * 2 + i) * (y - 8) * .15); } sa.needsUpdate = true; });
     }
     if (HW.scene === 'mela') { warm.color.set(L.warm); warm.distance = 360; warm.intensity = 12000; anim.push(() => { const me = HW.people[0]; warm.position.set(me.x, 40, me.z); }); }
+    // street life: autos, scooters, cows, chai carts, tea houses, diyas, rangoli
+    const props = by('prop'), kinds = [...new Set(props.map(p => p.t))];
+    for (const kd of kinds) {
+      const items = props.filter(p => p.t === kd).map(p => ({ x: p.x, z: p.z, a: p.a, s: 1 }));
+      const g = propSet(kd, items, std, { scale: HW.PH / 1.7, shadow: Q > 0 && kd !== 'diya' }); g.traverse(o => { if (o.isInstancedMesh) { own(o.geometry); if (!o.material.userData.owned) own(o.material); } }); world.add(g);
+      if (kd === 'diya' && Q > 0) lights(items.flatMap(t => [t.x, 1.4, t.z]), items.flatMap(() => [1, .62, .25]), 6, .9);
+    }
+    for (const rg of by('rangoli')) { const m = rangoli(rg.seed, rg.s); m.position.set(rg.x, .2 + waterY, rg.z); m.rotation.y = rg.seed; own(m.geometry); own(m.material); own(m.userData.tex); world.add(m); }
     const stands = by('stand'); if (stands.length) addStands(stands);
     for (const f of by('flood')) addFloodlight(f);
     for (const k of by('kiosk')) addKiosk(k.p);
