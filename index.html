@@ -45,7 +45,7 @@
 <symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="i-aid" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V4h6v3M12 10v6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 3H6l4-3z M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16v5M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12.5" r="1.2" fill="currentColor"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 3H6l4-3z M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z" fill="currentColor"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -89,10 +89,14 @@
     <button id="sndBtn" aria-pressed="false" aria-label="Sound" data-i18n-al="sound"><svg width="20" height="20"><use href="#i-mute"/></svg></button>
     <button id="snap" aria-label="Take a postcard" data-i18n-al="snap"><svg width="20" height="20"><use href="#i-cam"/></svg></button>
     <button id="q3d" class="q3d" aria-pressed="false" aria-label="Realistic 3D view" data-i18n-al="q3d">3D</button>
+    <button id="dropBtn" type="button" aria-label="Drop a relay phone (R)" data-i18n-al="dropL"><svg width="20" height="20"><use href="#i-drop"/></svg></button>
+    <button id="envBtn" type="button" aria-label="Weather and time of day" aria-expanded="false" aria-controls="envPop" data-i18n-al="envL"><svg width="20" height="20"><use href="#i-cloud"/></svg></button>
     <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Meera" data-i18n-al="storyBtn">📍</button>
     <button id="mapBtn" aria-label="Places" aria-expanded="false" aria-controls="wPlaces"><svg width="20" height="20"><use href="#i-pin"/></svg></button>
   </div>
   <div class="w-places" id="wPlaces" hidden></div>
+  <div class="env-pop" id="envPop" hidden></div>
+  <div class="story peek" id="peek" hidden aria-live="polite"></div>
   <button class="w-open" id="wOpen" hidden></button>
   <div class="w-scenes" role="group" aria-label="Scene">
     <button data-scene="trek" class="on" aria-pressed="true" data-i18n="scTrek">Trek</button>

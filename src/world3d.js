@@ -211,7 +211,7 @@ async function start(HW) {
   const own = o => { disposables.push(o); return o; };
 
   function clearWorld() {
-    for (const p of people3.values()) p.mixer.stopAllAction();
+    for (const p of people3.values()) p.mixer?.stopAllAction();
     scene3.remove(world); world.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); });
     disposables.forEach(d => d.dispose && d.dispose()); disposables.length = 0;
     world = new THREE.Group(); scene3.add(world);
@@ -575,17 +575,46 @@ async function start(HW) {
   }
 
   /* --- people --- */
-  const CHARS = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2'];
+  const CHARS = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2', 'char_man', 'char_dress'];
+  // varied clothes and skin: festival colours, and the range of skin tones you see in India
+  const CLOTH = ['#D9661A', '#8E1B3A', '#1F7A7A', '#C9A227', '#B5285E', '#33449A', '#EDE6D6', '#5B7A2E', '#7A4E2D', '#2E4A6B', '#6A3FA0', '#C4462C'];
+  const SKIN3 = ['#8D5524', '#A86B3C', '#C68642', '#7A4A2A', '#B97A4A', '#E0AC69'];
+  const varMats = new Map();
+  function variant(mat, v) {
+    const n = (mat.name || '').toLowerCase();
+    if (/eye|brow/.test(n)) return mat;
+    const key = mat.uuid + '|' + v; let m = varMats.get(key); if (m) return m;
+    m = mat.clone();
+    if (/skin/.test(n)) m.color.set(SKIN3[v % SKIN3.length]).multiplyScalar(/dark/.test(n) ? .8 : 1);
+    else if (/hair/.test(n)) { if (v % 6 === 5) m.color.set('#B9B6AC'); }
+    else { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) | 0; m.color.set(CLOTH[Math.abs(h + v * 5) % CLOTH.length]); }
+    varMats.set(key, m); return m;
+  }
+  /** A spare phone on a little stand, dropped to bridge a gap. */
+  function relay3(p) {
+    const wrap = new THREE.Group(), PH = HW.PH;
+    const leg = std({ color: 0x2a2e24, roughness: .8 });
+    const post = new THREE.Mesh(geo(new THREE.CylinderGeometry(.04, .06, 1, 6)), leg); post.scale.set(PH, PH * .38, PH); post.position.y = PH * .19; post.castShadow = Q > 0;
+    const scr = own(new THREE.MeshBasicMaterial({ color: 0xff7a1a, toneMapped: false }));
+    const phone = new THREE.Mesh(phoneGeo, scr); phone.scale.setScalar(PH * 1.4); phone.position.y = PH * .5; phone.rotation.x = -.25;
+    const pg = glow(0, PH * .5, 0, PH * .45, 0xff7a1a, .7); world.remove(pg);
+    wrap.add(post, phone, pg); world.add(wrap);
+    return { p, wrap, relay: true, scr, pg, phone };
+  }
   const phoneGeo = new THREE.BoxGeometry(.09, .16, .015);
   function person3(p, i) {
-    const name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length], m = models[name];
+    if (p.relay) return relay3(p);
+    let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) name = CHARS[i % 5];
+    const m = models[name];
     const root = cloneSkinned(m.root), wrap = new THREE.Group();
-    root.traverse(o => { if (o.isMesh) { o.castShadow = Q > 0; o.receiveShadow = true; o.frustumCulled = false; } });
-    const s = HW.PH / m.size.y; root.scale.setScalar(s * (p.me ? 1.04 : .94 + (i % 5) * .03)); root.position.y = -m.box.min.y * s; wrap.add(root);
+    const v = p.me ? -1 : (i * 7 + 3) % 24;
+    root.traverse(o => { if (o.isMesh) { o.castShadow = Q > 0; o.receiveShadow = true; o.frustumCulled = false; if (v >= 0) o.material = variant(o.material, v); } });
+    const s = HW.PH / m.size.y; root.scale.setScalar(s * (p.me ? 1.04 : p.kid ? .64 : .94 + (i % 5) * .03)); root.position.y = -m.box.min.y * s; wrap.add(root);
     const mixer = new THREE.AnimationMixer(root), acts = {};
     for (const a of m.anims) { const k = a.name.split('|').pop(); acts[k] = mixer.clipAction(a); }
+    if (acts.Idle2 && i % 3 === 1) acts.Idle = acts.Idle2; // a calmer stance for some
     const idle = acts.Idle; idle.play(); idle.time = Math.random() * 2;
-    let wrist = null; root.traverse(o => { if (o.isBone && o.name === 'Wrist.R') wrist = o; });
+    let wrist = null; root.traverse(o => { if (o.isBone && (o.name === 'Wrist.R' || o.name === 'MiddleHand.R')) wrist = o; });
     const scr = own(new THREE.MeshBasicMaterial({ color: 0xff7a1a, toneMapped: false }));
     const phone = new THREE.Mesh(phoneGeo, scr); phone.scale.setScalar(HW.PH * .55); phone.rotation.x = -.5;
     const pg = glow(0, 0, 0, HW.PH * .5, 0xff7a1a, .8); world.remove(pg);
@@ -597,18 +626,26 @@ async function start(HW) {
     if (rec.cur === a) return; a.reset().play(); rec.cur.crossFadeTo(a, .25, false); rec.cur = a;
   }
   const wv = new THREE.Vector3();
+  /** The closest move a character has: not every model can clap or sit. */
+  const ALT = { Wave: ['Wave', 'Jump', 'Clap'], Interact: ['Interact', 'Idle2'], Clap: ['Clap', 'Wave', 'Jump'], Sit: ['Sit', 'Idle2'] };
+  const pick = (rec, k) => (ALT[k] || [k]).find(a => rec.acts[a]) || 'Idle';
   function updatePeople(dt) {
     const list = HW.people, seen = new Set();
     list.forEach((p, i) => {
       let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
       rec.wrap.position.set(p.x, 0, p.z);
+      if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
       else if (p.me) { /* keep */ }
       rec.wrap.rotation.y = rec.yaw;
       const fast = p.me ? p.sp > 30 : p.help > HW.time;
       if (p.moving) play(rec, fast ? 'Run' : 'Walk', fast ? 1 : Math.max(.6, (p.sp || 12) / 13));
-      else play(rec, (p.me && HW.walkie) ? 'Interact' : 'Idle', 1);
+      else if (p.me && HW.walkie) play(rec, pick(rec, 'Interact'), 1);
+      else if (p.act && p.actUntil > HW.time) play(rec, pick(rec, p.act), 1);
+      else if (p.sit && rec.acts.Sit) play(rec, 'Sit', 1);
+      else if (p.cheer && (Math.sin(HW.time * .7 + i) > .3)) play(rec, pick(rec, 'Clap'), 1);
+      else play(rec, 'Idle', 1);
       // the phone glows orange when it is part of the mesh, red when its owner needs help
       const state = p.help > HW.time ? 2 : p.inMesh ? 1 : 0;
       if (rec.state !== state) { rec.state = state; const c = state === 2 ? 0xe5232f : state === 1 ? 0xff7a1a : 0x3a4038; rec.scr.color.setHex(c); rec.pg.material.color.setHex(c); rec.pg.visible = state > 0; }
@@ -707,6 +744,7 @@ async function start(HW) {
   document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('pointerenter', () => { if (!conn.saveData) ensure(b.dataset.scene).catch(() => {}); }));
   setQuality();
   HW.plug(R3);
+  if (!conn.saveData) setTimeout(() => ['char_man', 'char_dress'].forEach(n => fetchOne(n).then(() => { for (const rec of people3.values()) if (!rec.relay && !rec.p.me) { rec.mixer.stopAllAction(); world.remove(rec.wrap); people3.delete(rec.p); } }).catch(() => {})), 4000);
   requestAnimationFrame(() => { dom.style.transition = 'opacity .7s'; dom.style.opacity = '1'; });
   // on a fast desktop, quietly fetch the other scenes so switching is instant
   if (Q === 1 && !conn.saveData && !/(^|-)2g|3g/.test(conn.effectiveType || '')) setTimeout(() => Object.keys(NEEDS).forEach(sc => ensure(sc).catch(() => {})), 25000);

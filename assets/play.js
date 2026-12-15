@@ -25,6 +25,7 @@ const STR = {
     max: n => `That's all ${n} phones. Move or remove one.`, all: 'You solved every level. You are a mesh master.',
     shareT: (name, n) => `I connected "${name}" with ${n} phones in Build the chain. No signal needed.`,
     levels: 'Levels', back: 'Back to the world', pick: 'Choose a level',
+    dailyB: "📅 Today's puzzle", dailyN: d => `Today's puzzle · ${d}`, dailyTip: 'A new puzzle every day, the same for everyone. Come back tomorrow to keep your streak.', streak: n => n > 1 ? `Streak: ${n} days in a row.` : 'Streak started!', streakS: n => `${n}-day streak`, dailyShare: (d, n, s) => `Hopping Chat daily puzzle, ${d}: ${n} phones ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`,
     names: ['Open field', 'Across the river', 'Mela crowd', 'City blackout', 'Flood rooftops', 'Mountain pass', 'Stadium exit', 'Desert crossing'],
     tips: ['Space phones up to 100 m apart in a straight line.', 'Phones cannot stand in the river, but signal crosses it.', 'Through the crowd range drops. Is going round cheaper?', 'Concrete blocks signal. Follow the streets.', 'The water is everywhere. Only rooftops are dry.', 'The ridge blocks signal. Find the pass.', 'The stands are concrete. Use the gates.', 'A long, empty road. Every phone counts.'],
   },
@@ -39,6 +40,7 @@ const STR = {
     max: n => `सभी ${n} फ़ोन लग गए। कोई हटाएँ या खिसकाएँ।`, all: 'आपने हर लेवल हल कर लिया। आप मेश मास्टर हैं।',
     shareT: (name, n) => `मैंने "चेन बनाएँ" में "${name}" को ${n} फ़ोन से जोड़ा। सिग्नल की ज़रूरत नहीं।`,
     levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें',
+    dailyB: '📅 आज की पहेली', dailyN: d => `आज की पहेली · ${d}`, dailyTip: 'हर दिन नई पहेली, सबके लिए एक जैसी। सिलसिला बनाए रखने के लिए कल फिर आइए।', streak: n => n > 1 ? `सिलसिला: लगातार ${n} दिन।` : 'सिलसिला शुरू!', streakS: n => `${n} दिन का सिलसिला`, dailyShare: (d, n, s) => `Hopping Chat की आज की पहेली, ${d}: ${n} फ़ोन ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`,
     names: ['खुला मैदान', 'नदी के पार', 'मेले की भीड़', 'शहर में ब्लैकआउट', 'बाढ़ में छतें', 'पहाड़ी दर्रा', 'स्टेडियम से बाहर', 'रेगिस्तान पार'],
     tips: ['सीधी लाइन में 100 मीटर तक की दूरी पर फ़ोन रखें।', 'नदी में फ़ोन नहीं रख सकते, पर सिग्नल पार जाता है।', 'भीड़ में रेंज घटती है। क्या घूमकर जाना सस्ता है?', 'कंक्रीट सिग्नल रोकता है। गलियों के साथ चलें।', 'हर तरफ़ पानी है। सिर्फ़ छतें सूखी हैं।', 'पहाड़ी सिग्नल रोकती है। दर्रा ढूँढें।', 'स्टैंड कंक्रीट के हैं। गेट से निकलें।', 'लंबी, खाली सड़क। हर फ़ोन गिना जाता है।'],
   },
@@ -107,10 +109,31 @@ let prog = {}; try { prog = JSON.parse(localStorage.getItem('hc-chain') || '{}')
 const save = () => { try { localStorage.setItem('hc-chain', JSON.stringify(prog)); } catch (e) { /* private mode */ } };
 const MAX = () => par + 4;
 
+/* ---------- a new puzzle every day: the same for everyone on that date ---------- */
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+let daily = {}; try { daily = JSON.parse(localStorage.getItem('hc-daily') || '{}') || {}; } catch (e) { daily = {}; }
+const saveDaily = () => { try { localStorage.setItem('hc-daily', JSON.stringify(daily)); } catch (e) { /* private mode */ } };
+function seeded(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function makeDaily(date) {
+  for (let k = 0; k < 40; k++) {
+    const r = seeded(date + '#' + k), w = 680, h = 400, L = { w, h, a: [40 + r() * 140, 40 + r() * 320], b: [500 + r() * 140, 40 + r() * 320], water: [], walls: [], crowd: [] };
+    if (r() < .5) { const x = 200 + r() * 250, ww = 50 + r() * 40; L.water.push([x, 0, x + ww, h]); }
+    const nw = 1 + Math.floor(r() * 3);
+    for (let i = 0; i < nw; i++) { const x = 140 + r() * 400, y = r() * (h - 120), ww = 30 + r() * 60, hh = 80 + r() * 160; L.walls.push([x, y, x + ww, Math.min(h, y + hh)]); }
+    if (r() < .4) { const x = 150 + r() * 300, y = 40 + r() * 150; L.crowd.push([x, y, x + 120 + r() * 120, y + 120 + r() * 100]); }
+    if (!canPlace(L, ...L.a) || !canPlace(L, ...L.b)) continue;
+    const sol = solve(L); if (sol && sol.length >= 3 && sol.length <= 9) { L.best = sol; L.daily = date; return L; }
+  }
+  return { ...LEVELS[0], daily: date };
+}
+const DAILY = makeDaily(today);
+function streak() { let n = 0; const d = new Date(); for (;;) { const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!daily[k]) { if (n === 0 && k === today) { d.setDate(d.getDate() - 1); continue; } break; } n++; d.setDate(d.getDate() - 1); } return n; }
+const isDaily = () => li === -1;
+
 function load(i) {
-  li = i; L = LEVELS[i]; phones = []; won = false; shown = false; msg = null; note = '';
+  li = i; L = i === -1 ? DAILY : LEVELS[i]; phones = []; won = false; shown = false; msg = null; note = '';
   best = L.best || (L.best = solve(L)); par = best ? best.length : 0;
-  history.replaceState(null, '', '?l=' + (i + 1));
+  history.replaceState(null, '', '?l=' + (i === -1 ? 'daily' : i + 1));
   fit(); ui(); levelsUi();
 }
 function chain() {
@@ -126,7 +149,9 @@ function check() {
     won = true; msg = { path: c.path, i: 0, k: 0 };
     const used = c.path.length - 2; // phones actually on the path
     const stars = shown ? 1 : used <= par ? 3 : used === par + 1 ? 2 : 1;
-    prog[li] = Math.max(prog[li] || 0, stars); save(); buzz([30, 50, 30]);
+    if (isDaily()) { daily[today] = Math.max(daily[today] || 0, stars); saveDaily(); }
+    else { prog[li] = Math.max(prog[li] || 0, stars); save(); }
+    buzz([30, 50, 30]);
     const solved = Object.keys(prog).length;
     if (solved >= 3) award('builder'); if (solved >= LEVELS.length) award('master');
     last = { used, stars }; ui(); levelsUi();
@@ -212,23 +237,28 @@ cv.style.touchAction = 'none';
 /* ---------- panel ---------- */
 function ui() {
   const { used, stars } = last || { used: 0, stars: 0 };
-  $('#cName').textContent = `${T('level')(li + 1)} · ${T('names')[li]}`;
-  $('#cTip').textContent = shown ? T('shown') : T('tips')[li];
+  $('#cName').textContent = isDaily() ? T('dailyN')(dateNice()) : `${T('level')(li + 1)} · ${T('names')[li]}`;
+  $('#cTip').textContent = shown ? T('shown') : isDaily() ? T('dailyTip') : T('tips')[li];
   $('#cUsed').textContent = T('used')(phones.length, par);
   const res = $('#cRes'); res.textContent = '';
   if (won) {
     const s = document.createElement('div'); s.className = 'c-stars'; s.setAttribute('aria-label', `${stars} / 3`); s.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-    const p = document.createElement('p'); p.textContent = shown ? T('shown') : Object.keys(prog).length >= LEVELS.length && li === LEVELS.length - 1 ? T('all') : T('win')(used, par);
+    const p = document.createElement('p'); p.textContent = shown ? T('shown') : isDaily() ? T('win')(used, par) + ' ' + T('streak')(streak()) : Object.keys(prog).length >= LEVELS.length && li === LEVELS.length - 1 ? T('all') : T('win')(used, par);
     const row = document.createElement('div'); row.className = 'c-row';
-    if (li < LEVELS.length - 1) { const n = document.createElement('button'); n.className = 'btn pri'; n.type = 'button'; n.textContent = T('next'); n.onclick = () => load(li + 1); row.appendChild(n); setTimeout(() => n.focus({ preventScroll: true }), 60); }
+    if (!isDaily() && li < LEVELS.length - 1) { const n = document.createElement('button'); n.className = 'btn pri'; n.type = 'button'; n.textContent = T('next'); n.onclick = () => load(li + 1); row.appendChild(n); setTimeout(() => n.focus({ preventScroll: true }), 60); }
     const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = T('retry'); r.onclick = () => load(li); row.appendChild(r);
     const sh = document.createElement('button'); sh.className = 'btn'; sh.type = 'button'; sh.textContent = T('share');
-    sh.onclick = () => { const url = location.origin + location.pathname + '?l=' + (li + 1), text = T('shareT')(T('names')[li], used); if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {}); else navigator.clipboard?.writeText(text + ' ' + url).then(() => { sh.textContent = T('copied'); }); };
+    sh.onclick = () => { const url = location.origin + location.pathname + '?l=' + (isDaily() ? 'daily' : li + 1), text = isDaily() ? T('dailyShare')(dateNice(), used, stars) : T('shareT')(T('names')[li], used); if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {}); else navigator.clipboard?.writeText(text + ' ' + url).then(() => { sh.textContent = T('copied'); }); };
     row.appendChild(sh); res.append(s, p, row);
   }
 }
+function dateNice() { return new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' }); }
 function levelsUi() {
   const box = $('#cLevels'); box.textContent = '';
+  const d = document.createElement('button'); d.type = 'button'; d.className = 'c-lv c-daily' + (isDaily() ? ' on' : '');
+  const db = document.createElement('b'); db.textContent = T('dailyB'); const ds = document.createElement('small'); const st = streak();
+  ds.textContent = (daily[today] ? '★'.repeat(daily[today]) + ' · ' : '') + (st ? T('streakS')(st) : dateNice());
+  d.append(db, ds); d.onclick = () => load(-1); if (isDaily()) d.setAttribute('aria-current', 'true'); box.appendChild(d);
   LEVELS.forEach((_, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'c-lv' + (i === li ? ' on' : '');
     const st = prog[i] || 0; b.innerHTML = '';
@@ -250,9 +280,9 @@ $('#cHint').onclick = () => { if (!best) return; phones = best.map(p => p.slice(
 document.querySelectorAll('.tg button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('hc-lang', lang); texts(); });
 addEventListener('resize', fit);
 
-const q = +new URLSearchParams(location.search).get('l');
-load(q >= 1 && q <= LEVELS.length ? q - 1 : Math.min(LEVELS.length - 1, Object.keys(prog).length));
+const qs = new URLSearchParams(location.search).get('l'), q = +qs;
+load(qs === 'daily' ? -1 : q >= 1 && q <= LEVELS.length ? q - 1 : Math.min(LEVELS.length - 1, Object.keys(prog).length));
 texts();
 requestAnimationFrame(draw);
-window.__chain = { LEVELS, solve, canLink, canPlace, get par() { return par; }, get won() { return won; }, load, place: p => { phones.push(p); check(); }, get phones() { return phones; } };
+window.__chain = { LEVELS, DAILY, makeDaily, streak, solve, canLink, canPlace, get par() { return par; }, get won() { return won; }, load, place: p => { phones.push(p); check(); }, get phones() { return phones; } };
 })();

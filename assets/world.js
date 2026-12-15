@@ -32,7 +32,7 @@ const STR = {
     places: { try: 'Try the app', reach: 'How far it reaches', features: 'Features', compare: 'Why Hopping', faq: 'Questions', get: 'Get the app' },
     open: n => `Open: ${n}`, openKey: n => `Press E · ${n}`, placesT: 'Places',
     m: 'm', range: m => `your range · ${m} m`, drag: 'Drag to turn the camera · tap the ground to walk',
-    who: (n, h, m) => `${n} · ${h ? `${h} hop${h === 1 ? '' : 's'}` : 'out of reach'} · ${m} m away`,
+    who: (n, h, m) => `${n} · ${h ? `${h} hop${h === 1 ? '' : 's'}` : 'out of reach'} · ${m} m away · hold to see their phone`,
   },
   hi: {
     q: [['किसी को हाय कहें', 'किसी व्यक्ति पर टैप करें या M दबाएँ'],
@@ -51,7 +51,7 @@ const STR = {
     places: { try: 'ऐप आज़माएँ', reach: 'कितनी दूर तक', features: 'फ़ीचर', compare: 'Hopping क्यों', faq: 'सवाल', get: 'ऐप पाएँ' },
     open: n => `खोलें: ${n}`, openKey: n => `E दबाएँ · ${n}`, placesT: 'जगहें',
     m: 'मी', range: m => `आपकी रेंज · ${m} मी`, drag: 'कैमरा घुमाने के लिए खींचें · चलने के लिए ज़मीन पर टैप करें',
-    who: (n, h, m) => `${n} · ${h ? `${h} हॉप` : 'पहुँच से बाहर'} · ${m} मी दूर`,
+    who: (n, h, m) => `${n} · ${h ? `${h} हॉप` : 'पहुँच से बाहर'} · ${m} मी दूर · उनका फ़ोन देखने के लिए दबाए रखें`,
   },
 };
 const lang = () => (window.HC && window.HC.lang === 'hi' ? 'hi' : 'en');
@@ -79,6 +79,14 @@ STR.hi.st = {
 };
 STR.en.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + scroll to zoom in · pinch on a trackpad';
 STR.hi.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + स्क्रॉल से ज़ूम करें · ट्रैकपैड पर पिंच करें';
+STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
+STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
+STR.en.dropNo = 'No spare phones: tap one to pick it up'; STR.hi.dropNo = 'कोई फ़ालतू फ़ोन नहीं: उठाने के लिए किसी पर टैप करें';
+STR.en.picked = 'Picked it up'; STR.hi.picked = 'उठा लिया';
+STR.en.pk = { k: 'THEIR PHONE', t: n => `${n}'s phone`, close: 'Close', send: 'Send a message', hears: n => `Hears ${n} phone${n === 1 ? '' : 's'} directly`, hops: h => `You are ${h} hop${h === 1 ? '' : 's'} away`, out: 'Out of your reach for now', route: r => `Your messages go: ${r}`, walk: 'Walk closer, or drop a relay phone between you' };
+STR.hi.pk = { k: 'उनका फ़ोन', t: n => `${n} का फ़ोन`, close: 'बंद करें', send: 'मैसेज भेजें', hears: n => `${n} फ़ोन सीधे सुनता है`, hops: h => `आप ${h} हॉप दूर हैं`, out: 'अभी आपकी पहुँच से बाहर', route: r => `आपके मैसेज ऐसे जाते हैं: ${r}`, walk: 'पास जाइए, या बीच में रिले फ़ोन रखिए' };
+STR.en.env = { time: 'Time of day', wx: 'Weather', clock: 'My clock', auto: 'Scene', day: 'Day', dusk: 'Dusk', night: 'Night', clear: 'Clear', rain: 'Rain', storm: 'Storm', fixed: 'This scene happens at night.' };
+STR.hi.env = { time: 'समय', wx: 'मौसम', clock: 'मेरी घड़ी', auto: 'दृश्य', day: 'दिन', dusk: 'शाम', night: 'रात', clear: 'साफ़', rain: 'बारिश', storm: 'तूफ़ान', fixed: 'यह दृश्य रात का है।' };
 STR.en.tod = { day: 'Daytime on the trail · your local time', dusk: 'Dusk on the trail · your local time', night: 'Night on the trail · your local time' };
 STR.hi.tod = { day: 'रास्ते पर दिन · आपके समय के हिसाब से', dusk: 'रास्ते पर शाम · आपके समय के हिसाब से', night: 'रास्ते पर रात · आपके समय के हिसाब से' };
 const T = k => STR[lang()][k];
@@ -86,8 +94,23 @@ const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /*
 const buzz = p => { try { if (navigator.vibrate && !reduce && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* no vibration here */ } };
 /* the trek follows your clock: day, dusk or night where you are (?tod=day|dusk|night to try) */
 const HOUR = (() => { const q = new URLSearchParams(location.search).get('tod'); return q === 'day' ? 12 : q === 'dusk' ? 18 : q === 'night' ? 23 : new Date().getHours(); })();
-const TOD = HOUR >= 7 && HOUR < 16 ? 'day' : (HOUR >= 16 && HOUR < 19) || (HOUR >= 5 && HOUR < 7) ? 'dusk' : 'night';
+const CLOCK = HOUR >= 7 && HOUR < 16 ? 'day' : (HOUR >= 16 && HOUR < 19) || (HOUR >= 5 && HOUR < 7) ? 'dusk' : 'night';
+const env = { tod: null, wx: null }; // null: follow the clock / the scene's own weather
+const TIMED = ['trek', 'flood', 'beach'];
+/** Flood and cyclone are grey days; at dusk or night the same storm gets darker. */
+function stormTod(sc) {
+  const t = env.tod || 'day'; sc.tod = t;
+  if (t === 'dusk') { sc.sky = [[0, '#26222E'], [.6, '#5E4650'], [1, '#A2685A']]; sc.amb *= .8; sc.dif *= .7; sc.fogC = sc.fogC.map(v => v * .7); sc.look = { sunI: .8, sun: '#ffc8a0', hemi: ['#8a7c88', '#2a2a26', 1] }; }
+  if (t === 'night') { sc.sky = [[0, '#06080E'], [.6, '#121A26'], [1, '#26303C']]; sc.amb *= .55; sc.dif *= .45; sc.fogC = sc.fogC.map(v => v * .35); sc.moon = { x: 1400, y: 1100, z: -3800 }; sc.look = { sunI: .5, sun: '#a8bcff', hemi: ['#3a4660', '#101214', .75], night: 1 }; sc.gFar = '#20282C'; sc.gNear = '#0E1412'; }
+}
+function applyWeather(sc, s) {
+  if (!env.wx) return;
+  if (env.wx === 'clear') { sc.rain = 0; sc.storm = 0; sc.wind = 0; if (s !== 'flood') sc.clouds = 0; }
+  if (env.wx === 'rain') { sc.rain = Math.max(.7, sc.rain || 0); sc.storm = 0; sc.clouds = 1; }
+  if (env.wx === 'storm') { sc.rain = 1; sc.storm = 1; sc.wind = 1; sc.clouds = 1; }
+}
 function applyTod(sc) {
+  const TOD = env.tod || CLOCK;
   sc.tod = TOD; sc.sunMoves = TOD !== 'night';
   if (TOD === 'day') {
     sc.sky = [[0, '#2F5F92'], [.55, '#6F9CC4'], [.86, '#B9CCD4'], [1, '#E4DCC4']];
@@ -247,7 +270,8 @@ function populate() {
   for (let i = 0; i < S.crowd; i++) {
     const h = i < 4 ? sp : homes[1 + (i % (homes.length - 1))];
     const at = freeSpot(r, h.x, h.z, i < 4 ? 150 : 170);
-    people.push({ x: at.x, z: at.z, tx: at.x, tz: at.z, hx: h.x, hz: h.z, col: JACKETS[i % JACKETS.length], skin: SKINS[i % SKINS.length], hair: HAIR[i % HAIR.length], ph: r() * 6, dir: r() < .5 ? -1 : 1, name: NAMES[i % NAMES.length], sp: 9 + r() * 9, pause: r() * 4, help: 0, still: (scene === 'mela' || scene === 'stadium') && r() < .35 });
+    people.push({ x: at.x, z: at.z, tx: at.x, tz: at.z, hx: h.x, hz: h.z, col: JACKETS[i % JACKETS.length], skin: SKINS[i % SKINS.length], hair: HAIR[i % HAIR.length], ph: r() * 6, dir: r() < .5 ? -1 : 1, name: NAMES[i % NAMES.length], sp: 9 + r() * 9, pause: r() * 4, help: 0, still: (scene === 'mela' || scene === 'stadium' || scene === 'desert') && r() < .35, kid: i % 11 === 3 });
+    const q = people[people.length - 1]; if (q.still && scene === 'desert') q.sit = 1; if (q.still && scene === 'stadium') q.cheer = 1;
   }
   cam.x = you.x; cam.z = you.z;
   packets = []; rings = []; bubbles = []; events = []; walkie = null; goTo = null; near = null;
@@ -280,7 +304,7 @@ function send(t) {
 }
 function sendFarthest() {
   const { d } = bfs(); let best = null, bd = 0;
-  for (const [p, h] of d) if (h > bd) { bd = h; best = p; }
+  for (const [p, h] of d) if (h > bd && !p.relay) { bd = h; best = p; }
   if (best) send(best); else { say(people[0], T('noRoute')); tone(220, .18, 'triangle', .05); }
 }
 function sos() {
@@ -292,7 +316,7 @@ function sos() {
   const { d } = bfs(); let maxH = 0;
   for (const [p, h] of d) {
     if (p.me) continue; maxH = Math.max(maxH, h);
-    later(h * .45, () => { ring(p.x, p.z, RED, 60); ring(p.x, p.z, RED, RANGE, .8, 'flash'); say(p, T('help'), RED, 3); p.help = time + 8; p.pause = 0; blip(h, 'sawtooth'); });
+    later(h * .45, () => { ring(p.x, p.z, RED, 60); ring(p.x, p.z, RED, RANGE, .8, 'flash'); blip(h, 'sawtooth'); if (p.relay) return; say(p, T('help'), RED, 3); p.help = time + 8; p.pause = 0; });
   }
   if (maxH) later(1.4, () => complete('sos'));
   else say(me, T('noRoute'));
@@ -309,7 +333,7 @@ function walkieEnd() {
   bubbles = bubbles.filter(b => b.p !== people[0]);
   if (dur < .25) return;
   const { d } = bfs(); let any = false;
-  for (const [p, h] of d) { if (p.me) continue; any = true; later(h * .3, () => { say(p, `${T('heard')} · 0:0${Math.max(1, Math.round(dur))}`, ACC, 2.4); ring(p.x, p.z, ACC, 30); }); }
+  for (const [p, h] of d) { if (p.me) continue; any = true; later(h * .3, () => { ring(p.x, p.z, ACC, 30); if (p.relay) return; say(p, `${T('heard')} · 0:0${Math.max(1, Math.round(dur))}`, ACC, 2.4); p.act = 'Interact'; p.actUntil = time + 1.8; }); }
   if (any) { complete('walkie'); award('walkie'); } else say(people[0], T('noRoute'));
 }
 
@@ -359,7 +383,7 @@ function update(dt) {
   placeButton();
 
   for (const p of people) {
-    if (p.me) continue;
+    if (p.me || p.relay) continue;
     p.moving = false;
     const idx = people.indexOf(p);
     if (p.help > time) { p.tx = me.x + (p.x < me.x ? -1 : 1) * (10 + (idx % 4) * 7); p.tz = me.z + ((idx % 3) - 1) * 7; }
@@ -399,10 +423,11 @@ function update(dt) {
     if (pk.t >= 1) {
       pk.t = 0; pk.i++;
       const n = pk.path[pk.i]; ring(n.x, n.z, ACC, 22, .7); blip(pk.i);
+      if (!n.me && !n.relay) { const last = pk.i >= pk.path.length - 1; n.act = last ? 'Wave' : 'Interact'; n.actUntil = time + (last ? 2.2 : .9); }
       if (pk.i >= pk.path.length - 1) {
         packets.splice(j, 1);
         const hops = pk.path.length - 1, r = T('replies');
-        later(.25, () => say(n, r[(Math.random() * r.length) | 0], CREAM, 2.8));
+        if (!n.relay) later(.25, () => say(n, r[(Math.random() * r.length) | 0], CREAM, 2.8));
         if (pk.kind !== 'auto') { complete('hi'); if (hops >= 3) complete('far'); if (hops >= 5) award('relay'); buzz(15); }
         if (story && n === story.m && pk.kind !== 'auto') storyReached(hops);
       } else ring(n.x, n.z, CREAM, RANGE, .9, 'flash'); // the relay's own range
@@ -556,6 +581,8 @@ function build(s) {
   }
   for (const p of sc.places) { o.push({ k: 'kiosk', x: p.x, z: p.z, p }); solid(p.x - 7, p.z - 7, p.x + 7, p.z + 7); }
   if (s === 'trek') applyTod(sc);
+  else if (s === 'flood' || s === 'beach') stormTod(sc);
+  applyWeather(sc, s);
   return sc;
 }
 
@@ -848,7 +875,8 @@ function drawObj(ob, v) {
 }
 
 function drawPerson(p, v) {
-  const s = v.s * PH / 58, X = v.x, Y = v.y;
+  if (p.relay) { drawRelay(p, v); return; }
+  const s = v.s * PH / 58 * (p.kid ? .68 : 1), X = v.x, Y = v.y;
   if (X < -80 || X > W + 80) return;
   const inMesh = p.inMesh, moving = p.moving;
   if (moving && (p.vx || p.vz)) { const sxd = (p.vx || 0) * RT.x + (p.vz || 0) * RT.z; if (Math.abs(sxd) > .05) p.dir = sxd > 0 ? 1 : -1; }
@@ -1022,6 +1050,7 @@ function overlay(d, prev, dt) {
 
   if (hover && !hover.me) { const v = P(hover.x, PH * 1.3, hover.z); if (v) pill(v.x, v.y - 4, T('who')(hover.name, d.get(hover) || 0, Math.round(dist(hover, me))), 'rgba(246,239,227,.95)', '#1C2016', 12); }
   if (story) storyDraw(me, d);
+  if (peek) peekDraw();
   if (zoomTip > 0) { zoomTip -= dt; cx.globalAlpha = Math.min(1, zoomTip * 2); pill(W / 2, H * .5, T('zoomTip'), 'rgba(20,23,15,.85)', CREAM, 13); cx.globalAlpha = 1; }
   if (hint > 0 && introDone && !fly) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
   drawWeather(dt);
@@ -1103,6 +1132,8 @@ addEventListener('keydown', e => {
   const c = e.key.toLowerCase();
   if (c === '+' || c === '=') { zoomBy(.8); return; }
   if (c === '-' || c === '_') { zoomBy(1.25); return; }
+  if (c === 'r' && !e.repeat) { dropPhone(); return; }
+  if (c === 'escape' && peek) { peekClose(); return; }
   if (c === 'q' || c === 'z') { cam.uyaw += c === 'q' ? -.12 : .12; hint = 0; return; }
   if (c === 'e' && !e.repeat) { if (near) openPlace(near.id); return; }
   if (e.repeat) return;
@@ -1111,10 +1142,17 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = K2[e.key]; if (k) keys[k] = false; if (e.key.toLowerCase() === 'v') walkieEnd(); });
 addEventListener('blur', () => { keys = {}; walkieEnd(); });
 
+function drawRelay(p, v) {
+  const s = v.s * PH / 58, X = v.x, Y = v.y;
+  cx.strokeStyle = '#2A2E24'; cx.lineWidth = 3 * s; cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X, Y - 20 * s); cx.moveTo(X - 7 * s, Y); cx.lineTo(X, Y - 6 * s); cx.lineTo(X + 7 * s, Y); cx.stroke();
+  cx.fillStyle = '#0B0C0A'; rr(X - 6 * s, Y - 34 * s, 12 * s, 18 * s, 3 * s); cx.fill();
+  cx.fillStyle = p.inMesh ? ACC : '#4A5040'; if (p.inMesh) { cx.shadowColor = ACC; cx.shadowBlur = 12; } cx.fillRect(X - 4.5 * s, Y - 32 * s, 9 * s, 14 * s); cx.shadowBlur = 0;
+  p.hand = { x: p.x, z: p.z };
+}
 function hit(px, py) {
   let best = null, bd = 1e9;
   for (const p of people) {
-    if (p.me) continue; const f = P(p.x, 0, p.z), t = P(p.x, PH, p.z); if (!f || !t) continue;
+    if (p.me) continue; const f = P(p.x, 0, p.z), t = P(p.x, PH * (p.relay ? .6 : p.kid ? .7 : 1), p.z); if (!f || !t) continue;
     const w = Math.max(12, (f.y - t.y) * .32);
     if (Math.abs(px - f.x) < w && py > t.y - 6 && py < f.y + 6 && f.d < bd) { bd = f.d; best = p; }
   }
@@ -1142,7 +1180,68 @@ cv.addEventListener('pointermove', e => {
   if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) { zoomBy(pinch / d); pinch = d; } dragged = true; }
 });
 ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; }));
-cv.addEventListener('pointerdown', e => { if (touches.size > 1) return; down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, id: e.pointerId }; dragged = false; });
+cv.addEventListener('pointerdown', e => {
+  if (touches.size > 1) return; down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, id: e.pointerId }; dragged = false;
+  // hold on a person to see their phone
+  clearTimeout(peekTimer); const h = hit(down.x, down.y);
+  if (h && !h.relay && !story) peekTimer = setTimeout(() => { if (down && !dragged) { peekFired = true; peekOpen(h); } }, 480);
+});
+let peekTimer = 0, peekFired = false, peek = null;
+const RELAYS = 3;
+function dropPhone() {
+  if (fly) return;
+  const me = people[0], n = people.filter(p => p.relay).length;
+  if (n >= RELAYS) { say(me, T('dropNo'), CREAM, 2.4); tone(220, .18, 'triangle', .05); return; }
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), side = (n - 1) * 7, at = { x: me.x + fx * 9 + RT.x * side, z: me.z + fz * 9 + RT.z * side }; keepIn(at);
+  people.push({ relay: 1, x: at.x, z: at.z, tx: at.x, tz: at.z, name: T('relayN'), col: ACC, skin: '#000', hair: '#000', ph: 0, dir: 1, sp: 0, pause: 1e9, help: 0, still: true });
+  ring(at.x, at.z, ACC, RANGE, 1, 'flash'); tone(520, .08, 'sine', .05); tone(780, .1, 'sine', .04, .08); buzz(20);
+  say(me, T('dropped')(RELAYS - n - 1), CREAM, 2.6);
+}
+function pickUp(p) { people.splice(people.indexOf(p), 1); tone(780, .08, 'sine', .04); tone(520, .1, 'sine', .04, .08); say(people[0], T('picked'), CREAM, 1.8); }
+$('dropBtn')?.addEventListener('click', dropPhone);
+function peekOpen(p) {
+  peek = { p }; hover = p; tone(880, .05, 'sine', .04); buzz(15);
+  $('quest').hidden = true; const box = $('peek'); box.hidden = false; peekRender();
+}
+function peekClose() { if (!peek) return; peek = null; hover = null; $('peek').hidden = true; if (!story) $('quest').hidden = false; }
+function peekRender() {
+  const box = $('peek'); if (!peek || !box) return; const p = peek.p, t = T('pk');
+  box.textContent = '';
+  const top = document.createElement('div'); top.className = 'st-top'; const k = document.createElement('small'); k.textContent = t.k;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'st-x'; x.textContent = '✕'; x.setAttribute('aria-label', t.close); x.onclick = peekClose; top.append(k, x);
+  const h = document.createElement('b'); h.textContent = t.t(p.name);
+  const ul = document.createElement('ul'); ul.className = 'pk-l'; peek.ul = ul;
+  const c = document.createElement('canvas'); c.className = 'st-radar'; c.width = 300; c.height = 300; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t.t(p.name)); peek.radar = c;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'st-b'; b.textContent = t.send; b.onclick = () => send(p);
+  box.append(top, h, ul, c, b); peekLines();
+}
+function peekLines() {
+  const p = peek.p, t = T('pk'), n = people.filter(q => q !== p && dist(q, p) < RANGE).length, path = pathTo(p);
+  const lines = [t.hears(n), path ? t.hops(path.length - 1) : t.out, path ? t.route(path.map(q => q.me ? T('you') : q.name).join(' → ')) : t.walk];
+  const key = lines.join('|'); if (peek.key === key) return; peek.key = key;
+  peek.ul.textContent = ''; lines.forEach(l => { const li = document.createElement('li'); li.textContent = l; peek.ul.appendChild(li); });
+}
+function peekDraw() {
+  const p = peek.p; if (!people.includes(p)) { peekClose(); return; }
+  hover = p; if (time - (peek.at || 0) > .3) { peek.at = time; peekLines(); }
+  const c = peek.radar; if (!c || !c.isConnected) return;
+  const g = c.getContext('2d'), w = c.width, R = w / 2 - 10, SC = R / (RANGE * 2.5), fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  const at = q => { const dx = q.x - p.x, dz = q.z - p.z; return [(dx * RT.x + dz * RT.z) * SC, -(dx * fx + dz * fz) * SC]; };
+  g.clearRect(0, 0, w, w); g.save(); g.translate(w / 2, w / 2);
+  g.fillStyle = '#10140E'; g.beginPath(); g.arc(0, 0, R + 8, 0, 7); g.fill();
+  g.fillStyle = 'rgba(236,233,220,.06)'; g.beginPath(); g.arc(0, 0, RANGE * SC, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(236,233,220,.4)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(0, 0, RANGE * SC, 0, 7); g.stroke(); g.setLineDash([]);
+  const path = pathTo(p);
+  if (path) { g.strokeStyle = ACC; g.lineWidth = 3; g.beginPath(); path.forEach((q, i) => { const [x, y] = at(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  for (const q of people) {
+    if (q === p) continue; const [x, y] = at(q); if (Math.hypot(x, y) > R) continue;
+    g.fillStyle = q.me ? ACC : dist(q, p) < RANGE ? '#ECE9DC' : 'rgba(236,233,220,.3)';
+    g.beginPath(); g.arc(x, y, q.me ? 8 : q.relay ? 4 : 5, 0, 7); g.fill();
+    if (q.me) { g.fillStyle = '#FFB067'; g.font = '700 20px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(T('you'), x, y - 14); }
+  }
+  g.fillStyle = '#9A6ACE'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  g.restore();
+}
 cv.addEventListener('pointermove', e => {
   const p = pt(e);
   if (down && down.id === e.pointerId) {
@@ -1164,6 +1263,8 @@ cv.addEventListener('pointerup', e => {
   const was = down; down = null; cv.style.cursor = 'grab';
   if (!was || dragged) return;
   const p = pt(e), h = hit(p.x, p.y);
+  if (peekFired) { peekFired = false; return; }
+  if (h && h.relay) { pickUp(h); return; }
   if (h) { send(h); return; }
   const pl = hitPlace(p.x, p.y);
   if (pl) { if (near === pl) openPlace(pl.id); else walkTo(pl.id); return; }
@@ -1186,9 +1287,10 @@ if (wb) {
 function setScene(id) {
   if (scene === id) return;
   if (story) storyEnd();
+  peekClose();
   scene = id;
   document.querySelectorAll('.w-scenes button').forEach(x => { const on = x.dataset.scene === id; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces(); seenScene(); todChip();
+  closePlace(); S = build(scene); if (R3) R3.build(S); populate(); ambient(); introDone = false; intro(); renderPlaces(); seenScene(); todChip(); envUi();
 }
 document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('click', () => setScene(b.dataset.scene)));
 function seenScene() {
@@ -1198,7 +1300,7 @@ function seenScene() {
 }
 function todChip() {
   const c = $('wTod'); if (!c) return;
-  c.hidden = scene !== 'trek'; c.textContent = T('tod')[TOD];
+  c.hidden = scene !== 'trek'; c.textContent = env.tod ? T('tod')[env.tod].split(' · ')[0] : T('tod')[CLOCK];
 }
 
 /* ---------- story: find Meera at the mela ---------- */
@@ -1234,7 +1336,7 @@ function storyWin() {
   const st = story, secs = Math.max(1, Math.round(time - st.t0));
   st.step = 3; st.secs = secs;
   const me = people[0];
-  st.m.tx = st.m.x; st.m.tz = st.m.z; say(st.m, T('st').found, PINK, 4);
+  st.m.tx = st.m.x; st.m.tz = st.m.z; say(st.m, T('st').found, PINK, 4); st.m.act = 'Wave'; st.m.actUntil = time + 4;
   for (let i = 0; i < 4; i++) later(i * .15, () => { ring(me.x, me.z, PINK, 30 + i * 22, 1); ring(st.m.x, st.m.z, ACC, 20 + i * 16, 1); });
   tone(660, .12, 'sine', .06); tone(880, .12, 'sine', .06, .12); tone(1320, .2, 'sine', .05, .24); buzz([40, 60, 40, 60, 120]);
   award('hero'); if (secs < 30) award('speedy');
@@ -1315,6 +1417,25 @@ function radarDraw(me, d) {
   g.fillText(`${Math.round(dist(me, story.m))} ${T('m')}${h ? ` · ${h} ${lang() === 'hi' ? 'हॉप' : 'hops'}` : ''}`, w / 2, w - 4);
 }
 $('storyBtn')?.addEventListener('click', () => { if (story) storyEnd(); else storyStart(); });
+function envSet(k, v) {
+  env[k] = v; const keepPeople = people;
+  S = build(scene); if (R3) R3.build(S); people = keepPeople; ambient(); todChip(); envUi();
+}
+function envUi() {
+  const box = $('envPop'); if (!box) return; const t = T('env');
+  box.textContent = '';
+  const row = (label, k, opts, note) => {
+    const g = document.createElement('div'); g.className = 'env-row'; const l = document.createElement('small'); l.textContent = label; g.appendChild(l);
+    if (note) { const n = document.createElement('p'); n.textContent = note; g.appendChild(n); box.appendChild(g); return; }
+    const seg = document.createElement('div'); seg.className = 'env-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', label);
+    opts.forEach(([v, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', String(env[k] === v)); b.onclick = () => envSet(k, v); seg.appendChild(b); });
+    g.appendChild(seg); box.appendChild(g);
+  };
+  row(t.time, 'tod', [[null, scene === 'trek' ? t.clock : t.auto], ['day', t.day], ['dusk', t.dusk], ['night', t.night]], TIMED.includes(scene) ? null : t.fixed);
+  row(t.wx, 'wx', [[null, t.auto], ['clear', t.clear], ['rain', t.rain], ['storm', t.storm]]);
+}
+$('envBtn')?.addEventListener('click', () => { const b = $('envBtn'), box = $('envPop'), open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) envUi(); });
+document.addEventListener('pointerdown', e => { const box = $('envPop'); if (box && !box.hidden && !e.target.closest('#envPop,#envBtn')) { box.hidden = true; $('envBtn').setAttribute('aria-expanded', 'false'); } });
 $('storyTool')?.addEventListener('click', () => { if (story) storyEnd(); else storyStart(); });
 
 /* ---------- places: each part of the site is somewhere in the world ---------- */
@@ -1402,7 +1523,8 @@ addEventListener('resize', resize);
 S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
 { const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
 if (new URLSearchParams(location.search).get('story') === 'meera') setTimeout(storyStart, 900);
-document.addEventListener('hc-lang', () => { todChip(); if (story) { story.m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; storyRender(); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop; } });
+document.addEventListener('hc-lang', () => { envUi(); if (peek) peekRender();
+  todChip(); if (story) { story.m.name = lang() === 'hi' ? 'मीरा' : 'Meera'; storyRender(); if ($('storyBtn')) $('storyBtn').textContent = T('st').btnStop; } });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);
 
@@ -1428,5 +1550,5 @@ function setFly(id) {
   const a = Math.atan2(me.x - pl.x, me.z - pl.z), t = { x: pl.x + Math.sin(a) * 24, z: pl.z + Math.cos(a) * 24 }; keepIn(t);
   me.tx = t.x; me.tz = t.z; goTo = null; flyAt = time + 1.2;
 }
-window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
+window.__world = { fly: setFly, get flying() { return fly; }, get people() { return people; }, get done() { return [...done]; }, get places() { return S.places; }, get near() { return near; }, openPlace, closePlace, walkTo, cam, send, sos, postcard, storyStart, storyEnd, get story() { return story; }, setScene, dropPhone, peekOpen, peekClose, envSet, get env() { return env; }, sendFarthest, walkieStart, walkieEnd, setTime: t => { time = t; }, hover: p => { hover = p; } };
 })();
