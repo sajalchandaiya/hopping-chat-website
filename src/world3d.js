@@ -16,16 +16,29 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 const BASE = new URL('./3d/', import.meta.url).href;
 const params = new URLSearchParams(location.search);
 const FORCE = params.get('3d') === 'force';
-if (params.get('3d') === 'off' || localStorage.getItem('hc-3d') === 'off') throw 0; // visitor chose the lite world
+let saved = null; try { saved = localStorage.getItem('hc-3d'); } catch (e) { /* private mode */ }
+if (params.get('3d') === 'off' || saved === 'off') throw 0; // visitor chose the lite world
+// on data saver or a slow connection, keep the light drawn world unless the visitor turns 3D on
+const conn = navigator.connection || {};
+if (!FORCE && saved !== 'on' && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || ''))) throw 0;
 
 /* ---------- how much the device can take ---------- */
 const coarse = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
 let Q = coarse ? (mem <= 3 || cores <= 4 ? 0 : 1) : 2; // 0 low · 1 medium · 2 high
 
-const MODELS = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2', 'pine', 'pine2', 'palm', 'palm2', 'tree', 'acacia',
-  'rock', 'rocks', 'bush', 'tent', 'camel', 'rowboat', 'sailboat', 'bonfire', 'streetlight', 'stall1', 'stall2', 'ferris'];
-const TEX = ['rocky_terrain_02', 'dirt_floor', 'asphalt_02', 'brown_mud_02', 'coast_sand_01', 'sand_01', 'grass_path_2', 'waternormals', 'forrest_ground_01'];
+// only what a scene needs is fetched, when it is first shown
+const CHARS_M = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2'];
+const NEEDS = {
+  trek: ['pine', 'pine2', 'rock', 'rocks', 'bush', 'tent', 'rocky_terrain_02', 'grass_path_2'],
+  mela: ['stall1', 'stall2', 'ferris', 'dirt_floor'],
+  city: ['streetlight', 'asphalt_02'],
+  flood: ['tree', 'rowboat', 'sailboat', 'bush', 'brown_mud_02', 'waternormals'],
+  beach: ['palm', 'palm2', 'rowboat', 'coast_sand_01', 'waternormals'],
+  desert: ['tent', 'camel', 'acacia', 'bonfire', 'sand_01'],
+  stadium: ['asphalt_02'],
+};
+const TEXN = new Set(['rocky_terrain_02', 'dirt_floor', 'asphalt_02', 'brown_mud_02', 'coast_sand_01', 'sand_01', 'grass_path_2', 'waternormals']);
 
 const LOOK = {
   trek: { ground: 'rocky_terrain_02', tint: '#d8c8a4', rep: 34, sun: '#ffd2a0', sunI: 3.4, hemi: ['#ffd0b0', '#4a4030', 1.7], night: 0 },
@@ -145,10 +158,13 @@ async function start(HW) {
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const texLoader = new THREE.TextureLoader();
-  const models = {}, tex = {};
+  const models = {}, tex = {}, loading = {};
   const loadModel = n => loader.loadAsync(BASE + n + '.glb').then(g => { models[n] = prepModel(g); });
   const loadTex = n => texLoader.loadAsync(BASE + n + '.webp').then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (n !== 'waternormals') t.colorSpace = THREE.SRGBColorSpace; tex[n] = t; });
-  try { await Promise.all([...MODELS.map(loadModel), ...TEX.map(loadTex)]); } catch (e) { console.warn('Hopping Valley: 3D files did not load, staying with the drawn world', e); dom.remove(); return; }
+  const fetchOne = n => loading[n] || (loading[n] = (TEXN.has(n) ? loadTex(n) : loadModel(n)));
+  const ready = sc => [...CHARS_M, ...(NEEDS[sc] || [])].every(n => models[n] || tex[n]);
+  const ensure = sc => Promise.all([...CHARS_M, ...(NEEDS[sc] || [])].map(fetchOne));
+  try { await ensure(HW.scene); } catch (e) { console.warn('Hopping Valley: 3D files did not load, staying with the drawn world', e); dom.remove(); return; }
 
   /** Model → meshes in a unit box: centred, standing on y = 0, 1 tall. */
   function prepModel(g) {
@@ -255,7 +271,7 @@ async function start(HW) {
     warm.intensity = 0;
 
     // ground
-    const gt = tex[L.ground].clone(); gt.needsUpdate = true; gt.repeat.set(L.rep * 6, L.rep * 6); own(gt);
+    const gt = (tex[L.ground] || tex.asphalt_02 || Object.values(tex)[0]).clone(); gt.needsUpdate = true; gt.repeat.set(L.rep * 6, L.rep * 6); own(gt);
     const groundM = std({ map: gt, color: L.tint, roughness: 1, metalness: 0 });
     const ground = new THREE.Mesh(geo(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2)), groundM); ground.receiveShadow = true; world.add(ground);
 
@@ -626,13 +642,20 @@ async function start(HW) {
     });
   }
   function stop() {
-    HW.plug(null); dom.style.opacity = '0'; setTimeout(() => { dom.remove(); renderer.dispose(); }, 600);
+    stopped = true; HW.plug(null); dom.style.opacity = '0'; setTimeout(() => { dom.remove(); renderer.dispose(); }, 600);
     console.info('Hopping Valley: this device is happier with the lighter world');
   }
 
+  let stopped = false;
   const R3 = {
     canvas: dom,
-    build(S) { fadeMats.clear(); build(S); },
+    build(S) {
+      const sc = HW.scene;
+      if (ready(sc)) { fadeMats.clear(); build(S); dom.style.opacity = '1'; return; }
+      // not fetched yet: show the drawn world for a moment, then come back
+      dom.style.opacity = '0'; HW.plug(null);
+      ensure(sc).then(() => { if (!stopped && HW.scene === sc) HW.plug(R3); }, () => {});
+    },
     resize(w, h, dpr) { setQuality(); },
     frame(dt) { frame(dt); },
     get quality() { return Q; },
@@ -640,8 +663,15 @@ async function start(HW) {
   setQuality();
   HW.plug(R3);
   requestAnimationFrame(() => { dom.style.transition = 'opacity .7s'; dom.style.opacity = '1'; });
+  // on a fast desktop, quietly fetch the other scenes so switching is instant
+  if (Q === 2 && !conn.saveData) setTimeout(() => Object.keys(NEEDS).forEach(sc => ensure(sc).catch(() => {})), 9000);
   window.__world3d = { get quality() { return Q; }, renderer, scene: scene3, camera: cam, get recs() { return people3; }, get people() { return people3.size; }, stop };
 }
 
-function boot() { const HW = window.__hcWorld; if (HW) start(HW); else document.addEventListener('hc-world', () => start(window.__hcWorld), { once: true }); }
+// start once the page itself has loaded and the browser has a quiet moment
+function boot() {
+  const go = () => { const HW = window.__hcWorld; if (HW) start(HW); else document.addEventListener('hc-world', () => start(window.__hcWorld), { once: true }); };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+}
 boot();

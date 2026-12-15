@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sajalchandaiya.github.io/hopping-chat-website/sitemap.xml

@@ -282,7 +282,8 @@ html.tour .rail{opacity:1;pointer-events:auto}
 /* ===== features: playable cards ===== */
 .f.play-f{position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .15s,border-color .2s,box-shadow .2s;background-image:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,122,26,.12),transparent 55%)}
 .f.play-f:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.tryme{position:absolute;top:18px;right:18px;font:700 12px 'Space Grotesk',Mukta;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 10px;letter-spacing:.3px}
+.tryme{position:absolute;top:14px;right:14px;font:700 12.5px 'Space Grotesk',Mukta;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:99px;padding:7px 13px;letter-spacing:.3px;cursor:pointer}
+.tryme:hover,.tryme:focus-visible{background:var(--acc);color:var(--onacc)}
 .f.open{cursor:default;transform:none!important;border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,26,.18)}
 .f.open .tryme{display:none}
 .demo{position:relative;margin-top:16px;padding-top:14px;border-top:1px dashed var(--ln);display:flex;flex-direction:column;gap:10px;align-items:stretch;animation:fade .3s}
@@ -359,3 +360,19 @@ html.tour .rail{opacity:1;pointer-events:auto}
 .share.go .shp-link i:nth-child(2){animation-delay:.1s}.share.go .shp-link i:nth-child(3){animation-delay:.2s}.share.go .shp-link i:nth-child(4){animation-delay:.3s}.share.go .shp-link i:nth-child(5){animation-delay:.4s}.share.go .shp-link i:nth-child(6){animation-delay:.5s}
 .share.done .shp.b{border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,122,26,.18)}
 @media(max-width:600px){.share{gap:6px}.shp{width:44%;height:230px;padding:12px 8px}.shp-link{max-width:40px}.shp-link i:nth-child(n+4){display:none}}
+
+/* phones: tools in a column on the right, a slim quest card, bigger tap targets */
+@media(max-width:760px){
+ .w-tools{bottom:128px;flex-direction:column}
+ .w-scenes{max-width:calc(100% - 24px)}
+ .w-places{right:62px;bottom:128px}
+ .quest{padding:8px 12px 10px;cursor:pointer}
+ .quest b{font-size:14px}
+ .quest span,.quest .qbar{display:none}
+ .quest.open span{display:block}
+ .quest::after{content:"＋";position:absolute;right:12px;top:10px;color:#C25400;font-weight:700}
+ .quest.open::after{content:"－"}
+ .tg button{padding:10px 12px}
+ .foot a{display:inline-block;padding:10px 4px}
+}
+.nf{text-align:center;padding-top:120px;padding-bottom:120px}.nf .lead{margin:0 auto}.nf-b{display:inline-block;margin-top:24px;background:var(--acc);color:var(--onacc);padding:12px 22px;border-radius:14px;font:700 16px "Space Grotesk",Mukta;text-decoration:none}

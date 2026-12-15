@@ -1146,7 +1146,7 @@ $('place')?.addEventListener('click', e => {
 });
 // realistic 3D on or off (remembered on this device)
 $('q3d')?.addEventListener('click', () => {
-  try { if (R3 && window.__world3d) { localStorage.setItem('hc-3d', 'off'); window.__world3d.stop(); } else { localStorage.removeItem('hc-3d'); location.reload(); } } catch (e) { /* private mode */ }
+  try { if (R3 && window.__world3d) { localStorage.setItem('hc-3d', 'off'); window.__world3d.stop(); } else { localStorage.setItem('hc-3d', 'on'); location.reload(); } } catch (e) { /* private mode */ }
 });
 $('mapBtn')?.addEventListener('click', e => { const box = $('wPlaces'); box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); });
 
@@ -1165,10 +1165,12 @@ function intro() {
   later(1.4, () => { if (!introDone && !packets.length) { introDone = true; const { d } = bfs(); let best = null, bd = 0; for (const [p, h] of d) if (h > bd) { bd = h; best = p; } if (best) packets.push({ path: pathTo(best), i: 0, t: 0, kind: 'msg' }); } });
 }
 function frame(ts) {
-  const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+  let dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
   // schedule the next frame first, so one bad frame can never freeze the world
   requestAnimationFrame(frame);
   if (visible && !document.hidden) {
+    // while people read the page below, the world behind runs at half rate to save battery
+    if (fly) { frame.acc = (frame.acc || 0) + dt; if (frame.acc < 1 / 32) return; dt = Math.min(.08, frame.acc); frame.acc = 0; }
     try {
       time += dt; update(dt); draw(dt);
       if (time - statAt > .25) { statAt = time; stats(); }

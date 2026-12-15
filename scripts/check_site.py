@@ -40,7 +40,10 @@ for page in ROOT.glob('*.html'):
             if r != '#' and r[1:] not in p.ids:
                 problems.append(f'{page.name}: link to missing anchor {r}')
             continue
-        target = ROOT / r.split('#')[0].split('?')[0].lstrip('/')
+        path = r.split('#')[0].split('?')[0]
+        if path.startswith('/hopping-chat-website/'):  # site-root links (the 404 page is served at any depth)
+            path = path[len('/hopping-chat-website/'):] or 'index.html'
+        target = ROOT / path.lstrip('/')
         if not target.exists():
             problems.append(f'{page.name}: missing file {r}')
 

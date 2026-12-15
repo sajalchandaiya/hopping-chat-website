@@ -97,22 +97,23 @@ railBtns[0].classList.add('on');
 const KINDS = ['radar', 'walkie', 'chat', 'sos', 'map', 'lock'];
 $$('.feat .f').forEach((card, i) => {
   const kind = KINDS[i]; if (!kind) return;
-  card.classList.add('play-f'); card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-expanded', 'false');
-  const tag = el('span', 'tryme'); card.appendChild(tag);
-  const demo = el('div', 'demo'); demo.hidden = true; card.appendChild(demo);
+  card.classList.add('play-f');
+  const tag = el('button', 'tryme'); tag.type = 'button'; tag.setAttribute('aria-expanded', 'false'); card.appendChild(tag);
+  const demo = el('div', 'demo'); demo.hidden = true; demo.id = 'demo-' + kind; tag.setAttribute('aria-controls', demo.id); card.appendChild(demo);
   const x = el('button', 'demo-x', '✕'); x.type = 'button';
   let stop = null;
   const open = () => {
     if (card.classList.contains('open')) return;
     $$('.feat .f.open').forEach(c => c.dispatchEvent(new Event('closeDemo')));
-    card.classList.add('open'); card.setAttribute('aria-expanded', 'true'); demo.hidden = false; demo.textContent = ''; demo.appendChild(x);
+    card.classList.add('open'); tag.setAttribute('aria-expanded', 'true'); demo.hidden = false; demo.textContent = ''; demo.appendChild(x);
     stop = DEMOS[kind](demo);
+    if (document.activeElement === tag) x.focus({ preventScroll: true });
   };
-  const close = () => { card.classList.remove('open'); card.setAttribute('aria-expanded', 'false'); demo.hidden = true; if (stop) stop(); stop = null; demo.textContent = ''; };
+  const close = () => { card.classList.remove('open'); tag.setAttribute('aria-expanded', 'false'); demo.hidden = true; if (stop) stop(); stop = null; demo.textContent = ''; };
   card.addEventListener('closeDemo', close);
-  card.addEventListener('click', e => { if (e.target === x) { close(); card.focus(); return; } open(); });
-  card.addEventListener('keydown', e => { if (e.target !== card) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.contains('open') ? close() : open(); } if (e.key === 'Escape') close(); });
-  const label = () => { tag.textContent = T('play'); x.setAttribute('aria-label', T('close')); };
+  card.addEventListener('click', e => { if (e.target === x) { close(); tag.focus({ preventScroll: true }); return; } open(); });
+  card.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('open')) { close(); tag.focus({ preventScroll: true }); } });
+  const label = () => { tag.textContent = T('play'); tag.setAttribute('aria-label', T('play') + ': ' + (card.querySelector('h3')?.textContent || '')); x.setAttribute('aria-label', T('close')); };
   label(); renders.push(() => { label(); if (card.classList.contains('open')) { close(); open(); } });
   if (fine && !reduce) {
     card.addEventListener('pointermove', e => { if (card.classList.contains('open')) return; const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; card.style.transform = `perspective(700px) rotateX(${-py * 7}deg) rotateY(${px * 9}deg) translateY(-4px)`; card.style.setProperty('--mx', `${(px + .5) * 100}%`); card.style.setProperty('--my', `${(py + .5) * 100}%`); });
@@ -334,6 +335,10 @@ if (steps) {
   }
   renders.push(idle);
 }
+
+/* ---------- on phones the quest card stays small; tap it for the hint ---------- */
+const quest = $('#quest');
+if (quest) quest.addEventListener('click', e => { if (e.target.closest('a,button')) return; quest.classList.toggle('open'); });
 
 /* ---------- go ---------- */
 renders.forEach(f => f());
