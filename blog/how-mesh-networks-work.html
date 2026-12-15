@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is a mesh network? How phones pass messages for each other · Hopping Chat</title>
+  <meta name="description" content="A mesh network turns every phone into a tiny relay. Here is how messages find their way across a crowd, what a hop is, and why more people means more reach.">
+  <meta name="google-site-verification" content="wMQNNCQ-D8dq0qzblaiQJdFHLiyhLSX4kIlJFima3ss" />
+  <link rel="canonical" href="https://sajalchandaiya.github.io/hopping-chat-website/blog/how-mesh-networks-work.html">
+  <meta name="theme-color" content="#14170F">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/SpaceGrotesk-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hopping Chat">
+  <meta property="og:title" content="What is a mesh network? How phones pass messages for each other · Hopping Chat">
+  <meta property="og:description" content="A mesh network turns every phone into a tiny relay. Here is how messages find their way across a crowd, what a hop is, and why more people means more reach.">
+  <meta property="og:url" content="https://sajalchandaiya.github.io/hopping-chat-website/blog/how-mesh-networks-work.html">
+  <meta property="og:image" content="https://sajalchandaiya.github.io/hopping-chat-website/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hopping Chat: talk with no internet. A 3D night fair with people, stalls and a Ferris wheel, linked by their phones.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What is a mesh network? How phones pass messages for each other · Hopping Chat">
+  <meta name="twitter:description" content="A mesh network turns every phone into a tiny relay. Here is how messages find their way across a crowd, what a hop is, and why more people means more reach.">
+  <meta name="twitter:image" content="https://sajalchandaiya.github.io/hopping-chat-website/assets/og-image.jpg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta property="article:published_time" content="2026-12-15">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "What is a mesh network? How phones pass messages for each other", "description": "A mesh network turns every phone into a tiny relay. Here is how messages find their way across a crowd, what a hop is, and why more people means more reach.", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "author": {"@type": "Organization", "name": "Hopping Chat", "url": "https://sajalchandaiya.github.io/hopping-chat-website/", "logo": "https://sajalchandaiya.github.io/hopping-chat-website/assets/icon-512.png"}, "publisher": {"@type": "Organization", "name": "Hopping Chat", "url": "https://sajalchandaiya.github.io/hopping-chat-website/", "logo": "https://sajalchandaiya.github.io/hopping-chat-website/assets/icon-512.png"}, "image": "https://sajalchandaiya.github.io/hopping-chat-website/assets/og-image.jpg", "mainEntityOfPage": "https://sajalchandaiya.github.io/hopping-chat-website/blog/how-mesh-networks-work.html", "inLanguage": "en"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sajalchandaiya.github.io/hopping-chat-website/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://sajalchandaiya.github.io/hopping-chat-website/blog/"}, {"@type": "ListItem", "position": 3, "name": "What is a mesh network? How phones pass messages for each other", "item": "https://sajalchandaiya.github.io/hopping-chat-website/blog/how-mesh-networks-work.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a hop in a mesh network?", "acceptedAnswer": {"@type": "Answer", "text": "One jump from one phone to the next. A message to someone two phones away takes two hops."}}, {"@type": "Question", "name": "Do I need to do anything to relay messages for others?", "acceptedAnswer": {"@type": "Answer", "text": "No. If the app is running, your phone passes messages on automatically. It cannot read them; they are encrypted."}}, {"@type": "Question", "name": "Does relaying messages drain my battery?", "acceptedAnswer": {"@type": "Answer", "text": "Very little. Messages are small and Bluetooth Low Energy is designed to use as little power as possible."}}]}</script>
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      try { var t = localStorage.getItem('hc-theme'); if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t); } catch (e) {}
+    })(document.documentElement);
+  </script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-walkie" viewBox="0 0 24 24"><rect x="6" y="8" width="12" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 8V2.5M9 13h6M9 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-aid" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V4h6v3M12 10v6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 3H6l4-3z M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z" fill="currentColor"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 18L12 6l7 12" fill="none" stroke="#1A1206" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" id="nav" aria-label="Main"><div class="w">
+  <a class="brand" href="../index.html"><img src="../assets/icon-192.png" alt="" width="34" height="34"><span>Hopping Chat</span></a>
+  <div class="sp"></div>
+  <a class="btn gh" style="padding:9px 14px;font-size:14px" href="../index.html">Back to home</a>
+  <button class="icb" id="themeBtn" aria-label="Switch light or dark"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
+</div></nav>
+<main id="main" class="prose post">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../blog/index.html">Blog</a></nav>
+<div class="k">Explainer</div>
+    <h1>What is a mesh network? How phones pass messages for each other</h1>
+    <p class="lead">A mesh network turns every phone into a tiny relay. Here is how messages find their way across a crowd, what a hop is, and why more people means more reach.</p>
+    <p class="upd"><time datetime="2026-12-15">15 December 2026</time> · 3 min read</p>
+
+    <p>A normal mobile network is a star: every phone talks to a tower, and the tower does the rest. If the tower goes, everything around it goes too.</p>
+    <p>A mesh network has no centre. Every phone talks to the phones near it, and each one is willing to pass messages on for others. There is no single point that can fail, and nothing to switch on: the network is simply the people who are there.</p>
+
+    <h2>Hops, explained</h2>
+    <p>A <strong>hop</strong> is one jump from one phone to the next. If your friend is right next to you, your message reaches them in one hop. If they are across a field and someone is standing in the middle, the message takes two hops: you to the middle person, then on to your friend.</p>
+    <p>You do not have to know who is in between, and they do not have to do anything. Their phone receives the message, sees that it is for someone else, and passes it on. On the <a href="../index.html">Hopping Chat home page</a> you can walk around a little 3D world and watch this happen, with the distance shown on every link.</p>
+
+    <h2>How a message finds its way</h2>
+    <p>Every phone learns from the messages passing through it which neighbour is the best next step towards each person. When you send a message, it goes to that neighbour first. If no route is known yet, or that neighbour has walked away, the message spreads to all nearby phones, and the copy that arrives first wins. And if nobody is in range at all, the message waits: when a new phone comes near, the two compare what they are carrying and hand over what the other is missing.</p>
+    <p>Two ideas keep this from turning into chaos:</p>
+    <ul>
+      <li><strong>A message is never sent twice by the same phone.</strong> Each one has an ID, and phones ignore copies they have already seen.</li>
+      <li><strong>Messages have a limited number of hops.</strong> That stops a message from bouncing around a crowd forever.</li>
+    </ul>
+
+    <h2>Why more people means more reach</h2>
+    <p>One phone reaches about 100 metres outdoors. Two phones in a line reach about 200. Ten people spread along a trail can carry a message the better part of a kilometre. You can try this with the <a href="../index.html#reach">range calculator</a>: add people, spread them out, and watch where the chain breaks. The rule is simple: as long as no gap in the chain is longer than one phone's range, the message gets through.</p>
+
+    <h2>Is it private if strangers carry my messages?</h2>
+    <p>It should be, and in Hopping Chat it is. Messages are end-to-end encrypted before they leave your phone. The phones that carry them see scrambled data they cannot read; only the person you wrote to can unlock it. There is no server, so there is no copy anywhere else either. The feature demo "Private by design" on the home page shows what a relay phone actually sees.</p>
+
+    <h2>Where meshes shine, and where they do not</h2>
+    <p>Meshes are at their best where there are many people close together and no reliable network: festivals, stadiums, campsites, treks with a group, and neighbourhoods during a power cut or flood. They struggle where people are few and far apart. If you are alone in a valley, there is no one to pass your message on, so it waits until someone comes back into range.</p>
+
+    <h2>Quick answers</h2>
+    <details class="bq"><summary>What is a hop in a mesh network?</summary><p>One jump from one phone to the next. A message to someone two phones away takes two hops.</p></details>
+    <details class="bq"><summary>Do I need to do anything to relay messages for others?</summary><p>No. If the app is running, your phone passes messages on automatically. It cannot read them; they are encrypted.</p></details>
+    <details class="bq"><summary>Does relaying messages drain my battery?</summary><p>Very little. Messages are small and Bluetooth Low Energy is designed to use as little power as possible.</p></details>
+    <aside class="cta">
+      <b>Try Hopping Chat</b>
+      <span>Chat, walkie-talkie and SOS that hop from phone to phone, with no internet or SIM. Free, in English and Hindi.</span>
+      <a class="nf-b" href="../index.html#get">How to get the app</a>
+    </aside>
+    <h2>Read next</h2>
+    <ul class="brel">
+      <li><a href="../blog/send-messages-without-internet.html">How to send messages without internet or a SIM card</a></li>
+      <li><a href="../blog/bluetooth-range-explained.html">How far can phones talk over Bluetooth? Real-world range explained</a></li>
+      <li><a href="../blog/mela-festival-crowds.html">Lost at a mela? Staying in touch when crowds jam the network</a></li>
+    </ul>
+  </main>
+<footer class="w foot"><span>© 2026 Hopping Chat · Nothing stored on servers</span><span><a href="../index.html">Home</a> · <a href="../blog/index.html">Blog</a> · <a href="../privacy.html">Privacy policy</a> · <a href="../credits.html">Credits</a></span></footer>
+<script>
+(function(){var d=document.documentElement,b=document.getElementById('themeBtn');
+function u(){b.querySelector('use').setAttribute('href',d.dataset.theme==='light'?'#i-moon':'#i-sun')}u();
+b.onclick=function(){d.dataset.theme=d.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('hc-theme',d.dataset.theme)}catch(e){}u()};})();
+</script>
+</body>
+</html>

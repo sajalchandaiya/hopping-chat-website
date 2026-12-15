@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Blog pages are up to date with scripts/blog_posts.py
+        run: python3 scripts/build_blog.py && git diff --exit-code -- blog sitemap.xml
       - name: Check links, assets, accessibility basics and privacy
         run: python3 scripts/check_site.py
       - name: Check JavaScript syntax
@@ -32,7 +34,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -R *.html styles.css main.js assets .nojekyll robots.txt sitemap.xml manifest.webmanifest _site/
+          cp -R *.html blog styles.css main.js assets .nojekyll robots.txt sitemap.xml manifest.webmanifest _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

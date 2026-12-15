@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/privacy.html</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/credits.html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/</loc><lastmod>2026-12-15</lastmod><priority>1.0</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/send-messages-without-internet.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/how-mesh-networks-work.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/bluetooth-range-explained.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/trekking-with-no-network.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/mela-festival-crowds.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/blog/flood-cyclone-communication.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/privacy.html</loc><lastmod>2026-12-11</lastmod><priority>0.3</priority></url>
+  <url><loc>https://sajalchandaiya.github.io/hopping-chat-website/credits.html</loc><lastmod>2026-12-15</lastmod><priority>0.2</priority></url>
 </urlset>
