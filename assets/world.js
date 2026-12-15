@@ -77,6 +77,8 @@ STR.hi.st = {
   shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के मीरा को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
   away: m => `मीरा · ${m} मी`,
 };
+STR.en.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + scroll to zoom in · pinch on a trackpad';
+STR.hi.zoomTip = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + स्क्रॉल से ज़ूम करें · ट्रैकपैड पर पिंच करें';
 STR.en.tod = { day: 'Daytime on the trail · your local time', dusk: 'Dusk on the trail · your local time', night: 'Night on the trail · your local time' };
 STR.hi.tod = { day: 'रास्ते पर दिन · आपके समय के हिसाब से', dusk: 'रास्ते पर शाम · आपके समय के हिसाब से', night: 'रास्ते पर रात · आपके समय के हिसाब से' };
 const T = k => STR[lang()][k];
@@ -122,7 +124,8 @@ let walkie = null, sosUntil = 0, hover = null, introDone = false, dragged = fals
 const done = new Set();
 let fly = null, flyAt = 0, distBase = 330; // fly: the page below is scrolled, the camera tours the place for that section
 let R3 = null; // the realistic 3D renderer (assets/world3d.js) plugs in here; without it the world is drawn on this canvas
-const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3 };
+const cam = { x: 0, z: 0, yaw: 0, pitch: .3, dist: 330, uyaw: 0, upitch: .3, zoom: 1, look: 0 };
+const ZMIN = .12, ZMAX = 1.7;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -131,7 +134,7 @@ let C = { x: 0, y: 0, z: 0 }, FW = { x: 0, y: 0, z: -1 }, RT = { x: 1, y: 0, z: 
 function camSet() {
   const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   FW = { x: -sy * cp, y: -sp, z: -cy * cp };
-  C = { x: cam.x - FW.x * cam.dist, y: -FW.y * cam.dist, z: cam.z - FW.z * cam.dist };
+  C = { x: cam.x - FW.x * cam.dist, y: cam.look - FW.y * cam.dist, z: cam.z - FW.z * cam.dist };
   RT = { x: cy, y: 0, z: -sy };
   UP = { x: RT.y * FW.z - RT.z * FW.y, y: RT.z * FW.x - RT.x * FW.z, z: RT.x * FW.y - RT.y * FW.x };
   HZ = CY - F * Math.tan(cam.pitch); // horizon line on screen
@@ -379,8 +382,11 @@ function update(dt) {
   cam.x += (me.x - cam.x) * k; cam.z += (me.z - cam.z) * k;
   const drift = reduce ? 0 : Math.sin(time * .08) * .07;
   cam.yaw += (cam.uyaw + drift - cam.yaw) * Math.min(1, dt * 6);
-  cam.pitch += ((fly ? .46 : cam.upitch) - cam.pitch) * Math.min(1, dt * 3);
-  cam.dist += ((fly ? distBase * 1.3 : distBase) - cam.dist) * Math.min(1, dt * 2);
+  // zoomed in, the camera comes down towards eye level and looks at faces, not feet
+  const zin = fly ? 0 : clamp((1 - cam.zoom) / .8, 0, 1);
+  cam.pitch += ((fly ? .46 : cam.upitch * (1 - zin * .55)) - cam.pitch) * Math.min(1, dt * 3);
+  cam.dist += ((fly ? distBase * 1.3 : distBase * cam.zoom) - cam.dist) * Math.min(1, dt * 4);
+  cam.look += (PH * .75 * zin - cam.look) * Math.min(1, dt * 4);
   if (fly && !reduce) {
     cam.uyaw += dt * .07;
     // keep the mesh busy while people read: a message hops every few seconds
@@ -931,7 +937,7 @@ function draw(dt = 1 / 60) {
   }
   cx.globalAlpha = 1;
 
-  if (R3 && !fly) { const v = P(me.x, PH * 1.25, me.z); if (v) youTag(v); }
+  if (R3 && !fly) { const v = P(me.x, PH * (1.25 - .17 * clamp((1 - cam.zoom) / .8, 0, 1)), me.z); if (v) youTag(v); }
   else drawThings(me);
   overlay(d, prev, dt);
 }
@@ -1008,6 +1014,7 @@ function overlay(d, prev, dt) {
 
   if (hover && !hover.me) { const v = P(hover.x, PH * 1.3, hover.z); if (v) pill(v.x, v.y - 4, T('who')(hover.name, d.get(hover) || 0, Math.round(dist(hover, me))), 'rgba(246,239,227,.95)', '#1C2016', 12); }
   if (story) storyDraw(me, d);
+  if (zoomTip > 0) { zoomTip -= dt; cx.globalAlpha = Math.min(1, zoomTip * 2); pill(W / 2, H * .5, T('zoomTip'), 'rgba(20,23,15,.85)', CREAM, 13); cx.globalAlpha = 1; }
   if (hint > 0 && introDone && !fly) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
   drawWeather(dt);
 }
@@ -1086,6 +1093,8 @@ addEventListener('keydown', e => {
   const k = K2[e.key];
   if (k) { keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); return; }
   const c = e.key.toLowerCase();
+  if (c === '+' || c === '=') { zoomBy(.8); return; }
+  if (c === '-' || c === '_') { zoomBy(1.25); return; }
   if (c === 'q' || c === 'z') { cam.uyaw += c === 'q' ? -.12 : .12; hint = 0; return; }
   if (c === 'e' && !e.repeat) { if (near) openPlace(near.id); return; }
   if (e.repeat) return;
@@ -1105,7 +1114,27 @@ function hit(px, py) {
 }
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 let down = null;
-cv.addEventListener('pointerdown', e => { down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, id: e.pointerId }; dragged = false; });
+/* zoom: ctrl/cmd + scroll or trackpad pinch, two-finger pinch on phones, + and - keys */
+function zoomBy(f) { if (fly) return; cam.zoom = clamp(cam.zoom * f, ZMIN, ZMAX); hint = 0; zoomTip = 0; }
+let zoomTip = 0, zoomTipShown = false;
+const wsec = cv.closest('.world');
+wsec?.addEventListener('wheel', e => {
+  if (fly) return;
+  if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY, -60, 60) * .01)); }
+  else if (!zoomTipShown && e.target === cv) { zoomTipShown = true; zoomTip = 3.5; }
+}, { passive: false });
+// Safari's trackpad pinch
+let gs = 1;
+wsec?.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
+wsec?.addEventListener('gesturechange', e => { e.preventDefault(); zoomBy(gs / e.scale); gs = e.scale; });
+const touches = new Map(); let pinch = 0;
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { touches.set(e.pointerId, pt(e)); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); down = null; } } });
+cv.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, pt(e));
+  if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) { zoomBy(pinch / d); pinch = d; } dragged = true; }
+});
+['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; }));
+cv.addEventListener('pointerdown', e => { if (touches.size > 1) return; down = { ...pt(e), yaw: cam.uyaw, pitch: cam.upitch, id: e.pointerId }; dragged = false; });
 cv.addEventListener('pointermove', e => {
   const p = pt(e);
   if (down && down.id === e.pointerId) {
