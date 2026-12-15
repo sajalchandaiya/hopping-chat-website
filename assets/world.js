@@ -187,6 +187,7 @@ STR.en.micOn = 'Your voice stays on this device. Hold Walkie and talk.'; STR.hi.
 STR.en.micNo = 'No microphone here, so the walkie stays a sound effect'; STR.hi.micNo = 'माइक्रोफ़ोन नहीं मिला, वॉकी सिर्फ़ आवाज़-प्रभाव रहेगा';
 STR.en.ph = { tip: 'Photo mode · drag to look · WASD or arrows move the camera · Ctrl/⌘ + scroll to zoom', filter: 'Filter', f: { none: 'Natural', warm: 'Warm', mono: 'B&W', film: 'Film', night: 'Blue hour' }, frame: 'Postcard frame', shot: 'Take photo (P)', done: 'Done' };
 STR.hi.ph = { tip: 'फ़ोटो मोड · देखने के लिए खींचें · WASD या तीर से कैमरा चलाएँ · Ctrl/⌘ + स्क्रॉल से ज़ूम', filter: 'फ़िल्टर', f: { none: 'असली', warm: 'गर्म', mono: 'श्वेत-श्याम', film: 'फ़िल्म', night: 'नीली शाम' }, frame: 'पोस्टकार्ड फ़्रेम', shot: 'फ़ोटो लें (P)', done: 'हो गया' };
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) { STR.en.drag += ' · hold Shift to run'; STR.hi.drag += ' · दौड़ने के लिए Shift दबाए रखें'; }
 STR.en.hill = 'hill in the way'; STR.hi.hill = 'बीच में पहाड़ी';
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
 STR.en.dropped = n => `Phone dropped. It passes messages on. ${n} left · tap it to pick up`; STR.hi.dropped = n => `फ़ोन रखा। यह मैसेज आगे बढ़ाएगा। ${n} बचे · उठाने के लिए टैप करें`;
@@ -533,15 +534,16 @@ function update(dt) {
   // you: keys move relative to where the camera looks, or walk to a tapped point
   const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kf = (keys.u ? 1 : 0) - (keys.d ? 1 : 0);
   let vx = 0, vz = 0;
-  if (photo && (kx || kf)) { const sp = 140 * cam.zoom; cam.px += (RT.x * kx - Math.sin(cam.yaw) * kf) * sp * dt; cam.pz += (RT.z * kx - Math.cos(cam.yaw) * kf) * sp * dt; }
+  me.running = !!(keys.run && (kx || kf));
+  if (photo && (kx || kf)) { const sp = 140 * cam.zoom * (keys.run ? 2.2 : 1); cam.px += (RT.x * kx - Math.sin(cam.yaw) * kf) * sp * dt; cam.pz += (RT.z * kx - Math.cos(cam.yaw) * kf) * sp * dt; }
   else if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; }
   else { const dx = me.tx - me.x, dz = me.tz - me.z, m = Math.hypot(dx, dz); if (m > 1.5) { vx = dx / m; vz = dz / m; } }
   if (vx || vz) {
-    const m = Math.hypot(vx, vz) || 1, nx = me.x + vx / m * me.sp * dt, nz = me.z + vz / m * me.sp * dt;
+    const sp = me.sp * (me.running ? 2 : 1), m = Math.hypot(vx, vz) || 1, nx = me.x + vx / m * sp * dt, nz = me.z + vz / m * sp * dt;
     const bx = solidAt(nx, me.z), bz = solidAt(me.x, nz);
     if (!bx) me.x = nx; if (!bz) me.z = nz;
     if (bx && bz) { me.tx = me.x; me.tz = me.z; }
-    me.vx = vx; me.vz = vz; me.ph += dt * 10; me.moving = true;
+    me.vx = vx; me.vz = vz; me.ph += dt * (me.running ? 17 : 10); me.moving = true;
     if (!roamed) { roamed = true; cv.closest('.world')?.classList.add('roam'); }
   } else me.moving = false;
   keepIn(me);
@@ -1414,6 +1416,7 @@ addEventListener('keydown', e => {
   if (openId) { if (e.key === 'Escape') closePlace(); return; }
   if (fly) return;
   if (!active || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+  keys.run = e.shiftKey;
   const k = K2[e.key];
   if (k) { keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); return; }
   const c = e.key.toLowerCase();
@@ -1427,7 +1430,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (c === 'm') sendFarthest(); else if (c === 'v') walkieStart(); else if (c === 'h') sos(); else if (c === 'p') { if (photo) postcard(); else photoStart(); } else if (c === 'escape') { if (!$('pc').hidden) $('pc').hidden = true; else photoEnd(); }
 });
-addEventListener('keyup', e => { const k = K2[e.key]; if (k) keys[k] = false; if (e.key.toLowerCase() === 'v') walkieEnd(); });
+addEventListener('keyup', e => { keys.run = e.shiftKey && e.key !== 'Shift'; const k = K2[e.key]; if (k) keys[k] = false; if (e.key.toLowerCase() === 'v') walkieEnd(); });
 addEventListener('blur', () => { keys = {}; walkieEnd(); });
 
 function drawRelay(p, v) {

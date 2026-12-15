@@ -691,8 +691,8 @@ async function start(HW) {
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
       else if (p.me) { /* keep */ }
       rec.wrap.rotation.y = rec.yaw;
-      const fast = p.me ? p.sp > 30 : p.help > HW.time;
-      if (p.moving) play(rec, fast ? 'Run' : 'Walk', fast ? 1 : Math.max(.6, (p.sp || 12) / 13));
+      const fast = p.me ? !!p.running : p.help > HW.time;
+      if (p.moving) play(rec, fast ? 'Run' : 'Walk', fast ? (p.me ? 1.25 : 1) : p.me ? 1.6 : Math.max(.6, (p.sp || 12) / 13));
       else if (p.me && HW.walkie) play(rec, pick(rec, 'Interact'), 1);
       else if (p.act && p.actUntil > HW.time) play(rec, pick(rec, p.act), 1);
       else if (p.sit && rec.acts.Sit) play(rec, 'Sit', 1);
