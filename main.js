@@ -9,7 +9,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const T={en:{},hi:{
 nTry:'आज़माएँ',nReach:'दूरी',nFeat:'फ़ीचर',heroK:'बिना नेटवर्क के चलता है',
 heroH:'पास के लोगों से बात करें। <em>न इंटरनेट,</em> न सिम।',
-heroP:'चैट, वॉकी-टॉकी और SOS, जो ब्लूटूथ से एक फ़ोन से दूसरे फ़ोन तक पहुँचते हैं। ट्रेक, मेले और नेटवर्क बंद होने वाले दिनों के लिए।',
+heroP2:'घूमिए। हर फ़ोन आपका मैसेज आगे भेजता है।',scTrek:'ट्रेक',scMela:'मेला',scCity:'ब्लैकआउट',aMsg:'मैसेज',aWalk:'दबाएँ: वॉकी',down:'ऐप आज़माने के लिए स्क्रॉल करें ↓',pcSave:'इमेज सेव करें',pcClose:'बंद करें',sound:'आवाज़',snap:'पोस्टकार्ड लें',heroP:'चैट, वॉकी-टॉकी और SOS, जो ब्लूटूथ से एक फ़ोन से दूसरे फ़ोन तक पहुँचते हैं। ट्रेक, मेले और नेटवर्क बंद होने वाले दिनों के लिए।',
 ctaGet:'ऐप पाएँ',ctaTry:'यहीं आज़माएँ ↓',c1:'मुफ़्त',c2:'एंड-टू-एंड एन्क्रिप्टेड',c3:'कोई अकाउंट नहीं',
 hPhones:'फ़ोन',hReach:'पहुँच में',hHops:'सबसे लंबा रास्ता',hHopsU:'हॉप',
 simTip:'खाली जगह टैप करें: फ़ोन जोड़ें · फ़ोन टैप करें: मैसेज भेजें · खींचकर हिलाएँ',simSend:'सबसे दूर भेजें',
@@ -50,6 +50,7 @@ cmp:{ble:[['Opens with no internet the first time','Yes','Often no'],['Walkie-ta
 cmpH:['','Hopping','They']
 });
 let lang=localStorage.getItem('hc-lang')||'en';
+window.HC={get lang(){return lang}};
 const S=k=>(T[lang][k]??T.en[k]);
 const orig=new Map();
 function applyLang(){
@@ -58,77 +59,22 @@ function applyLang(){
   $$('[data-i18n-html]').forEach(el=>{if(!orig.has(el))orig.set(el,el.innerHTML);el.innerHTML=lang==='en'?orig.get(el):(T.hi[el.dataset.i18nHtml]??orig.get(el))});
   $$('[data-i18n-ph]').forEach(el=>{if(!orig.has(el))orig.set(el,el.placeholder);el.placeholder=lang==='en'?orig.get(el):T.hi[el.dataset.i18nPh]});
   $$('.tg button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  $$('[data-i18n-al]').forEach(el=>{if(!orig.has(el))orig.set(el,el.getAttribute('aria-label'));el.setAttribute('aria-label',lang==='en'?orig.get(el):(T.hi[el.dataset.i18nAl]??orig.get(el)))});
   renderFaq();renderCmp();updReach();
+  document.dispatchEvent(new Event('hc-lang'));
 }
 $$('.tg button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('hc-lang',lang);applyLang()});
 
 /* ---------- theme ---------- */
 let theme=localStorage.getItem('hc-theme')||'dark';
 function applyTheme(){document.documentElement.dataset.theme=theme;$('#themeBtn use').setAttribute('href',theme==='dark'?'#i-sun':'#i-moon')}
-$('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('hc-theme',theme);applyTheme();drawLine()};
+$('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('hc-theme',theme);applyTheme()};
 applyTheme();
 
 /* ---------- nav / reveal ---------- */
-addEventListener('scroll',()=>$('#nav').classList.toggle('sc',scrollY>10),{passive:true});
+const navSc=()=>$('#nav').classList.toggle('sc',scrollY>innerHeight*.6||!$('#world'));addEventListener('scroll',navSc,{passive:true});navSc();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 $$('.rv').forEach(el=>io.observe(el));
-
-/* ---------- hero mesh simulator ---------- */
-const cv=$('#mesh'),cx=cv.getContext('2d');
-let W=0,H=0,dpr=1,nodes=[],packets=[],flash=[],R=0;
-const names='KPRMDSAJVNTBGLH';
-function size(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);R=Math.min(W,H)*.27}
-function seed(){
-  nodes=[{x:W*.2,y:H*.72,me:1,l:'You',vx:0,vy:0}];
-  const pts=[[.36,.58],[.5,.7],[.42,.38],[.62,.5],[.74,.3],[.82,.58],[.6,.2],[.28,.3],[.9,.82]];
-  pts.forEach((p,i)=>nodes.push({x:W*p[0],y:H*p[1],l:names[i],vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12}));
-}
-const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function bfs(){const dist=new Map([[nodes[0],0]]),prev=new Map(),q=[nodes[0]];
-  while(q.length){const a=q.shift();for(const b of nodes)if(!dist.has(b)&&d(a,b)<R){dist.set(b,dist.get(a)+1);prev.set(b,a);q.push(b)}}
-  return{dist,prev}}
-function path(to){const{prev}=bfs();if(to!==nodes[0]&&!prev.has(to))return null;const p=[to];while(p[0]!==nodes[0])p.unshift(prev.get(p[0]));return p}
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
-function send(to){const p=path(to);if(!p){toast(S('toastNo'));flash.push({n:to,t:0,bad:1});return}
-  packets.push({p,i:0,t:0});}
-function stats(){const{dist}=bfs();$('#hPhones').textContent=nodes.length;$('#hReach').textContent=dist.size-1;$('#hHops').textContent=Math.max(0,...dist.values())}
-function draw(){
-  const acc=css('--acc'),ln=css('--ln'),s2=css('--s2'),ink=css('--ink'),sub=css('--sub');
-  cx.clearRect(0,0,W,H);
-  // range ring for "you"
-  const me=nodes[0];cx.strokeStyle=ln;cx.setLineDash([4,6]);cx.lineWidth=1.2;cx.beginPath();cx.arc(me.x,me.y,R,0,7);cx.stroke();cx.setLineDash([]);
-  const{dist}=bfs();
-  // links
-  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],q=d(a,b);if(q<R){const on=dist.has(a)&&dist.has(b);cx.strokeStyle=on?acc:ln;cx.globalAlpha=on?.25+.45*(1-q/R):.5;cx.lineWidth=on?2:1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
-  cx.globalAlpha=1;
-  // flashes
-  flash=flash.filter(f=>(f.t+=.03)<1);
-  for(const f of flash){cx.strokeStyle=f.bad?'#E5232F':acc;cx.globalAlpha=1-f.t;cx.lineWidth=3;cx.beginPath();cx.arc(f.n.x,f.n.y,18+f.t*30,0,7);cx.stroke()}
-  cx.globalAlpha=1;
-  // nodes
-  for(const n of nodes){const r=n.me?16:14,reach=dist.has(n);
-    cx.fillStyle=n.me?acc:s2;cx.strokeStyle=n.me?acc:(reach?acc:ln);cx.lineWidth=2;cx.beginPath();cx.arc(n.x,n.y,r,0,7);cx.fill();cx.stroke();
-    cx.fillStyle=n.me?css('--onacc'):(reach?ink:sub);cx.font='700 12px "Space Grotesk"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n.me?(lang==='hi'?'आप':'You'):n.l,n.x,n.y+.5);
-    if(reach&&!n.me){cx.fillStyle=sub;cx.font='600 10px "Space Grotesk"';cx.fillText(dist.get(n)+'h',n.x,n.y+r+10)}}
-  // packets
-  for(const k of packets){const a=k.p[k.i],b=k.p[k.i+1];if(!b)continue;const x=a.x+(b.x-a.x)*k.t,y=a.y+(b.y-a.y)*k.t;
-    cx.fillStyle=acc;cx.shadowColor=acc;cx.shadowBlur=16;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();cx.shadowBlur=0}
-}
-function step(){
-  for(const n of nodes){if(n.me||n===drag)continue;n.x+=n.vx;n.y+=n.vy;if(n.x<20||n.x>W-20)n.vx*=-1;if(n.y<40||n.y>H-50)n.vy*=-1}
-  packets=packets.filter(k=>{k.t+=.035;if(k.t>=1){k.t=0;k.i++;flash.push({n:k.p[k.i],t:0});if(k.i>=k.p.length-1){toast(S('toastSent')(k.p.length-1));return false}}return true});
-  draw();stats();requestAnimationFrame(step)}
-let drag=null,down=null,moved=false;
-function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-cv.addEventListener('pointerdown',e=>{const p=pos(e);down=p;moved=false;drag=nodes.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<22)||null;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);if(Math.hypot(p.x-down.x,p.y-down.y)>5)moved=true;if(drag&&moved){drag.x=Math.max(16,Math.min(W-16,p.x));drag.y=Math.max(36,Math.min(H-46,p.y))}});
-cv.addEventListener('pointerup',e=>{const p=pos(e);
-  if(!moved){if(drag&&!drag.me)send(drag);else if(!drag){if(nodes.length<16){nodes.push({x:p.x,y:p.y,l:names[(nodes.length-1)%names.length],vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12});flash.push({n:nodes.at(-1),t:0});toast(S('toastAdd'))}}}
-  drag=null;down=null});
-$('#simSend').onclick=()=>{const{dist}=bfs();let best=null,bd=-1;for(const[n,h]of dist)if(h>bd){bd=h;best=n}if(best&&best!==nodes[0])send(best);else toast(S('toastNo'))};
-size();seed();addEventListener('resize',()=>{const ow=W,oh=H;size();nodes.forEach(n=>{n.x*=W/ow;n.y*=H/oh});drawLine()});
-requestAnimationFrame(step);
-setTimeout(()=>$('#simSend').click(),1200);
 
 /* ---------- phone demo ---------- */
 const phone=$('#phone');

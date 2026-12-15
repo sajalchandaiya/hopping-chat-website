@@ -50,10 +50,13 @@
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 18L12 6l7 12" fill="none" stroke="#1A1206" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </defs></svg>
 
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<nav class="nav" id="nav" aria-label="Main"><div class="w">
+<nav class="nav over" id="nav" aria-label="Main"><div class="w">
   <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="34" height="34"><span>Hopping Chat</span></a>
   <div class="sp"></div>
   <a class="lk" href="#try" data-i18n="nTry">Try it</a>
@@ -65,29 +68,43 @@
 </div></nav>
 
 <main id="main">
-<header class="w" id="top">
-  <div class="hero">
-    <div>
-      <div class="k" data-i18n="heroK">Works with no signal</div>
-      <h1 data-i18n-html="heroH">Talk to people nearby. <em>No internet,</em> no SIM.</h1>
-      <p class="lead" data-i18n="heroP">Chat, walkie-talkie and SOS that hop from phone to phone over Bluetooth. Made for treks, festivals and the days the network goes down.</p>
-      <div class="cta"><a class="btn pri" href="#get" data-i18n="ctaGet">Get the app</a><a class="btn gh" href="#try" data-i18n="ctaTry">Try it here ↓</a></div>
-      <div class="chips"><span data-i18n="c1">Free</span><span data-i18n="c2">End-to-end encrypted</span><span data-i18n="c3">No account</span><span>English · हिंदी</span></div>
-    </div>
-    <div class="sim" id="sim">
-      <canvas id="mesh" aria-label="Interactive mesh: tap to add a phone, tap a phone to send it a message, drag to move"></canvas>
-      <div class="hud"><span><b id="hPhones">0</b> <span data-i18n="hPhones">phones</span> · <b id="hReach">0</b> <span data-i18n="hReach">reachable</span></span><span><span data-i18n="hHops">longest route</span> <b id="hHops">0</b> <span data-i18n="hHopsU">hops</span></span></div>
-      <div class="toast" id="toast"></div>
-      <div class="tip"><span data-i18n="simTip">Tap empty space to add a phone · tap a phone to message it · drag to move</span><button class="btn pri" id="simSend" data-i18n="simSend">Send to farthest</button></div>
-    </div>
+<header class="world" id="top">
+  <canvas id="world" role="img" aria-label="Hopping Valley: an interactive scene. People walk around with phones; messages hop between them. Use the buttons below, or the keyboard: arrows to walk, M to message, hold V for the walkie, H for SOS, P for a postcard."></canvas>
+  <div class="w-top">
+    <div class="k" data-i18n="heroK">Works with no signal</div>
+    <h1 data-i18n-html="heroH">Talk to people nearby. <em>No internet,</em> no SIM.</h1>
+    <p data-i18n="heroP2">Walk around. Every phone passes your message on.</p>
+    <div class="w-stats" id="wStats" aria-live="polite"></div>
   </div>
+  <div class="quest" id="quest" aria-live="polite"><small id="qStep">QUEST 1/5</small><b id="qT"></b><span id="qH"></span><div class="qbar"><i id="qBar"></i></div></div>
+  <div class="w-tools">
+    <button id="sndBtn" aria-pressed="false" aria-label="Sound" data-i18n-al="sound"><svg width="20" height="20"><use href="#i-mute"/></svg></button>
+    <button id="snap" aria-label="Take a postcard" data-i18n-al="snap"><svg width="20" height="20"><use href="#i-cam"/></svg></button>
+  </div>
+  <div class="w-scenes" role="group" aria-label="Scene">
+    <button data-scene="trek" class="on" aria-pressed="true" data-i18n="scTrek">Trek</button>
+    <button data-scene="mela" aria-pressed="false" data-i18n="scMela">Mela</button>
+    <button data-scene="city" aria-pressed="false" data-i18n="scCity">Blackout</button>
+  </div>
+  <div class="w-acts">
+    <button id="aMsg"><span data-i18n="aMsg">Message</span> <kbd>M</kbd></button>
+    <button id="aWalk"><span data-i18n="aWalk">Hold: Walkie</span> <kbd>V</kbd></button>
+    <button id="aSos" class="sos">SOS <kbd>H</kbd></button>
+  </div>
+  <a class="w-down" href="#try" data-i18n="down">Scroll to try the app ↓</a>
+  <div class="flash" id="wFlash"></div>
+</header>
+<div class="pc" id="pc" hidden role="dialog" aria-modal="true" aria-label="Postcard">
+  <div class="pc-card"><img id="pcImg" alt="Your Hopping Chat postcard"><div class="pc-row"><a class="btn pri" id="pcSave" download="hopping-chat-postcard.png" data-i18n="pcSave">Save image</a><button class="btn gh" id="pcClose" data-i18n="pcClose">Close</button></div></div>
+</div>
+<div class="w">
   <div class="strip rv">
     <div><div class="num">0</div><small data-i18n="s1">bars of signal needed</small></div>
     <div><div class="num">~100 m</div><small data-i18n="s2">per phone, further by hopping</small></div>
     <div><div class="num" data-i18n="s3n">1 tap</div><small data-i18n="s3">SOS with your GPS position</small></div>
     <div><div class="num">0</div><small data-i18n="s4">servers. Chats stay on phones</small></div>
   </div>
-</header>
+</div>
 
 <section id="try"><div class="w try">
   <div class="rv">
@@ -208,5 +225,6 @@
 <footer class="w foot"><span data-i18n="foot">© 2026 Hopping Chat · Nothing stored on servers</span><span><a href="privacy.html" data-i18n="priv">Privacy</a> · <a href="#faq">FAQ</a></span></footer>
 
 <script src="main.js" defer></script>
+<script src="assets/world.js" defer></script>
 </body>
 </html>
