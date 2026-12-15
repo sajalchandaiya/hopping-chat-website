@@ -685,14 +685,15 @@ async function start(HW) {
     list.forEach((p, i) => {
       let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
-      rec.wrap.position.set(p.x, HW.gh(p.x, p.z), p.z);
+      rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0), p.z);
       if (p.me) rec.wrap.visible = HW.view !== 'fpp';
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * 10); }
       else if (p.me) { /* keep */ }
       rec.wrap.rotation.y = rec.yaw;
       const fast = p.me ? !!p.running : p.help > HW.time;
-      if (p.moving) play(rec, fast ? 'Run' : 'Walk', fast ? (p.me ? 1.25 : 1) : p.me ? 1.6 : Math.max(.6, (p.sp || 12) / 13));
+      if (p.jy && rec.acts.Jump) play(rec, 'Jump', 1.4);
+      else if (p.moving) play(rec, fast ? 'Run' : 'Walk', fast ? (p.me ? 1.25 : 1) : p.me ? 1.6 : Math.max(.6, (p.sp || 12) / 13));
       else if (p.me && HW.walkie) play(rec, pick(rec, 'Interact'), 1);
       else if (p.act && p.actUntil > HW.time) play(rec, pick(rec, p.act), 1);
       else if (p.sit && rec.acts.Sit) play(rec, 'Sit', 1);
