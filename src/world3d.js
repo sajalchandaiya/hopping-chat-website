@@ -32,6 +32,9 @@ let Q = coarse ? (mem <= 3 || cores <= 4 ? 0 : 1) : 2; // 0 low · 1 medium · 2
 
 // only what a scene needs is fetched, when it is first shown
 const CHARS_M = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2'];
+// phones and slow links start with 3 characters (about 260 KB less before 3D shows); the rest arrive a few seconds later
+const LITE = matchMedia('(max-width: 760px)').matches || /(^|-)[23]g$/.test(conn.effectiveType || '');
+const CHARS_FIRST = LITE ? CHARS_M.slice(0, 3) : CHARS_M;
 const NEEDS = {
   trek: ['pine', 'pine2', 'rock', 'rocks', 'bush', 'tent', 'rocky_terrain_02', 'grass_path_2'],
   mela: ['stall1', 'stall2', 'ferris', 'dirt_floor'],
@@ -165,8 +168,8 @@ async function start(HW) {
   const loadModel = n => loader.loadAsync(BASE + n + '.glb').then(g => { models[n] = prepModel(g); });
   const loadTex = n => texLoader.loadAsync(BASE + n + '.webp').then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (n !== 'waternormals') t.colorSpace = THREE.SRGBColorSpace; tex[n] = t; });
   const fetchOne = n => loading[n] || (loading[n] = (TEXN.has(n) ? loadTex(n) : loadModel(n)));
-  const ready = sc => [...CHARS_M, ...(NEEDS[sc] || [])].every(n => models[n] || tex[n]);
-  const ensure = sc => Promise.all([...CHARS_M, ...(NEEDS[sc] || [])].map(fetchOne));
+  const ready = sc => [...CHARS_FIRST, ...(NEEDS[sc] || [])].every(n => models[n] || tex[n]);
+  const ensure = sc => Promise.all([...CHARS_FIRST, ...(NEEDS[sc] || [])].map(fetchOne));
   try { await ensure(HW.scene); } catch (e) { console.warn('Hopping Valley: 3D files did not load, staying with the drawn world', e); dom.remove(); return; }
 
   /** Model → meshes in a unit box: centred, standing on y = 0, 1 tall. */
@@ -674,7 +677,7 @@ async function start(HW) {
   function person3(p, i) {
     if (p.drone) return drone3(p);
     if (p.relay) return relay3(p);
-    let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) name = CHARS[i % 5];
+    let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) { const have = CHARS.filter(n => models[n]); name = have[i % have.length]; }
     const m = models[name];
     const root = cloneSkinned(m.root), wrap = new THREE.Group();
     const v = p.me ? -1 : (i * 7 + 3) % 24;
@@ -810,7 +813,7 @@ async function start(HW) {
   /** A small "loading 3D" note with progress while a scene's files arrive. */
   let chip = null;
   function progress(sc) {
-    const need = [...CHARS_M, ...(NEEDS[sc] || [])];
+    const need = [...CHARS_FIRST, ...(NEEDS[sc] || [])];
     if (!chip) { chip = document.createElement('div'); chip.className = 'w3d-load'; chip.setAttribute('aria-hidden', 'true'); host.appendChild(chip); }
     const upd = () => { const n = need.filter(x => models[x] || tex[x]).length; chip.style.setProperty('--p', n / need.length); chip.textContent = (document.documentElement.lang === 'hi' ? '3D लोड हो रहा है' : 'Loading 3D') + ` · ${Math.round(n / need.length * 100)}%`; chip.hidden = n >= need.length || HW.scene !== sc; if (!chip.hidden) setTimeout(upd, 150); };
     upd();
@@ -819,7 +822,10 @@ async function start(HW) {
   document.querySelectorAll('.w-scenes button').forEach(b => b.addEventListener('pointerenter', () => { if (!conn.saveData) ensure(b.dataset.scene).catch(() => {}); }));
   setQuality();
   HW.plug(R3);
-  if (!conn.saveData) setTimeout(() => ['char_man', 'char_dress'].forEach(n => fetchOne(n).then(() => { for (const rec of people3.values()) if (!rec.relay && !rec.p.me) { rec.mixer.stopAllAction(); world.remove(rec.wrap); people3.delete(rec.p); } }).catch(() => {})), 4000);
+  // the rest of the cast, then swap the crowd over once
+  if (!conn.saveData) setTimeout(() => Promise.allSettled([...CHARS_M.filter(n => !CHARS_FIRST.includes(n)), 'char_man', 'char_dress'].map(fetchOne)).then(() => {
+    for (const rec of people3.values()) if (!rec.relay && !rec.p.me) { rec.mixer.stopAllAction(); world.remove(rec.wrap); people3.delete(rec.p); }
+  }), LITE ? 5000 : 4000);
   requestAnimationFrame(() => { dom.style.transition = 'opacity .7s'; dom.style.opacity = '1'; });
   // on a fast desktop, quietly fetch the other scenes so switching is instant
   if (Q === 1 && !conn.saveData && !/(^|-)2g|3g/.test(conn.effectiveType || '')) setTimeout(() => Object.keys(NEEDS).forEach(sc => ensure(sc).catch(() => {})), 25000);

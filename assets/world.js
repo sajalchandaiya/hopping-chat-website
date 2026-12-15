@@ -198,7 +198,24 @@ STR.en.g = {
   getIn: r => `E · get on the ${r}`, getOut: r => `E · get off the ${r}`, items: { bank: 'Power banks', vest: 'Life jackets' },
   droneN: 'Drone', droneLow: 'Drone battery low, coming home', droneTip: matchMedia('(hover: none)').matches ? 'Flying the drone · tap the ground to send it there · tap the drone button to park it' : 'Flying the drone · arrows or WASD to steer · G to park it as a relay', droneBack: 'Drone relay parked in the air · G to steer it', droneHome: 'Drone coming home',
   fsOn: 'Full screen (F)', fsOff: 'Leave full screen (F)',
+  share: 'Share', copied: 'Link copied', shareT: (n, s) => `I finished "${n}" in ${s} s in the Hopping Chat offline world. Can you beat it?`,
+  best: s => `Best ${s} s`, beat: s => `Time to beat: ${s} s`, newBest: 'New best time!', beatOk: s => `You beat ${s} s!`, beatNo: s => `The time to beat was ${s} s. Try again?`,
+  fewHops: (h, n) => `It got there in ${h} hop${h === 1 ? '' : 's'}. This one needs a chain of at least ${n}: drop relay phones (R) further out.`,
+  steps: { walk: ['Walk: arrow keys or WASD. Drag to look around.', 'Walk: use the stick, or tap the ground.'], run: ['Run: hold Shift while you walk.', ''], jump: ['Jump: press Space.', ''],
+    ride: ['Get on the scooter: walk to it and press E.', 'Get on the scooter: walk to it and tap the button.'], drone: ['Launch the drone relay: press G.', 'Launch the drone relay: tap the drone button.'],
+    send: ['Send a message: click any person.', 'Send a message: tap any person.'] },
+  real: {
+    train: 'In the real app, the same thing happens between real phones: no internet, no SIM, no server.',
+    reach: 'In the real app, Finder gives a rough distance to a friend from their Bluetooth signal, with no internet.',
+    collect: 'In the real app, battery modes trade radio activity for battery, so your phone lasts longer when it matters.',
+    deliver: 'In the real app, messages hop from phone to phone like this, end-to-end encrypted, with no internet or SIM.',
+    sos: 'In the real app, SOS sends your position to everyone nearby and hops onward, with a 3-2-1 countdown so it never goes off by mistake.',
+    drive: 'In the real app, the mesh map shows who is linked to whom, so you can see where the network ends.',
+    drone: 'There are no drones in the real app: every phone running Hopping Chat relays. A phone higher up, on a roof or a hill, usually reaches further.',
+    walkie: 'In the real app, hold the walkie button and everyone on your channel hears you, hop by hop.',
+  },
   m: {
+    learn: ['Field training', 'Learn the controls. Do each step below.'],
     trek1: ['Trailhead', 'Walk up the trail to the tea house. Hold Shift to run.'],
     trek2: ['Power for the pass', 'Hikers\' phones are dying. Pick up 5 power banks before time runs out.'],
     trek3: ['Over the ridge', 'Hills block the signal. Launch the drone (G) and fly it over the hilltop.'],
@@ -214,6 +231,9 @@ STR.en.g = {
     desert2: ['Jeep to the well', 'Drive the jeep to the well before sunset.'],
     stadium1: ['Gate 4', 'Meet your friends at Gate 4. Follow the marker.'],
     stadium2: ['Final whistle', 'The network is jammed. Get a message to {name} across the stadium.'],
+    trek4: ['Relay chain', 'Get a message to {name} through a chain of at least 3 hops. Drop relay phones (R) along the way.'],
+    city3: ['Midnight SOS', 'A blackout at night, and someone needs help. Find them before time runs out.'],
+    stadium3: ['Lights out', 'The floodlights failed. Hold the walkie (V) so at least 8 people hear you.'],
   },
 };
 STR.hi.g = {
@@ -225,7 +245,24 @@ STR.hi.g = {
   getIn: r => `E · ${r} पर बैठें`, getOut: r => `E · ${r} से उतरें`, items: { bank: 'पावर बैंक', vest: 'लाइफ़ जैकेट' },
   droneN: 'ड्रोन', droneLow: 'ड्रोन की बैटरी कम, वापस आ रहा है', droneTip: matchMedia('(hover: none)').matches ? 'ड्रोन उड़ रहा है · भेजने के लिए ज़मीन पर टैप करें · रोकने के लिए ड्रोन बटन' : 'ड्रोन उड़ रहा है · तीर या WASD से चलाएँ · रिले की तरह रोकने के लिए G', droneBack: 'ड्रोन रिले हवा में रुका है · चलाने के लिए G', droneHome: 'ड्रोन वापस आ रहा है',
   fsOn: 'फ़ुल स्क्रीन (F)', fsOff: 'फ़ुल स्क्रीन बंद (F)',
+  share: 'शेयर करें', copied: 'लिंक कॉपी हो गया', shareT: (n, s) => `मैंने Hopping Chat की ऑफ़लाइन दुनिया में "${n}" ${s} सेकंड में पूरा किया। क्या आप इससे तेज़ कर सकते हैं?`,
+  best: s => `सबसे अच्छा ${s} सेकंड`, beat: s => `हराने का समय: ${s} सेकंड`, newBest: 'नया सबसे अच्छा समय!', beatOk: s => `आपने ${s} सेकंड को हरा दिया!`, beatNo: s => `हराने का समय ${s} सेकंड था। फिर कोशिश करें?`,
+  fewHops: (h, n) => `मैसेज ${h} हॉप में पहुँचा। इसमें कम से कम ${n} हॉप की कड़ी चाहिए: रिले फ़ोन (R) और दूर रखिए।`,
+  steps: { walk: ['चलें: तीर या WASD। चारों ओर देखने के लिए खींचें।', 'चलें: स्टिक से, या ज़मीन पर टैप करके।'], run: ['दौड़ें: चलते समय Shift दबाए रखें।', ''], jump: ['कूदें: Space दबाएँ।', ''],
+    ride: ['स्कूटर पर बैठें: पास जाकर E दबाएँ।', 'स्कूटर पर बैठें: पास जाकर बटन टैप करें।'], drone: ['ड्रोन रिले उड़ाएँ: G दबाएँ।', 'ड्रोन रिले उड़ाएँ: ड्रोन बटन टैप करें।'],
+    send: ['मैसेज भेजें: किसी भी व्यक्ति पर क्लिक करें।', 'मैसेज भेजें: किसी भी व्यक्ति पर टैप करें।'] },
+  real: {
+    train: 'असली ऐप में यही असली फ़ोनों के बीच होता है: न इंटरनेट, न सिम, न सर्वर।',
+    reach: 'असली ऐप में Finder दोस्त के ब्लूटूथ सिग्नल से अंदाज़न दूरी बताता है, बिना इंटरनेट।',
+    collect: 'असली ऐप में बैटरी मोड रेडियो की गतिविधि कम करके बैटरी बचाते हैं, ताकि ज़रूरत के समय फ़ोन चलता रहे।',
+    deliver: 'असली ऐप में मैसेज इसी तरह फ़ोन से फ़ोन तक जाते हैं, एंड-टू-एंड एन्क्रिप्टेड, बिना इंटरनेट या सिम।',
+    sos: 'असली ऐप में SOS आपकी लोकेशन पास के सबको भेजता है और आगे बढ़ता है, 3-2-1 काउंटडाउन के साथ ताकि गलती से न जाए।',
+    drive: 'असली ऐप में मेश मैप दिखाता है कि कौन किससे जुड़ा है, ताकि पता रहे नेटवर्क कहाँ ख़त्म होता है।',
+    drone: 'असली ऐप में ड्रोन नहीं हैं: Hopping Chat वाला हर फ़ोन रिले है। छत या पहाड़ी पर ऊँचा रखा फ़ोन आमतौर पर दूर तक पहुँचता है।',
+    walkie: 'असली ऐप में वॉकी बटन दबाए रखिए, आपके चैनल पर सब सुनेंगे, हॉप दर हॉप।',
+  },
   m: {
+    learn: ['फ़ील्ड ट्रेनिंग', 'कंट्रोल सीखिए। नीचे दिया हर कदम पूरा कीजिए।'],
     trek1: ['ट्रेल की शुरुआत', 'ट्रेल पर चलकर चाय की दुकान तक जाइए। दौड़ने के लिए Shift दबाए रखें।'],
     trek2: ['दर्रे के लिए बिजली', 'ट्रेकर्स के फ़ोन बंद हो रहे हैं। समय ख़त्म होने से पहले 5 पावर बैंक उठाइए।'],
     trek3: ['चोटी के उस पार', 'पहाड़ियाँ सिग्नल रोकती हैं। ड्रोन उड़ाइए (G) और उसे पहाड़ी की चोटी के ऊपर ले जाइए।'],
@@ -241,6 +278,9 @@ STR.hi.g = {
     desert2: ['कुएँ तक जीप', 'सूरज ढलने से पहले जीप चलाकर कुएँ तक पहुँचिए।'],
     stadium1: ['गेट 4', 'दोस्तों से गेट 4 पर मिलिए। निशान के पीछे चलिए।'],
     stadium2: ['आख़िरी सीटी', 'नेटवर्क जाम है। स्टेडियम के उस पार {name} तक मैसेज पहुँचाइए।'],
+    trek4: ['रिले की कड़ी', '{name} तक कम से कम 3 हॉप की कड़ी से मैसेज पहुँचाइए। रास्ते में रिले फ़ोन रखिए (R)।'],
+    city3: ['आधी रात का SOS', 'रात में ब्लैकआउट, और किसी को मदद चाहिए। समय ख़त्म होने से पहले उन्हें ढूँढिए।'],
+    stadium3: ['बत्ती गुल', 'फ़्लडलाइट बंद हो गईं। वॉकी दबाए रखिए (V) ताकि कम से कम 8 लोग सुनें।'],
   },
 };
 STR.en.relayN = 'Relay phone'; STR.hi.relayN = 'रिले फ़ोन';
@@ -307,6 +347,7 @@ const RANGE = 100; // metres one phone reaches
 let W = 0, H = 0, dpr = 1, U = 1, F = 1, CY = 0, PH = 13, portrait = false, time = 0, last = 0;
 let visible = true, active = false, scene = 'trek', S = null;
 let people = [], packets = [], rings = [], bubbles = [], events = [], keys = {};
+const joy = { x: 0, y: 0 }; // the on-screen stick on phones
 let walkie = null, sosUntil = 0, hover = null, introDone = false, dragged = false, near = null, goTo = null, roamed = false;
 const done = new Set();
 let fly = null, flyAt = 0, distBase = 330; // fly: the page below is scrolled, the camera tours the place for that section
@@ -588,7 +629,7 @@ function renderQuest() {
 function update(dt) {
   const me = people[0];
   // you: keys move relative to where the camera looks, or walk to a tapped point
-  let kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kf = (keys.u ? 1 : 0) - (keys.d ? 1 : 0);
+  let kx = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x, -1, 1), kf = clamp((keys.u ? 1 : 0) - (keys.d ? 1 : 0) - joy.y, -1, 1);
   let vx = 0, vz = 0;
   me.running = !!(keys.run && (kx || kf));
   if (drone) droneUpdate(dt, kx, kf);
@@ -596,7 +637,8 @@ function update(dt) {
   if (drone && drone.ctl) { kx = kf = 0; me.tx = me.x; me.tz = me.z; }
   if (me.jump) { const k = (time - me.jump) / .62; if (k >= 1) { me.jump = 0; me.jy = 0; tone(140, .06, 'sine', .04); buzz(8); } else me.jy = Math.sin(k * Math.PI) * PH * .55; }
   if (photo && (kx || kf)) { const sp = 140 * cam.zoom * (keys.run ? 2.2 : 1); cam.px += (RT.x * kx - Math.sin(cam.yaw) * kf) * sp * dt; cam.pz += (RT.z * kx - Math.cos(cam.yaw) * kf) * sp * dt; }
-  else if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; }
+  else if (kx || kf) { vx = RT.x * kx - Math.sin(cam.yaw) * kf; vz = RT.z * kx - Math.cos(cam.yaw) * kf; me.tx = me.x; me.tz = me.z; goTo = null; me.keyed = true; }
+  else if (me.keyed) { me.keyed = false; me.tx = me.x + (me.svx || 0) / 10; me.tz = me.z + (me.svz || 0) / 10; keepIn(me); } // let go: coast to where you'd naturally stop, never step back
   else { const dx = me.tx - me.x, dz = me.tz - me.z, m = Math.hypot(dx, dz); if (m > 1.5) { vx = dx / m; vz = dz / m; } }
   // ease in and out: speed builds over a moment and the direction bends instead of snapping
   const sp = me.sp * (me.running ? 2 : 1), vm = Math.hypot(vx, vz);
@@ -617,7 +659,7 @@ function update(dt) {
 
   // the nearest place, and opening it when you walked there from the list
   near = null; let nd = 34;
-  for (const pl of S.places) { const dd = Math.hypot(pl.x - me.x, pl.z - me.z); if (dd < nd) { nd = dd; near = pl; } }
+  if (!game) for (const pl of S.places) { const dd = Math.hypot(pl.x - me.x, pl.z - me.z); if (dd < nd) { nd = dd; near = pl; } }
   if (goTo && near && near.id === goTo) { goTo = null; openPlace(near.id); }
   placeButton();
 
@@ -1675,12 +1717,13 @@ document.addEventListener('webkitfullscreenchange', () => { setTimeout(resize, 6
 $('fsBtn')?.addEventListener('click', () => fsToggle());
 
 /* ================= missions ================= */
-let game = null;
+let game = null, gameTodSet = false;
 let gsave = { done: {}, xp: 0 }; try { gsave = JSON.parse(localStorage.getItem('hc-game') || 'null') || gsave; } catch (e) { /* private mode */ }
 const gstore = () => { try { localStorage.setItem('hc-game', JSON.stringify(gsave)); } catch (e) { /* private mode */ } };
 const far = (min, max) => { const me = people[0]; for (let k = 0; k < 80; k++) { const a = Math.random() * Math.PI * 2, d = min + Math.random() * (max - min), p = { x: me.x + Math.cos(a) * d, z: me.z + Math.sin(a) * d }; keepIn(p); if (dist(p, me) > min * .8 && !solidAt(p.x, p.z, 8) && hgt(p.x, p.z) < 2) return p; } return { x: me.x + min, z: me.z }; };
 const farthestPerson = () => { const me = people[0]; let b = null; for (const p of people) if (!p.me && !p.relay && (!b || dist(p, me) > dist(b, me))) b = p; return b; };
 const M = [
+  { id: 'learn', sc: 'trek', type: 'train' },
   { id: 'trek1', sc: 'trek', type: 'reach', at: () => { const th = S.objs.find(o => o.k === 'prop' && o.t === 'teahouse'); return th ? { x: th.x, z: th.z + 26 } : far(220, 320); } },
   { id: 'trek2', sc: 'trek', type: 'collect', n: 5, time: 80, item: 'bank' },
   { id: 'trek3', sc: 'trek', type: 'drone', at: () => { const me = people[0], h = (S.hills || []).slice().sort((a, b) => dist(a, me) - dist(b, me))[0]; return h ? { x: h.x, z: h.z } : far(250, 350); } },
@@ -1696,7 +1739,12 @@ const M = [
   { id: 'desert2', sc: 'desert', type: 'drive', time: 60, at: () => far(420, 560) },
   { id: 'stadium1', sc: 'stadium', type: 'reach', at: () => ({ x: 0, z: -(S.size - 60) }) },
   { id: 'stadium2', sc: 'stadium', type: 'deliver' },
+  { id: 'trek4', sc: 'trek', type: 'deliver', hops: 3 },
+  { id: 'city3', sc: 'city', type: 'sos', time: 70, tod: 'night' },
+  { id: 'stadium3', sc: 'stadium', type: 'walkie', n: 8, tod: 'night' },
 ];
+const TOUCH = matchMedia('(hover: none)').matches;
+const trainSteps = () => TOUCH ? ['walk', 'ride', 'drone', 'send'] : ['walk', 'run', 'jump', 'ride', 'drone', 'send'];
 function gameStart(i) {
   if (fly) return;
   if (story) storyEnd(); peekClose(); photoEnd(); closePlace();
@@ -1709,6 +1757,8 @@ function gameEnd() {
   if (!game) return; mClear(); game = null;
   document.documentElement.classList.remove('game'); fsToggle(false);
   $('mHud').hidden = true; $('mList').hidden = true; $('mCard').hidden = true; if (!story) $('quest').hidden = false;
+  for (const id of ['droneBtn', 'rideBtn']) $(id)?.classList.remove('m-glow'); joy.x = joy.y = 0;
+  if (gameTodSet && env.tod) envSet('tod', null); gameTodSet = false;
 }
 function mClear() {
   const st = game && game.st; if (!st) return;
@@ -1718,8 +1768,12 @@ function mClear() {
 function mStart(i) {
   mClear(); $('mCard').hidden = true; $('mList').hidden = true;
   const m = M[i]; game.i = i;
+  if (people[0].ride) rideToggle();
+  if (drone) { people.splice(people.indexOf(drone), 1); drone = null; droneUi(); }
   if (scene !== m.sc) setScene(m.sc);
+  const tod = m.tod || null; if (env.tod !== tod && (m.tod || game.tod)) envSet('tod', tod); game.tod = !!m.tod; if (m.tod) gameTodSet = true;
   const me = people[0], st = { m, t0: time, done: false, failed: false, got: 0 };
+  if (m.type === 'train') { st.steps = trainSteps(); st.k = 0; st.walked = 0; st.ran = 0; st.lx = me.x; st.lz = me.z; }
   if (m.type === 'reach' || m.type === 'drive' || m.type === 'drone') st.at = m.at();
   if (m.type === 'drive') { const r = S.rides && S.rides[0]; st.ride = r; }
   if (m.type === 'collect') { st.items = []; for (let k = 0; k < m.n; k++) { const p = far(90 + k * 40, 200 + k * 50); st.items.push({ x: p.x, z: p.z, ph: Math.random() * 6 }); } }
@@ -1735,6 +1789,17 @@ function gameTick() {
   const st = game && game.st; if (!st || st.done || st.failed) return;
   const me = people[0], m = st.m;
   if (m.time && mTime() <= 0) { st.failed = true; mEnd(false); return; }
+  if (m.type === 'train') {
+    const stp = st.steps[st.k]; let ok = false;
+    st.walked += Math.hypot(me.x - st.lx, me.z - st.lz); st.lx = me.x; st.lz = me.z;
+    if (me.running) st.ran += 1 / 60;
+    if (stp === 'walk') ok = st.walked > 60;
+    if (stp === 'run') ok = st.ran > 1;
+    if (stp === 'jump') ok = !!me.jump;
+    if (stp === 'ride') ok = !!me.ride;
+    if (stp === 'drone') ok = !!drone;
+    if (ok) { st.k++; tone(660 + st.k * 90, .12, 'triangle', .05); buzz(15); hudRender(); if (st.k >= st.steps.length) mEnd(true); }
+  }
   if (m.type === 'reach' && dist(me, st.at) < 26) mEnd(true);
   if (m.type === 'drive' && me.ride && dist(me, st.at) < 34) mEnd(true);
   if (m.type === 'drone' && drone && Math.hypot(drone.x - st.at.x, drone.z - st.at.z) < 40) mEnd(true);
@@ -1744,7 +1809,11 @@ function gameTick() {
 }
 function gameEvt(kind, a, b) {
   const st = game && game.st; if (!st || st.done || st.failed) return;
-  if (kind === 'delivered' && st.m.type === 'deliver' && a === st.target) { st.hops = b; mEnd(true); }
+  if (kind === 'delivered' && st.m.type === 'train' && st.steps[st.k] === 'send') { st.k++; hudRender(); mEnd(true); }
+  if (kind === 'delivered' && st.m.type === 'deliver' && a === st.target) {
+    if (st.m.hops && b < st.m.hops) { say(people[0], T('g').fewHops(b, st.m.hops), CREAM, 3.5); return; }
+    st.hops = b; mEnd(true);
+  }
   if (kind === 'walkie' && st.m.type === 'walkie') { if (a >= st.m.n) mEnd(true); else say(people[0], T('g').heardOnly(a, st.m.n), CREAM, 3); }
   if (kind === 'ride') hudRender();
 }
@@ -1754,7 +1823,7 @@ function mEnd(win) {
   let xp = 0;
   if (win) {
     xp = 100 + (m.time ? Math.round(mTime() * 2) : Math.max(0, 60 - secs) * 2);
-    const first = !gsave.done[m.id]; gsave.xp += xp; gsave.done[m.id] = Math.min(gsave.done[m.id] || 1e9, secs); gstore();
+    const first = !gsave.done[m.id]; st.best = !first && secs < gsave.done[m.id]; if (first) gsave.xp += xp; gsave.done[m.id] = Math.min(gsave.done[m.id] || 1e9, secs); gstore();
     tone(523, .15, 'triangle', .06); tone(659, .15, 'triangle', .06, .15); tone(784, .15, 'triangle', .06, .3); tone(1047, .4, 'triangle', .06, .45); buzz([30, 40, 30, 40, 60]);
     ring(people[0].x, people[0].z, ACC, RANGE, 1.2, 'flash');
     const n = Object.keys(gsave.done).length; if (n >= 3) award('agent'); if (n >= M.length) award('legend');
@@ -1764,13 +1833,22 @@ function mEnd(win) {
   const k = document.createElement('small'); k.textContent = win ? g.ok : g.fail;
   const h = document.createElement('b'); h.textContent = g.m[m.id][0];
   const p = document.createElement('p'); p.textContent = win ? g.okLine(secs, xp, gsave.xp) : g.failLine;
+  if (win && st.best) p.textContent += ' ' + g.newBest;
+  if (win && game.beat && game.beat.id === m.id) p.textContent += ' ' + (secs <= game.beat.t ? g.beatOk(game.beat.t) : g.beatNo(game.beat.t));
+  const real = document.createElement('p'); real.className = 'm-real'; real.textContent = win ? g.real[m.type] : '';
   const row = document.createElement('div'); row.className = 'm-row';
   const nxt = M.findIndex((q, i) => i > game.i && !gsave.done[q.id]), ni = nxt >= 0 ? nxt : M.findIndex(q => !gsave.done[q.id]);
   const mk = (label, fn, pri) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (pri ? ' pri' : ''); b.textContent = label; b.onclick = fn; row.appendChild(b); return b; };
   if (win && ni >= 0) mk(g.next, () => mStart(ni), true); else if (win) p.textContent += ' ' + g.allDone;
   mk(win ? g.again : g.retry, () => mStart(game.i), !win);
+  if (win) { const sb = mk(g.share, () => mShare(m, secs, sb)); }
   mk(g.list, () => listOpen());
-  c.append(k, h, p, row); setTimeout(() => row.querySelector('button')?.focus({ preventScroll: true }), 50);
+  c.append(k, h, p); if (win) c.append(real); c.append(row); hudRender(); setTimeout(() => row.querySelector('button')?.focus({ preventScroll: true }), 50);
+}
+function mShare(m, secs, btn) {
+  const g = T('g'), url = location.origin + location.pathname + `?m=${m.id}&t=${secs}`, text = g.shareT(g.m[m.id][0], secs);
+  if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {});
+  else navigator.clipboard?.writeText(text + ' ' + url).then(() => { btn.textContent = g.copied; });
 }
 function hudRender() {
   const box = $('mHud'); if (!box || !game || !game.st) return; const st = game.st, m = st.m, g = T('g'), me = people[0];
@@ -1784,12 +1862,20 @@ function hudRender() {
   let brief = g.m[m.id][1]; if (st.target) brief = brief.replace('{name}', st.target.name);
   if (m.type === 'drive' && !me.ride) brief += ' ' + g.findRide(g.rides[(st.ride || {}).t] || '');
   p.textContent = brief;
+  let list = null;
+  if (m.type === 'train') {
+    list = document.createElement('ol'); list.className = 'm-steps';
+    st.steps.forEach((k, j) => { const li = document.createElement('li'); li.className = j < st.k ? 'ok' : j === st.k ? 'on' : ''; li.textContent = g.steps[k][TOUCH ? 1 : 0]; list.appendChild(li); });
+  }
   const meta = document.createElement('div'); meta.className = 'm-meta'; const tm = document.createElement('span'); tm.id = 'mTimer'; meta.appendChild(tm);
+  if (game.beat && game.beat.id === m.id) { const c = document.createElement('span'); c.textContent = g.beat(game.beat.t); meta.appendChild(c); }
+  else if (gsave.done[m.id]) { const c = document.createElement('span'); c.className = 'm-best'; c.textContent = g.best(gsave.done[m.id]); meta.appendChild(c); }
   if (m.type === 'collect') { const c = document.createElement('span'); c.textContent = g.items[m.item] + ` ${st.got}/${m.n}`; meta.appendChild(c); }
   const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'm-list-b'; lb.textContent = g.list; lb.onclick = listOpen; meta.appendChild(lb);
-  box.append(top, h, p, meta); hudTimer();
+  box.append(top, h, p); if (list) box.append(list); box.append(meta); hudTimer();
+  for (const id of ['droneBtn', 'rideBtn']) $(id)?.classList.toggle('m-glow', m.type === 'train' && st.steps[st.k] === (id === 'droneBtn' ? 'drone' : 'ride'));
 }
-function hudTimer() { const el = $('mTimer'); if (!el || !game || !game.st) return; const t = mTime(); el.textContent = t == null ? '' : `⏱ ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; el.classList.toggle('low', t != null && t < 10); }
+function hudTimer() { const el = $('mTimer'); if (!el || !game || !game.st) return; const t = mTime(); const v = t == null ? time - game.st.t0 : t; el.textContent = `⏱ ${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`; el.classList.toggle('low', t != null && t < 10); }
 function listOpen() {
   const box = $('mList'), g = T('g'); box.textContent = ''; box.hidden = false;
   const top = document.createElement('div'); top.className = 'm-top'; const k = document.createElement('small'); k.textContent = g.listK(Object.keys(gsave.done).length, M.length, gsave.xp);
@@ -1804,6 +1890,7 @@ function gameDraw(me) {
   const st = game.st; if (!st) return; const m = st.m, g = T('g');
   if (st.at && !(m.type === 'drive' && !me.ride)) beacon(st.at.x, st.at.z, m.type === 'drone' ? g.droneHere : g.here, ACC);
   if (m.type === 'drive' && !me.ride && st.ride) beacon(st.ride.x, st.ride.z, g.rides[st.ride.t], '#2E7D32');
+  if (m.type === 'train' && st.steps[st.k] === 'ride' && S.rides && S.rides[0]) beacon(S.rides[0].x, S.rides[0].z, g.rides[S.rides[0].t], '#2E7D32');
   if (st.target) beacon(st.target.x, st.target.z, st.target.name, m.type === 'sos' ? RED : PINK, true);
   if (m.type === 'collect') for (const it of st.items) if (!it.got) {
     const y = PH * .5 + (reduce ? 0 : Math.sin(time * 3 + it.ph) * 2), v = P(it.x, y, it.z); if (!v) continue; const s = Math.max(.6, v.s * PH / 13);
@@ -1831,6 +1918,16 @@ function beacon(x, z, label, col, person) {
   pill(W / 2 + Math.cos(a) * k, H * .55 + Math.sin(a) * k, (Math.cos(a) < 0 ? '◀ ' : '') + text + (Math.cos(a) >= 0 ? ' ▶' : ''), col, '#fff', 12.5);
 }
 $('playBtn')?.addEventListener('click', () => gameStart());
+{ // on-screen stick: drag inside the circle; push to the edge to run
+  const pad = $('joy'), knob = pad && pad.firstElementChild; let id = null;
+  const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    joy.x = Math.abs(x) < .15 ? 0 : x; joy.y = Math.abs(y) < .15 ? 0 : y; keys.run = m > .92; knob.style.transform = `translate(${x * R * .55}px, ${y * R * .55}px)`; };
+  const end = () => { id = null; joy.x = joy.y = 0; keys.run = false; knob.style.transform = ''; };
+  pad?.addEventListener('pointerdown', e => { id = e.pointerId; pad.setPointerCapture(id); set(e); e.preventDefault(); });
+  pad?.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  pad?.addEventListener('pointerup', end); pad?.addEventListener('pointercancel', end);
+  $('jumpBtn')?.addEventListener('click', () => jump());
+}
 $('playTool')?.addEventListener('click', () => game ? gameEnd() : gameStart());
 function jump() {
   const me = people[0]; if (me.jump || fly) return;
@@ -2189,6 +2286,8 @@ new IntersectionObserver(es => { for (const e of es) { visible = e.isIntersectin
 addEventListener('resize', resize);
 S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(); renderPlaces(); seenScene(); todChip();
 { const h = new Date().getHours(); if (h >= 22 || h < 5) setTimeout(() => award('owl'), 2500); }
+{ const q = new URLSearchParams(location.search), id = q.get('m'), i = M.findIndex(m => m.id === id), t = parseInt(q.get('t'), 10);
+  if (i >= 0) setTimeout(() => { gameStart(i); if (t > 0 && t < 3600) { game.beat = { id, t }; hudRender(); } }, 900); }
 { const q = new URLSearchParams(location.search).get('story'); if (q) setTimeout(() => { if (q !== 'meera' && q !== scene && ['trek', 'mela', 'city', 'flood', 'beach', 'desert', 'stadium'].includes(q)) setScene(q); storyStart(); }, 900); }
 document.addEventListener('hc-lang', () => { envUi(); viewUi(); photoUi(); if (game) { hudRender(); if (!$('mList').hidden) listOpen(); } shownRide = undefined; fsUi(); droneUi(); if (peek) peekRender();
   todChip(); if (story) { story.m.name = ST().who; storyRender(); } storyLabel(); });
