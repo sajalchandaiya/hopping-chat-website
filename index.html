@@ -52,6 +52,7 @@
 <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 18L12 6l7 12" fill="none" stroke="#1A1206" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </defs></svg>
 
@@ -69,7 +70,7 @@
 
 <main id="main">
 <header class="world" id="top">
-  <canvas id="world" role="img" aria-label="Hopping Valley: an interactive scene. People walk around with phones; messages hop between them. Use the buttons below, or the keyboard: arrows to walk, M to message, hold V for the walkie, H for SOS, P for a postcard."></canvas>
+  <canvas id="world" role="img" aria-label="Hopping Valley: an interactive 3D world. People walk around with phones; messages hop between them. Each part of this site is a place you can walk to. Use the buttons, or the keyboard: arrows to walk, Q and Z to turn, E to open a place, M to message, hold V for the walkie, H for SOS, P for a postcard. The same content is also below as a normal page."></canvas>
   <div class="w-top">
     <div class="k" data-i18n="heroK">Works with no signal</div>
     <h1 data-i18n-html="heroH">Talk to people nearby. <em>No internet,</em> no SIM.</h1>
@@ -80,11 +81,18 @@
   <div class="w-tools">
     <button id="sndBtn" aria-pressed="false" aria-label="Sound" data-i18n-al="sound"><svg width="20" height="20"><use href="#i-mute"/></svg></button>
     <button id="snap" aria-label="Take a postcard" data-i18n-al="snap"><svg width="20" height="20"><use href="#i-cam"/></svg></button>
+    <button id="mapBtn" aria-label="Places" aria-expanded="false" aria-controls="wPlaces"><svg width="20" height="20"><use href="#i-pin"/></svg></button>
   </div>
+  <div class="w-places" id="wPlaces" hidden></div>
+  <button class="w-open" id="wOpen" hidden></button>
   <div class="w-scenes" role="group" aria-label="Scene">
     <button data-scene="trek" class="on" aria-pressed="true" data-i18n="scTrek">Trek</button>
     <button data-scene="mela" aria-pressed="false" data-i18n="scMela">Mela</button>
     <button data-scene="city" aria-pressed="false" data-i18n="scCity">Blackout</button>
+    <button data-scene="flood" aria-pressed="false" data-i18n="scFlood">Flood</button>
+    <button data-scene="beach" aria-pressed="false" data-i18n="scBeach">Cyclone</button>
+    <button data-scene="desert" aria-pressed="false" data-i18n="scDesert">Desert</button>
+    <button data-scene="stadium" aria-pressed="false" data-i18n="scStadium">Stadium</button>
   </div>
   <div class="w-acts">
     <button id="aMsg"><span data-i18n="aMsg">Message</span> <kbd>M</kbd></button>
@@ -94,6 +102,9 @@
   <a class="w-down" href="#try" data-i18n="down">Scroll to try the app ↓</a>
   <div class="flash" id="wFlash"></div>
 </header>
+<div class="place" id="place" hidden role="dialog" aria-modal="true" aria-labelledby="placeT">
+  <div class="place-card"><div class="place-top"><b id="placeT"></b><button class="place-x" id="placeX" aria-label="Back to the world" data-i18n-al="backW">✕</button></div><div id="placeBody"></div></div>
+</div>
 <div class="pc" id="pc" hidden role="dialog" aria-modal="true" aria-label="Postcard">
   <div class="pc-card"><img id="pcImg" alt="Your Hopping Chat postcard"><div class="pc-row"><a class="btn pri" id="pcSave" download="hopping-chat-postcard.png" data-i18n="pcSave">Save image</a><button class="btn gh" id="pcClose" data-i18n="pcClose">Close</button></div></div>
 </div>
