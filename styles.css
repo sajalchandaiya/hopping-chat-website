@@ -181,7 +181,7 @@ details p{margin:0 0 18px;color:var(--sub)}
 .nav.over.sc .lk{color:var(--sub)}.nav.over.sc .tg,.nav.over.sc .icb{border-color:var(--ln);color:var(--ink)}.nav.over.sc .tg button{color:var(--sub)}.nav.over.sc .tg button.on{background:var(--s2);color:var(--ink)}
 [id]{scroll-margin-top:76px}
 .world{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#1E1830;color:#F6EFE3;-webkit-tap-highlight-color:transparent}
-.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .w-top{position:absolute;top:86px;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}
 .w-top .k{color:#FFB067;text-shadow:0 1px 10px rgba(0,0,0,.4)}
 .w-top h1{font-size:clamp(30px,4.4vw,58px);margin:8px auto 0;max-width:900px;color:#F6EFE3;text-shadow:0 2px 24px rgba(20,10,30,.45)}
