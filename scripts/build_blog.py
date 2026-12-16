@@ -1,14 +1,18 @@
-"""Builds the pages made from a template, and sitemap.xml:
+"""Builds the pages made from a template, and (in CI) sitemap.xml:
 
 - blog/ (English) and blog/hi/ (Hindi): an index and one page per post
 - play.html (Build the chain) and plan.html (Trip planner)
 
 Posts live in scripts/blog_posts.py and scripts/blog_posts_hi.py.
 Run:  python3 scripts/build_blog.py
+      python3 scripts/build_blog.py --sitemap _site/sitemap.xml   (CI, at deploy time)
+Sitemap dates come from git: the last commit that touched each page's own files.
 Pages reuse the head, nav and footer of privacy.html so the look stays the same.
 CI rebuilds and fails if the committed pages differ.
 """
+import datetime
 import html
+import subprocess
 import json
 import re
 import sys
@@ -22,7 +26,6 @@ from blog_posts_hi import HI  # noqa: E402
 URL = 'https://sajalchandaiya.github.io/hopping-chat-website/'
 IMG = URL + 'assets/og-image.jpg'
 ORG = {"@type": "Organization", "name": "Hopping Chat", "url": URL, "logo": URL + "assets/icon-512.png"}
-TODAY = '2026-12-15'
 
 tpl = (ROOT / 'privacy.html').read_text(encoding='utf-8')
 HEAD = tpl[:tpl.index('<main')]
@@ -269,23 +272,42 @@ def build():
               {"@context": "https://schema.org", "@type": "WebApplication", "name": "Hopping Chat trip planner", "url": URL + "plan.html", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)",
                "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "publisher": ORG})
 
-    # sitemap: every page, with the English and Hindi blog linked as alternates
+    print(f'{len(posts)} posts in English and Hindi, blog indexes, play and plan written')
+
+
+def changed(*paths):
+    """The day of the last commit that touched any of these files (needs full git history)."""
+    try:
+        d = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', *paths], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        d = ''
+    return d or datetime.date.today().isoformat()
+
+
+def sitemap(out):
+    """Every page, with honest last-changed dates and the English and Hindi blog linked as alternates."""
+    posts = sorted(POSTS, key=lambda p: p['date'], reverse=True)
+
     def url(loc, mod, pr, alts=None):
         x = f'  <url><loc>{URL}{loc}</loc><lastmod>{mod}</lastmod><priority>{pr}</priority>'
         if alts:
             x += ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{URL}{a}"/>' for l, a in alts)
         return x + '</url>\n'
-    xml = url('', TODAY, '1.0')
-    xml += url('play.html', TODAY, '0.8') + url('plan.html', TODAY, '0.8')
-    pair = lambda en, hi: [('en', en), ('hi', hi)]
+    pair = lambda en, hi: [('en', en), ('hi', hi), ('x-default', en)]
+    # a page's date is when its own content last changed: the page, plus the script that draws its main content
+    xml = url('', changed('index.html', 'assets/world.js', 'assets/world3d.js'), '1.0')
+    xml += url('play.html', changed('assets/play.js', 'scripts/build_blog.py'), '0.8') + url('plan.html', changed('assets/plan.js', 'scripts/build_blog.py'), '0.8')
     xml += url('blog/', posts[0]['date'], '0.8', pair('blog/', 'blog/hi/')) + url('blog/hi/', posts[0]['date'], '0.7', pair('blog/', 'blog/hi/'))
     for p in posts:
         e, h = f"blog/{p['slug']}.html", f"blog/hi/{p['slug']}.html"
         xml += url(e, p['date'], '0.7', pair(e, h)) + url(h, p['date'], '0.6', pair(e, h))
-    xml += url('privacy.html', '2026-12-11', '0.3') + url('credits.html', TODAY, '0.2')
-    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml + '</urlset>\n', encoding='utf-8')
-    print(f'{len(posts)} posts in English and Hindi, blog indexes, play, plan and sitemap written')
+    xml += url('privacy.html', changed('privacy.html'), '0.3') + url('credits.html', changed('credits.html'), '0.2')
+    Path(out).write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + xml + '</urlset>\n', encoding='utf-8')
+    print(f'sitemap: {xml.count("<url>")} pages written to {out}')
 
 
 if __name__ == '__main__':
-    build()
+    if len(sys.argv) == 3 and sys.argv[1] == '--sitemap':
+        sitemap(sys.argv[2])
+    else:
+        build()
