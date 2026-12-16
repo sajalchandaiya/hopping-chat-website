@@ -744,19 +744,30 @@ async function start(HW) {
       }
   }
   // seat position per vehicle: [metres forward of the middle, height of the rider's feet origin]
-  const SEAT = { scooter: [-.3, .06], auto: [.3, .2], jeep: [-.4, .62], boat: [-.1, -.28] };
+  const SEAT = { scooter: [-.3, .06], auto: [.3, .2], jeep: [-.36, .12], boat: [-.1, -.28] };
   let rideBob = 0;
-  // no sitting clip in these characters, so bend the joints on top of the idle pose
-  const qa = new THREE.Quaternion(), ea = new THREE.Euler();
-  function bend(b, x, y, z) { if (!b) return; ea.set(x, y, z); qa.setFromEuler(ea); b.quaternion.multiply(qa); }
-  function sitPose(rec, t) {
-    if (!rec.bones) { rec.bones = {}; for (const n of ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Foot.L', 'Foot.R']) rec.bones[n] = rec.root.getObjectByName(n) || rec.root.getObjectByName(n.replace('.', '')); }
-    const P = POSE, B = rec.bones, hands = t !== 'boat' && t !== 'auto' ? 1 : t === 'auto' ? 1 : .2;
-    for (const sd of ['L', 'R']) { const m = sd === 'L' ? 1 : -1;
-      bend(B['UpperLeg.' + sd], P.ul[0], P.ul[1] * m, P.ul[2] * m); bend(B['LowerLeg.' + sd], P.ll[0], P.ll[1] * m, P.ll[2] * m);
-      bend(B['UpperArm.' + sd], P.ua[0] * hands, P.ua[1] * m * hands, P.ua[2] * m * hands); bend(B['LowerArm.' + sd], P.la[0] * hands, P.la[1] * m * hands, P.la[2] * m * hands); }
+  // no sitting clip in these characters, so bend the joints on top of the idle pose. Each bend is a turn
+  // about the rider's own left-right axis, converted into the bone's frame, so twisted bone axes don't matter.
+  const qa = new THREE.Quaternion(), qp = new THREE.Quaternion(), qi = new THREE.Quaternion(), ax = new THREE.Vector3();
+  function bendAbout(b, axis, ang) {
+    if (!b) return;
+    b.parent.getWorldQuaternion(qp); qi.copy(qp).invert(); qa.setFromAxisAngle(axis, ang);
+    b.quaternion.premultiply(qi.multiply(qa).multiply(qp)); b.updateMatrixWorld(true);
   }
-  const POSE = { ul: [0, 0, 1.4], ll: [0, 0, -1.35], ua: [0, 0, -1.15], la: [0, 0, 0] };
+  const SIT = { scooter: { hip: -1.42, knee: 1.5, arm: -.8, elbow: -.45, open: .06 }, auto: { hip: -1.45, knee: 1.45, arm: -.95, elbow: -.4, open: .1 },
+    jeep: { hip: -1.45, knee: 1.45, arm: -1.0, elbow: -.4, open: .1 }, boat: { hip: -1.5, knee: 1.55, arm: -.25, elbow: -.2, open: .16 } };
+  function sitPose(rec, t) {
+    if (!rec.bones) { rec.bones = {}; for (const n of ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R']) rec.bones[n] = rec.root.getObjectByName(n) || rec.root.getObjectByName(n.replace('.', '')); }
+    const B = rec.bones, P = SIT[t] || SIT.scooter;
+    rec.wrap.updateMatrixWorld(true);
+    const right = ax.set(1, 0, 0).applyQuaternion(rec.wrap.quaternion).clone(), up = new THREE.Vector3(0, 1, 0);
+    for (const sd of ['L', 'R']) {
+      const m = sd === 'L' ? 1 : -1;
+      bendAbout(B['UpperLeg.' + sd], right, P.hip); bendAbout(B['UpperLeg.' + sd], up, P.open * m);   // thigh forward, knees a touch apart
+      bendAbout(B['LowerLeg.' + sd], right, P.knee);                                                  // shin back down
+      bendAbout(B['UpperArm.' + sd], right, P.arm); bendAbout(B['LowerArm.' + sd], right, P.elbow);   // reach for the bars
+    }
+  }
 
   /* --- every frame --- */
   let t3 = 0, fpsT = 0, fpsN = 0, slow = 0, last = performance.now();

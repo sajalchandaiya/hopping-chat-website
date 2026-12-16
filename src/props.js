@@ -51,23 +51,24 @@ function parts(kind, k) {
     P.push([cyl(.016, .016, .6, 6, .7, 1.22, 0, Math.PI / 2), '#2B2B28']);                                               // handlebar
     P.push([box(.02, .1, .26, -1.33, .62, 0), '#F4F1E6']); for (const z of [-.5, .5]) P.push([box(.04, .07, .1, -1.34, .82, z), '#FF2A2A', { glow: .8 }]);
   } else if (kind === 'scooter') {
-    const c = ['#C62828', '#1565C0', '#ECE6D6'][k % 3];
-    wheel(P, .62, .24, 0, .24, .1); wheel(P, -.58, .24, 0, .24, .1);
-    P.push([side([[-.86, .42], [-.88, .62, -.8, .8], [-.3, .84], [-.08, .6], [.06, .36], [-.62, .3]], .5), c]);           // rear body
-    P.push([side([[.3, .32], [.44, .32], [.66, 1.0], [.56, 1.1], [.4, .62, .34, .5]], .5), c]);                             // leg shield
-    P.push([box(.6, .06, .38, .17, .33, 0), '#2B2B28']);                                                                     // floorboard
-    P.push([new THREE.TorusGeometry(.29, .045, 6, 14, Math.PI * .85).rotateZ(.25).translate(.62, .24, 0), c]);             // front mudguard
-    P.push([cyl(.025, .025, .78, 6, .6, .62, 0, 0, -.2), '#8A8E92', { metal: .7, rough: .3 }]);                           // fork
-    P.push([side([[.46, 1.06], [.74, 1.06], [.76, 1.18, .7, 1.24], [.48, 1.22]], .32, .04), c]);                           // headlamp housing
-    P.push([cyl(.07, .07, .05, 14, .76, 1.13, 0, 0, Math.PI / 2), '#FFF6D0', { glow: 1 }]);                               // headlamp
-    P.push([cyl(.018, .018, .7, 6, .52, 1.2, 0, Math.PI / 2), '#2B2B28']);                                                  // handlebar
-    for (const z of [-.33, .33]) { P.push([cyl(.028, .028, .12, 8, .52, 1.2, z, Math.PI / 2), '#111']);                    // grips
-      P.push([cyl(.008, .008, .2, 4, .5, 1.3, z * .85, 0, .2), '#333']); P.push([cyl(.05, .05, .015, 12, .48, 1.4, z * .9, 0, Math.PI / 2), '#2B2B28', { metal: .5, rough: .2 }]); }
-    P.push([side([[-.84, .8], [-.84, .9, -.76, .92], [-.24, .92], [-.12, .86], [-.18, .8]], .36, .05), '#1E1E1C']);       // seat
-    P.push([box(.05, .07, .22, -.89, .7, 0), '#FF2A2A', { glow: .8 }]);                                                     // tail light
-    P.push([box(.02, .12, .2, -.9, .52, 0), '#F4F1E6']);                                                                    // number plate
-    P.push([cyl(.04, .03, .38, 8, -.55, .26, -.2, 0, Math.PI / 2), '#A8ACB0', { metal: .8, rough: .25 }]);                 // exhaust
-    for (const z of [-.2, .2]) P.push([cyl(.014, .014, .3, 5, -.72, .9, z, 0, Math.PI / 2), '#333']);                      // grab rails
+    // a rounded, Vespa-like step-through
+    const c = ['#C62828', '#1565C0', '#ECE6D6'][k % 3], ell = (rx, ry, rz, x, y, z) => new THREE.SphereGeometry(1, 22, 14).scale(rx, ry, rz).translate(x, y, z);
+    wheel(P, .62, .22, 0, .22, .1); wheel(P, -.56, .22, 0, .22, .1);
+    P.push([ell(.5, .27, .25, -.46, .55, 0), c]);                                                                           // rear body
+    P.push([box(.62, .1, .26, .12, .36, 0), '#2B2B28']);                                                                   // under the floor
+    P.push([box(.58, .04, .36, .14, .43, 0), '#3A3A36']);                                                                  // floorboard
+    P.push([side([[.34, .4], [.46, .4], [.64, 1.02], [.57, 1.09], [.44, .66, .38, .52]], .44, .06), c]);                  // leg shield
+    P.push([ell(.2, .12, .15, .64, .36, 0), c]);                                                                            // front mudguard
+    P.push([cyl(.024, .024, .66, 6, .61, .66, 0, 0, -.22), '#8A8E92', { metal: .7, rough: .3 }]);                         // fork
+    P.push([ell(.16, .08, .2, .6, 1.15, 0), c]);                                                                            // handlebar cover
+    P.push([cyl(.065, .065, .05, 16, .76, 1.14, 0, 0, Math.PI / 2), '#FFF6D0', { glow: 1 }]);                             // headlamp
+    P.push([cyl(.017, .017, .66, 6, .56, 1.18, 0, Math.PI / 2), '#2B2B28']);                                                // handlebar
+    for (const z of [-.31, .31]) { P.push([cyl(.026, .026, .12, 8, .56, 1.18, z, Math.PI / 2), '#111']);                  // grips
+      P.push([cyl(.007, .007, .2, 4, .54, 1.28, z * .85, 0, .2), '#333']); P.push([cyl(.045, .045, .014, 14, .52, 1.38, z * .9, 0, Math.PI / 2), '#2B2B28', { metal: .5, rough: .2 }]); }
+    P.push([new THREE.CapsuleGeometry(.12, .42, 4, 12).rotateZ(Math.PI / 2).scale(1, .55, 1.2).translate(-.42, .83, 0), '#1E1E1C']); // seat
+    P.push([ell(.03, .05, .09, -.95, .6, 0), '#FF2A2A', { glow: .8 }]);                                                     // tail light
+    P.push([box(.02, .1, .18, -.93, .42, 0), '#F4F1E6']);                                                                   // number plate
+    P.push([cyl(.035, .028, .34, 8, -.52, .24, -.22, 0, Math.PI / 2), '#A8ACB0', { metal: .8, rough: .25 }]);              // exhaust
   } else if (kind === 'cow') {
     const c = ['#EDE8DC', '#C9B79C', '#8C6E52'][k % 3];
     P.push([box(1.7, .8, .7, 0, 1.15, 0), c]);                                     // body
@@ -114,10 +115,10 @@ function parts(kind, k) {
     for (let i = 0; i < 7; i++) P.push([box(.02, .34, .05, 1.745, .9, -.42 + i * .14), '#6E7268', { metal: .5, rough: .3 }]);
     for (const z of [-.62, .62]) P.push([cyl(.11, .11, .06, 14, 1.7, 1.0, z, 0, Math.PI / 2), '#FFF6D0', { glow: 1 }]);    // headlamps
     P.push([box(.2, .18, 1.86, 1.78, .58, 0), '#1E1E1C']); P.push([box(.16, .16, 1.7, -1.76, .62, 0), '#1E1E1C']);        // bumpers
-    P.push([box(.06, .62, 1.5, .36, 1.52, 0).rotateZ(-.15), '#9FC1CF', { metal: .4, rough: .1, glass: 1 }]);               // windscreen
-    P.push([side([[-1.64, 1.76], [-1.64, 1.92], [.32, 1.92], [.42, 1.8]], 1.6, .05), '#2E2F2A']);                         // soft top
-    for (const z of [-.76, .76]) { P.push([cyl(.03, .03, .62, 6, -1.58, 1.5, z), '#2E2F2A']); P.push([cyl(.03, .03, .62, 6, -.5, 1.5, z), '#2E2F2A']); P.push([side([[-1.6, 1.32], [-1.6, 1.76], [-.55, 1.76], [-.55, 1.32]], .04, .01).translate(0, 0, z), '#3A3B34']); }
-    P.push([box(.4, .4, .42, -.4, 1.35, .38), '#2B2B28']); P.push([box(.4, .4, .42, -.4, 1.35, -.38), '#2B2B28']);        // seats
+    P.push([box(.06, .86, 1.5, .36, 1.66, 0).rotateZ(-.15).translate(.25, .05, 0), '#9FC1CF', { metal: .4, rough: .1, glass: 1 }]);               // windscreen
+    P.push([side([[-1.64, 2.08], [-1.64, 2.24], [.3, 2.24], [.4, 2.12]], 1.6, .05), '#2E2F2A']);                         // soft top
+    for (const z of [-.76, .76]) { P.push([cyl(.03, .03, .9, 6, -1.58, 1.65, z), '#2E2F2A']); P.push([cyl(.03, .03, .9, 6, -.5, 1.65, z), '#2E2F2A']); P.push([side([[-1.6, 1.62], [-1.6, 2.08], [-.55, 2.08], [-.55, 1.62]], .04, .01).translate(0, 0, z), '#3A3B34']); }
+    P.push([box(.42, .26, .44, -.4, .88, .38), '#2B2B28']); P.push([box(.42, .26, .44, -.4, .88, -.38), '#2B2B28']); P.push([box(.1, .55, .44, -.63, 1.25, .38), '#2B2B28']); P.push([box(.1, .55, .44, -.63, 1.25, -.38), '#2B2B28']);        // seats
     wheel(P, -1.86, 1.0, 0, .36, .22, true);                                                                               // spare
   } else if (kind === 'diya') {
     P.push([cyl(.12, .07, .08, 8, 0, .04, 0), '#B5652E']);
