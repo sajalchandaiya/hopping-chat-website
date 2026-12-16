@@ -106,21 +106,56 @@ export function fireworks(glowTex, Q, at) {
   return o;
 }
 
-/** A small flock circling high up, wings flapping. */
+/* ---------- birds: house crows flapping, black kites soaring. Built facing +z, wings along x. ---------- */
+function flatXZ(pts, y = 0) {   // a flat shape in the x–z plane
+  const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))); const g = new THREE.ShapeGeometry(sh);
+  g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
+}
+const BIRD = {
+  crow: { body: 0x1b1b20, neck: 0x55565c, beak: 0x141416, s: 2.3, tail: [[-.34, -1.05], [.34, -1.05], [.55, -2.25], [0, -2.4], [-.55, -2.25]],
+    inner: [[.25, .55], [2.1, .45], [2.3, -.55], [.25, -.75]],
+    outer: [[0, .45], [1.5, .3], [2.5, -.15], [2.45, -.45], [2.05, -.4], [2.15, -.75], [1.7, -.6], [1.75, -.95], [1.25, -.7], [1.2, -.95], [.7, -.65], [0, -.55]] },
+  kite: { body: 0x4a3626, neck: 0x6b5440, beak: 0x2a2018, s: 3.1, tail: [[-.3, -1.05], [.3, -1.05], [.7, -2.6], [.35, -2.4], [0, -2.15], [-.35, -2.4], [-.7, -2.6]],
+    inner: [[.25, .6], [2.6, .55], [2.8, -.6], [.25, -.8]],
+    outer: [[0, .55], [1.9, .35], [3.1, -.1], [3.05, -.45], [2.6, -.4], [2.75, -.8], [2.2, -.62], [2.3, -1.0], [1.7, -.72], [1.7, -1.0], [1.0, -.7], [0, -.6]] },
+};
+const birdKit = {};
+function kit(kind) {
+  if (birdKit[kind]) return birdKit[kind]; const K = BIRD[kind];
+  const lam = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true, side: THREE.DoubleSide });
+  const body = new THREE.SphereGeometry(1, 10, 7); body.scale(.42, .38, 1.15);
+  const head = new THREE.SphereGeometry(.36, 9, 7); head.translate(0, .12, 1.3);
+  const neck = new THREE.SphereGeometry(.38, 8, 6); neck.scale(1, .95, .9); neck.translate(0, .06, .95);
+  const beak = new THREE.ConeGeometry(.13, kind === 'kite' ? .38 : .55, 6); beak.rotateX(Math.PI / 2); beak.translate(0, .08, kind === 'kite' ? 1.75 : 1.85);
+  return (birdKit[kind] = { K, m: { body: lam(K.body), neck: lam(K.neck), beak: lam(K.beak) }, body, head, neck, beak, tail: flatXZ(K.tail, -.02), inner: flatXZ(K.inner), outer: flatXZ(K.outer) });
+}
+function birdMesh(kind) {
+  const k = kit(kind), b = new THREE.Group(), M = (g, m) => new THREE.Mesh(g, m);
+  b.add(M(k.body, k.m.body), M(k.head, k.m.body), M(k.neck, k.m.neck), M(k.beak, k.m.beak), M(k.tail, k.m.body));
+  const wings = [1, -1].map(sd => {   // shoulder → inner wing → wrist → outer wing with the finger feathers
+    const sh = new THREE.Group(); sh.position.set(.18 * sd, .1, .1); sh.scale.x = sd; const inner = M(k.inner, k.m.body); sh.add(inner);
+    const wr = new THREE.Group(); wr.position.x = k.K.inner[1][0]; wr.add(M(k.outer, k.m.body)); sh.add(wr); b.add(sh); return { sh, wr };
+  });
+  b.scale.setScalar(k.K.s); return { b, wings };
+}
+/** A few birds circling high up: crows flapping, kites gliding on the thermals. */
 export function birds(n = 9) {
-  const grp = new THREE.Group();
-  const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -1.2, 0, 0, 1.2, 4.5, 0, 0], 3)); wing.computeVertexNormals();
-  const mat = new THREE.MeshBasicMaterial({ color: 0x1c1a18, side: THREE.DoubleSide, fog: true });
-  const list = [];
+  const grp = new THREE.Group(), list = [];
   for (let i = 0; i < n; i++) {
-    const b = new THREE.Group(), l = new THREE.Mesh(wing, mat), r = new THREE.Mesh(wing, mat); r.scale.x = -1; b.add(l, r); b.scale.setScalar(2.2); grp.add(b);
-    list.push({ b, l, r, a: Math.random() * 6.28, R: 260 + Math.random() * 120, h: 150 + Math.random() * 60, sp: .05 + Math.random() * .03, ph: Math.random() * 6, off: [(Math.random() - .5) * 60, (Math.random() - .5) * 60] });
+    const kind = i % 3 === 2 ? 'kite' : 'crow', { b, wings } = birdMesh(kind); grp.add(b);
+    list.push({ b, wings, kind, a: Math.random() * 6.28, R: (kind === 'kite' ? 300 : 240) + Math.random() * 120, h: (kind === 'kite' ? 190 : 140) + Math.random() * 60,
+      sp: kind === 'kite' ? .035 + Math.random() * .015 : .05 + Math.random() * .03, ph: Math.random() * 6, off: [(Math.random() - .5) * 60, (Math.random() - .5) * 60] });
   }
   grp.userData.tick = (t, cam, H, me) => {
     for (const q of list) {
       q.a += q.sp * .016; const x = me.x + Math.cos(q.a) * q.R + q.off[0], z = me.z + Math.sin(q.a) * q.R + q.off[1];
-      q.b.position.set(x, q.h + Math.sin(t * .5 + q.ph) * 6, z); q.b.rotation.y = -q.a;
-      const f = Math.sin(t * 9 + q.ph) * .6; q.l.rotation.z = f; q.r.rotation.z = -f;
+      q.b.position.set(x, q.h + Math.sin(t * .5 + q.ph) * 6, z); q.b.rotation.set(0, -q.a, 0);
+      let f, lag;
+      if (q.kind === 'kite') {   // mostly gliding with a slight upward V, a few slow flaps now and then
+        const burst = Math.max(0, Math.sin(t * .35 + q.ph) - .85) * 6.7; f = .12 + Math.sin(t * 5 + q.ph) * .45 * burst; lag = .1 + Math.sin(t * 5 + q.ph - .6) * .35 * burst;
+        q.b.rotation.z = .28;     // banked into the circle
+      } else { f = Math.sin(t * 8 + q.ph) * .55 + .05; lag = Math.sin(t * 8 + q.ph - .7) * .5; q.b.rotation.z = .12; }
+      for (const w of q.wings) { w.sh.rotation.z = f; w.wr.rotation.z = lag; }
     }
   };
   return grp;
