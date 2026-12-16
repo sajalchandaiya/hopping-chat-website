@@ -31,7 +31,7 @@ POSTS = [
     <h3>2. Wi-Fi Direct</h3>
     <p>Android phones can also open a direct Wi-Fi link to each other, with no router involved. It is much faster than Bluetooth, which helps with photos and voice. Apps such as Hopping Chat use it between Android phones when it is available and fall back to Bluetooth otherwise.</p>
     <h3>3. Mesh: phones passing messages on</h3>
-    <p>On its own, a direct link only reaches the people near you. A <a href="blog/how-mesh-networks-work.html">mesh network</a> fixes that: every phone running the app also carries messages for others. If Priya is 100 m away and Rohan is 100 m beyond her, your message can hop through Priya's phone to reach Rohan. More people in between means more reach.</p>
+    <p>On its own, a direct link only reaches the people near you. A <a href="blog/how-mesh-networks-work.html">mesh network</a> fixes that: every phone running the app also carries messages for others. If Akshu is 100 m away and Rohan is 100 m beyond her, your message can hop through Akshu's phone to reach Rohan. More people in between means more reach.</p>
 
     <h2>How to set it up (before you lose signal)</h2>
     <ol>

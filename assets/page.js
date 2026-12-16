@@ -24,12 +24,12 @@ const STR = {
     rail: { hero: 'The world', try: 'Try the app', reach: 'How far', features: 'Features', journey: 'Life of a message', play: 'Play and plan', compare: 'Why Hopping', faq: 'Questions', get: 'Get the app' },
     railL: 'Sections of this page',
     play: 'Tap to try', close: 'Close demo',
-    radar: ['Priya · 1 hop', 'Rohan · 2 hops', 'Meera · 1 hop', 'Kabir · 3 hops', 'Dev · 2 hops'], radarN: n => `${n} people found`,
+    radar: ['Akshu · 1 hop', 'Rohan · 2 hops', 'Akshu · 1 hop', 'Kabir · 3 hops', 'Dev · 2 hops'], radarN: n => `${n} people found`,
     wHold: 'Hold to talk', wTalk: 'Talking on channel 3…', wDone: 'Sent to 7 people on channel 3',
     cPh: 'Type a message', cSend: 'Send', cDel: n => `delivered · ${n} hops`, cReply: ['On my way!', 'At the chai stall 👋', 'Got it, see you there'],
     sHold: 'Hold for SOS', sIn: 'Sending in', sCancel: 'Cancel', sSent: 'SOS sent to 7 people nearby', sCancelled: 'Cancelled, nothing sent',
-    mDrag: 'Drag Priya around', mAway: m => `Priya · ${m} m that way`,
-    lMsg: 'Meet at the gate at 6', lBtn: 'Send it', lWire: 'What other phones carry:', lRead: "Only Priya's phone can read it:",
+    mDrag: 'Drag Akshu around', mAway: m => `Akshu · ${m} m that way`,
+    lMsg: 'Meet at the gate at 6', lBtn: 'Send it', lWire: 'What other phones carry:', lRead: "Only Akshu's phone can read it:",
     reachHint: '⟷ Drag to spread people out',
     dLeft: 'Normal phone', dRight: 'Hopping Chat', dNoSvc: 'No service', dMsg: 'Where are you? We are at the gate', dFail: 'Not delivered', dOk: 'Delivered · 3 hops',
     dHint: 'Drag the divider', dL: 'Compare: drag to show more of Hopping Chat or of a normal phone',
@@ -41,12 +41,12 @@ const STR = {
     rail: { hero: 'दुनिया', try: 'ऐप आज़माएँ', reach: 'कितनी दूर', features: 'फ़ीचर', journey: 'मैसेज का सफ़र', play: 'खेलें और प्लान करें', compare: 'Hopping क्यों', faq: 'सवाल', get: 'ऐप पाएँ' },
     railL: 'इस पेज के हिस्से',
     play: 'टैप करके आज़माएँ', close: 'डेमो बंद करें',
-    radar: ['प्रिया · 1 हॉप', 'रोहन · 2 हॉप', 'मीरा · 1 हॉप', 'कबीर · 3 हॉप', 'देव · 2 हॉप'], radarN: n => `${n} लोग मिले`,
+    radar: ['अक्षु · 1 हॉप', 'रोहन · 2 हॉप', 'अक्षु · 1 हॉप', 'कबीर · 3 हॉप', 'देव · 2 हॉप'], radarN: n => `${n} लोग मिले`,
     wHold: 'दबाकर बोलें', wTalk: 'चैनल 3 पर बोल रहे हैं…', wDone: 'चैनल 3 पर 7 लोगों को भेजा',
     cPh: 'मैसेज लिखें', cSend: 'भेजें', cDel: n => `पहुँच गया · ${n} हॉप`, cReply: ['आ रहा हूँ!', 'चाय की दुकान पर 👋', 'ठीक है, वहीं मिलते हैं'],
     sHold: 'SOS के लिए दबाएँ', sIn: 'भेजा जा रहा है', sCancel: 'रद्द करें', sSent: 'पास के 7 लोगों को SOS भेजा', sCancelled: 'रद्द हुआ, कुछ नहीं भेजा',
-    mDrag: 'प्रिया को खींचें', mAway: m => `प्रिया · उस तरफ़ ${m} मी`,
-    lMsg: '6 बजे गेट पर मिलो', lBtn: 'भेजें', lWire: 'दूसरे फ़ोन यह ले जाते हैं:', lRead: 'सिर्फ़ प्रिया का फ़ोन इसे पढ़ सकता है:',
+    mDrag: 'अक्षु को खींचें', mAway: m => `अक्षु · उस तरफ़ ${m} मी`,
+    lMsg: '6 बजे गेट पर मिलो', lBtn: 'भेजें', lWire: 'दूसरे फ़ोन यह ले जाते हैं:', lRead: 'सिर्फ़ अक्षु का फ़ोन इसे पढ़ सकता है:',
     reachHint: '⟷ लोगों को दूर करने के लिए खींचें',
     dLeft: 'आम फ़ोन', dRight: 'Hopping Chat', dNoSvc: 'नेटवर्क नहीं', dMsg: 'कहाँ हो? हम गेट पर हैं', dFail: 'नहीं पहुँचा', dOk: 'पहुँच गया · 3 हॉप',
     dHint: 'बीच की लाइन खींचें', dL: 'तुलना: Hopping Chat या आम फ़ोन को ज़्यादा दिखाने के लिए खींचें',
@@ -397,13 +397,13 @@ if (jy) {
     // distance scale
     const ay = h - 30; g.strokeStyle = ln; g.lineWidth = 1; g.beginPath(); g.moveTo(M(0), ay); g.lineTo(M(400), ay); g.stroke(); g.font = '600 11px "Space Grotesk",sans-serif'; g.textAlign = 'center';
     for (let m = 0; m <= 400; m += 100) { g.beginPath(); g.moveTo(M(m), ay - 4); g.lineTo(M(m), ay + 4); g.stroke(); g.fillStyle = m === 400 ? ink : sub; g.fillText(m + ' m', M(m), ay + 18); }
-    // phones: you, two strangers, the walker, Priya
+    // phones: you, two strangers, the walker, Akshu
     const walkIn = s < 4 ? 0 : s === 4 ? ease(Math.min(1, f * 1.6)) : 1;
     const N = [
       { x: M(0), y, t: hi ? 'आप' : 'You', c: acc },
       { x: M(100), y, t: '?', c: sub }, { x: M(200), y, t: '?', c: sub },
       { x: M(300), y: y + (1 - walkIn) * 40, t: '?', c: sub, a: walkIn },
-      { x: M(400), y, t: hi ? 'प्रिया' : 'Priya', c: '#9A7AC4' },
+      { x: M(400), y, t: hi ? 'अक्षु' : 'Akshu', c: '#9A7AC4' },
     ];
     // range circles of phones holding the message
     const holder = s < 2 ? 0 : s === 2 ? (f < .5 ? 1 : 2) : s === 3 ? 2 : s === 4 ? (f < .65 ? 2 : 3) : 4;

@@ -17,7 +17,7 @@ const STR = {
   en: {
     h: 'Build the chain', lead: 'Place phones so your message can hop to your friend. Use as few as you can.',
     rules: ['Each phone reaches 100 m.', 'In a crowd, bodies absorb the signal: about 55 m.', 'No signal through concrete walls.', 'Phones cannot stand in water.'],
-    tap: 'Tap to place a phone. Tap one again to remove it, or drag it.', you: 'You', friend: 'Priya',
+    tap: 'Tap to place a phone. Tap one again to remove it, or drag it.', you: 'You', friend: 'Akshu',
     used: (n, p) => `${n} phone${n === 1 ? '' : 's'} · par ${p}`, level: n => `Level ${n}`,
     reset: 'Clear', hint: 'Show me', next: 'Next level', retry: 'Try for fewer', share: 'Share', copied: 'Link copied',
     win: (n, p) => n < p ? `Connected with ${n}. You beat par (${p})!` : n === p ? `Connected with ${n}, exactly par. Perfect.` : `Connected with ${n}. Par is ${p}: can you use fewer?`,
@@ -26,7 +26,7 @@ const STR = {
     shareT: (name, n) => `I connected "${name}" with ${n} phones in Build the chain. No signal needed.`,
     levels: 'Levels', back: 'Back to the world', pick: 'Choose a level', solved: (n, t) => `${n} of ${t} solved`, phonesN: n => `${n} phone${n === 1 ? '' : 's'}`, parN: p => `par ${p}`, best: 'best',
     key: { reach: 'Reach 100 m', water: 'Water: no phones', crowd: 'Crowd: 55 m', wall: 'Wall: blocks signal', only: 'Rooftops: phones only here' },
-    ed: { make: '✏️ Make your own', makeS: 'Draw a puzzle, share the link', title: 'Your puzzle', tools: 'Tools', a: 'Move you', b: 'Move Priya', wall: 'Wall', water: 'Water', crowd: 'Crowd', erase: 'Erase',
+    ed: { make: '✏️ Make your own', makeS: 'Draw a puzzle, share the link', title: 'Your puzzle', tools: 'Tools', a: 'Move you', b: 'Move Akshu', wall: 'Wall', water: 'Water', crowd: 'Crowd', erase: 'Erase',
       how: 'Pick a tool, then drag on the board to draw. Tap with Erase to remove. Play it to test, then Share sends the whole puzzle inside the link.',
       play: 'Play it', clear: 'Clear all', exit: 'Back to levels', noWay: 'No route is possible yet. Remove a wall or some water.', shared: 'A puzzle someone made', tip: 'Made by a player and shared by link. Can you match par?', remix: 'Edit a copy',
       shareT: n => `I made a Hopping Chat puzzle. I did it with ${n} phones; can you?` },
@@ -37,7 +37,7 @@ const STR = {
   hi: {
     h: 'चेन बनाएँ', lead: 'फ़ोन ऐसे रखें कि आपका मैसेज हॉप करके दोस्त तक पहुँचे। जितने कम हो सकें उतने।',
     rules: ['हर फ़ोन 100 मीटर तक पहुँचता है।', 'भीड़ में शरीर सिग्नल सोख लेते हैं: लगभग 55 मीटर।', 'कंक्रीट की दीवार के पार सिग्नल नहीं जाता।', 'फ़ोन पानी में नहीं रखे जा सकते।'],
-    tap: 'फ़ोन रखने के लिए टैप करें। हटाने के लिए दोबारा टैप करें, या खींचें।', you: 'आप', friend: 'प्रिया',
+    tap: 'फ़ोन रखने के लिए टैप करें। हटाने के लिए दोबारा टैप करें, या खींचें।', you: 'आप', friend: 'अक्षु',
     used: (n, p) => `${n} फ़ोन · पार ${p}`, level: n => `लेवल ${n}`,
     reset: 'साफ़ करें', hint: 'दिखाओ', next: 'अगला लेवल', retry: 'कम में करें', share: 'शेयर करें', copied: 'लिंक कॉपी हुआ',
     win: (n, p) => n < p ? `${n} फ़ोन से जुड़ गया। आपने पार (${p}) को हरा दिया!` : n === p ? `${n} फ़ोन से जुड़ गया, बिल्कुल पार। शानदार।` : `${n} फ़ोन से जुड़ गया। पार ${p} है: क्या कम में हो सकता है?`,
@@ -46,7 +46,7 @@ const STR = {
     shareT: (name, n) => `मैंने "चेन बनाएँ" में "${name}" को ${n} फ़ोन से जोड़ा। सिग्नल की ज़रूरत नहीं।`,
     levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें', solved: (n, t) => `${t} में से ${n} हल`, phonesN: n => `${n} फ़ोन`, parN: p => `पार ${p}`, best: 'बेस्ट',
     key: { reach: 'पहुँच 100 मी', water: 'पानी: फ़ोन नहीं', crowd: 'भीड़: 55 मी', wall: 'दीवार: सिग्नल रोके', only: 'छतें: फ़ोन सिर्फ़ यहाँ' },
-    ed: { make: '✏️ अपनी पहेली बनाएँ', makeS: 'पहेली बनाइए, लिंक शेयर कीजिए', title: 'आपकी पहेली', tools: 'औज़ार', a: 'आपको खिसकाएँ', b: 'प्रिया को खिसकाएँ', wall: 'दीवार', water: 'पानी', crowd: 'भीड़', erase: 'मिटाएँ',
+    ed: { make: '✏️ अपनी पहेली बनाएँ', makeS: 'पहेली बनाइए, लिंक शेयर कीजिए', title: 'आपकी पहेली', tools: 'औज़ार', a: 'आपको खिसकाएँ', b: 'अक्षु को खिसकाएँ', wall: 'दीवार', water: 'पानी', crowd: 'भीड़', erase: 'मिटाएँ',
       how: 'कोई औज़ार चुनें, फिर बोर्ड पर खींचकर बनाएँ। मिटाने के लिए "मिटाएँ" से टैप करें। "खेलें" से जाँचें, फिर शेयर करने पर पूरी पहेली लिंक में चली जाती है।',
       play: 'खेलें', clear: 'सब साफ़ करें', exit: 'लेवल पर लौटें', noWay: 'अभी कोई रास्ता संभव नहीं। कोई दीवार या पानी हटाएँ।', shared: 'किसी की बनाई पहेली', tip: 'एक खिलाड़ी ने बनाई और लिंक से शेयर की। क्या आप पार बराबर कर सकते हैं?', remix: 'इसकी कॉपी बदलें',
       shareT: n => `मैंने Hopping Chat की एक पहेली बनाई। मैंने ${n} फ़ोन से हल की; क्या आप कर सकते हैं?` },
@@ -197,7 +197,7 @@ function load(i) {
   fit(); ui(); levelsUi();
 }
 function chain() {
-  // breadth-first from you over placed phones; returns the path to Priya, or null, plus everything reached
+  // breadth-first from you over placed phones; returns the path to Akshu, or null, plus everything reached
   const nodes = [L.a, ...phones, L.b], n = nodes.length, prev = new Array(n).fill(-1), seen = new Set([0]); const q = [0];
   while (q.length) { const i = q.shift(); for (let j = 1; j < n; j++) if (!seen.has(j) && canLink(L, nodes[i], nodes[j])) { seen.add(j); prev[j] = i; q.push(j); } }
   let path = null; if (seen.has(n - 1)) { path = []; let k = n - 1; while (k !== -1) { path.unshift(nodes[k]); k = prev[k]; } }

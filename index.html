@@ -81,7 +81,7 @@
     <p data-i18n="heroP2">Walk around. Every phone passes your message on.</p>
     <div class="w-stats" id="wStats" aria-live="polite"></div>
     <div class="w-tod" id="wTod" hidden></div>
-    <div class="w-cta"><button class="w-play" id="playBtn" type="button" data-i18n="gPlay">▶ Play missions</button><button class="w-story" id="storyBtn" type="button" aria-pressed="false">▶ Story: find Meera</button></div>
+    <div class="w-cta"><button class="w-play" id="playBtn" type="button" data-i18n="gPlay">▶ Play missions</button><button class="w-story" id="storyBtn" type="button" aria-pressed="false">▶ Story: find Akshu</button></div>
   </div>
   <div class="story" id="story" hidden aria-live="polite"></div>
   <div class="quest" id="quest" aria-live="polite"><small id="qStep">QUEST 1/5</small><b id="qT"></b><span id="qH"></span><div class="qbar"><i id="qBar"></i></div></div>
@@ -94,7 +94,7 @@
     <button id="droneBtn" type="button" aria-pressed="false" aria-label="Launch the drone relay (G)" data-i18n-al="droneL"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <button id="dropBtn" type="button" aria-label="Drop a relay phone (R)" data-i18n-al="dropL"><svg width="20" height="20"><use href="#i-drop"/></svg></button>
     <button id="envBtn" type="button" aria-label="Weather and time of day" aria-expanded="false" aria-controls="envPop" data-i18n-al="envL"><svg width="20" height="20"><use href="#i-cloud"/></svg></button>
-    <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Meera">📍</button>
+    <button id="storyTool" class="st-tool" type="button" aria-label="Story: find Akshu">📍</button>
     <button id="mapBtn" aria-label="Places" aria-expanded="false" aria-controls="wPlaces"><svg width="20" height="20"><use href="#i-pin"/></svg></button>
   </div>
   <div class="w-places" id="wPlaces" hidden></div>
@@ -178,8 +178,8 @@
     <div class="scr" data-scr="chat">
       <div class="ph-h"><div class="av" style="width:34px;height:34px;background:#FF7A1A;color:#1A1206">T</div><div><b style="font-size:16px">Trek team</b><div style="font-size:11.5px;color:var(--sub)" data-i18n="chatSub">5 members · 4 in range · encrypted</div></div></div>
       <div class="msgs" id="msgs">
-        <div class="bub"><div class="nm">Meera</div><span data-i18n="m1">Reached the ridge. Camp is 200 m past the big rock.</span><small>15:11 · 2 hops</small></div>
-        <div class="bub alert"><div class="nm" data-i18n="m2n">Meera · NEEDS HELP</div><span data-i18n="m2">Twisted ankle, walking slowly · 240 m NE</span><small>15:14</small></div>
+        <div class="bub"><div class="nm">Akshu</div><span data-i18n="m1">Reached the ridge. Camp is 200 m past the big rock.</span><small>15:11 · 2 hops</small></div>
+        <div class="bub alert"><div class="nm" data-i18n="m2n">Akshu · NEEDS HELP</div><span data-i18n="m2">Twisted ankle, walking slowly · 240 m NE</span><small>15:14</small></div>
         <div class="bub"><div class="nm">Dev</div><span data-i18n="m3">Saving you some chai</span><small>15:23</small></div>
         <div class="typing" id="typing">Dev …</div>
       </div>
@@ -243,16 +243,16 @@
 </div></section>
 
 <section class="journey" id="journey" aria-labelledby="jH"><div class="w">
-  <div class="rv"><div class="k" data-i18n="jK">Life of a message</div><h2 id="jH" data-i18n="jH">Follow one message to Priya, 400 m away.</h2></div>
+  <div class="rv"><div class="k" data-i18n="jK">Life of a message</div><h2 id="jH" data-i18n="jH">Follow one message to Akshu, 400 m away.</h2></div>
   <div class="jy">
     <div class="jy-stage" aria-hidden="true"><canvas id="jyC"></canvas></div>
     <ol class="jy-steps">
-      <li data-s="0"><b data-i18n="j1">You type it</b><p data-i18n="j1p">"Meet at the gate at 6." Priya is 400 m away, past the crowd. Neither phone has a single bar.</p></li>
-      <li data-s="1"><b data-i18n="j2">It is locked on your phone</b><p data-i18n="j2p">Before it leaves, it is encrypted with a key only Priya's phone holds. From here on it is just scrambled bytes.</p></li>
+      <li data-s="0"><b data-i18n="j1">You type it</b><p data-i18n="j1p">"Meet at the gate at 6." Akshu is 400 m away, past the crowd. Neither phone has a single bar.</p></li>
+      <li data-s="1"><b data-i18n="j2">It is locked on your phone</b><p data-i18n="j2p">Before it leaves, it is encrypted with a key only Akshu's phone holds. From here on it is just scrambled bytes.</p></li>
       <li data-s="2"><b data-i18n="j3">Strangers carry it</b><p data-i18n="j3p">The nearest phones running Hopping pass it along, about 100 m at a time. They cannot read it, and they do not need to.</p></li>
       <li data-s="3"><b data-i18n="j4">No one in range? It waits</b><p data-i18n="j4p">The next gap is too wide. The message waits on the last phone instead of getting lost.</p></li>
       <li data-s="4"><b data-i18n="j5">Someone walks by</b><p data-i18n="j5p">A new phone comes into range. The two compare what they carry and hand over what the other is missing.</p></li>
-      <li data-s="5"><b data-i18n="j6">Priya reads it</b><p data-i18n="j6p">Only her phone can unlock it. A delivery receipt hops back, and the phones on the way delete their copy. No server ever saw it.</p></li>
+      <li data-s="5"><b data-i18n="j6">Akshu reads it</b><p data-i18n="j6p">Only her phone can unlock it. A delivery receipt hops back, and the phones on the way delete their copy. No server ever saw it.</p></li>
     </ol>
   </div>
 </div></section>
@@ -267,7 +267,7 @@
   <div class="rv"><div class="k" data-i18n="pK">Play and plan</div><h2 id="pH" data-i18n="pH">Learn it by playing.</h2></div>
   <div class="pcards">
     <a class="pcard rv" href="play.html"><svg class="pv" viewBox="0 0 320 120" aria-hidden="true"><path d="M150 0 C130 30 175 60 150 90 S160 120 155 120 L195 120 C200 100 180 70 200 45 S190 10 205 0Z" fill="#2E6F8E" opacity=".45"/><g stroke="currentColor" stroke-width="2.5" fill="none" opacity=".9"><path d="M40 70 L95 52 L150 64 L205 48 L262 66"/></g><g fill="var(--s2)" stroke="currentColor" stroke-width="2.5"><rect x="31" y="56" width="18" height="30" rx="4" fill="currentColor"/><rect x="86" y="38" width="18" height="30" rx="4"/><rect x="141" y="50" width="18" height="30" rx="4"/><rect x="196" y="34" width="18" height="30" rx="4"/><rect x="253" y="52" width="18" height="30" rx="4" stroke="#9A7AC4"/></g></svg><span class="ptags"><i data-i18n="p1t">Puzzle</i><i data-i18n="p1n">8 levels</i></span><b data-i18n="p1">Build the chain</b><span data-i18n="p1d">A puzzle: link you to a friend across a river, a mela and a flooded street with as few phones as you can.</span><em data-i18n="p1c">Play →</em></a>
-    <button class="pcard rv" type="button" id="pStory"><svg class="pv" viewBox="0 0 320 120" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".55"><circle cx="160" cy="62" r="22"/><circle cx="160" cy="62" r="42" stroke-dasharray="4 6"/><circle cx="160" cy="62" r="62" stroke-dasharray="2 7" opacity=".6"/></g><path d="M160 62 L210 30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M200 26 L213 28 L208 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="62" r="6" fill="currentColor"/><g transform="translate(222 14)"><path d="M10 0 C17 0 20 6 20 10 C20 18 10 28 10 28 C10 28 0 18 0 10 C0 6 3 0 10 0Z" fill="#9A7AC4"/><circle cx="10" cy="10" r="4" fill="var(--s1)"/></g></svg><span class="ptags"><i data-i18n="p2t">Story</i><i data-i18n="p2n">1 minute</i></span><b data-i18n="p2">Find Meera</b><span data-i18n="p2d">A one-minute story in the 3D world: your friend is lost at a jammed mela. Message her, open the radar, follow the arrow.</span><em data-i18n="p2c">Start the story →</em></button>
+    <button class="pcard rv" type="button" id="pStory"><svg class="pv" viewBox="0 0 320 120" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".55"><circle cx="160" cy="62" r="22"/><circle cx="160" cy="62" r="42" stroke-dasharray="4 6"/><circle cx="160" cy="62" r="62" stroke-dasharray="2 7" opacity=".6"/></g><path d="M160 62 L210 30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M200 26 L213 28 L208 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="62" r="6" fill="currentColor"/><g transform="translate(222 14)"><path d="M10 0 C17 0 20 6 20 10 C20 18 10 28 10 28 C10 28 0 18 0 10 C0 6 3 0 10 0Z" fill="#9A7AC4"/><circle cx="10" cy="10" r="4" fill="var(--s1)"/></g></svg><span class="ptags"><i data-i18n="p2t">Story</i><i data-i18n="p2n">1 minute</i></span><b data-i18n="p2">Find Akshu</b><span data-i18n="p2d">A one-minute story in the 3D world: your friend is lost at a jammed mela. Message her, open the radar, follow the arrow.</span><em data-i18n="p2c">Start the story →</em></button>
     <a class="pcard rv" href="plan.html"><svg class="pv" viewBox="0 0 320 120" aria-hidden="true"><rect x="18" y="14" width="190" height="94" rx="10" fill="var(--s2)" opacity=".8"/><path d="M30 92 C70 60 90 100 120 70 S170 40 196 30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 6"/><circle cx="30" cy="92" r="5" fill="currentColor"/><circle cx="196" cy="30" r="5" fill="#9A7AC4"/><g transform="translate(222 18)"><rect width="84" height="88" rx="10" fill="var(--s2)"/><g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M12 20 l5 5 l9 -10"/><path d="M12 44 l5 5 l9 -10"/></g><rect x="12" y="62" width="14" height="14" rx="3" fill="none" stroke="currentColor" opacity=".5" stroke-width="2"/><g fill="currentColor" opacity=".35"><rect x="34" y="17" width="38" height="6" rx="3"/><rect x="34" y="41" width="30" height="6" rx="3"/><rect x="34" y="66" width="36" height="6" rx="3"/></g></g></svg><span class="ptags"><i data-i18n="p3t">Tool</i><i data-i18n="p3n">Printable checklist</i></span><b data-i18n="p3">Trip planner</b><span data-i18n="p3d">Trek, festival, travel or flood prep: will your group stay connected, how far apart can you walk, and a checklist to print.</span><em data-i18n="p3c">Plan a trip →</em></a>
   </div>
   <div class="rv badges-box"><h3 data-i18n="pB">Your badges</h3><div data-badges></div></div>

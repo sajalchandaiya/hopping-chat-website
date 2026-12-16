@@ -56,51 +56,51 @@ const STR = {
 };
 const lang = () => (window.HC && window.HC.lang === 'hi' ? 'hi' : 'en');
 STR.en.st = {
-  btn: '▶ Story: find Meera', t: 'Find Meera', k: 'STORY',
-  s: ['Meera got separated from you at the mela. The network is jammed. Tap Meera (pink pin) to send her a message.',
+  btn: '▶ Story: find Akshu', t: 'Find Akshu', k: 'STORY',
+  s: ['Akshu got separated from you at the mela. The network is jammed. Tap Akshu (pink pin) to send her a message.',
       'She replied! But she cannot see you in this crowd. Open the radar to find her.',
-      'Follow the arrow and the radar. Walk to Meera: drag the ground, use the arrows, or tap where to go.'],
-  radar: 'Open radar', send: 'Send to Meera', btnStop: '■ End story', reply: 'I\'m near a stall, can\'t see you!', found: 'Found you! 🎉', walk: 'Walk closer: no one in between yet.',
-  win: (s, h) => `You found Meera in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'}, with zero bars.`,
+      'Follow the arrow and the radar. Walk to Akshu: drag the ground, use the arrows, or tap where to go.'],
+  radar: 'Open radar', send: 'Send to Akshu', btnStop: '■ End story', reply: 'I\'m near a stall, can\'t see you!', found: 'Found you! 🎉', walk: 'Walk closer: no one in between yet.',
+  win: (s, h) => `You found Akshu in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'}, with zero bars.`,
   again: 'Play again', share: 'Share', back: 'Back to the world', copied: 'Link copied', stop: 'End story',
-  shareT: (s, h) => `I found Meera at a jammed mela in ${s} s, ${h} hops, no signal. Can you beat it?`,
-  away: m => `Meera · ${m} m`,
+  shareT: (s, h) => `I found Akshu at a jammed mela in ${s} s, ${h} hops, no signal. Can you beat it?`,
+  away: m => `Akshu · ${m} m`,
 };
 STR.hi.st = {
-  btn: '▶ कहानी: मीरा को ढूँढें', t: 'मीरा को ढूँढें', k: 'कहानी',
-  s: ['मेले में मीरा आपसे बिछड़ गई। नेटवर्क जाम है। मैसेज भेजने के लिए मीरा (गुलाबी पिन) पर टैप करें।',
+  btn: '▶ कहानी: अक्षु को ढूँढें', t: 'अक्षु को ढूँढें', k: 'कहानी',
+  s: ['मेले में अक्षु आपसे बिछड़ गई। नेटवर्क जाम है। मैसेज भेजने के लिए अक्षु (गुलाबी पिन) पर टैप करें।',
       'उसका जवाब आया! पर भीड़ में वह आपको देख नहीं पा रही। उसे ढूँढने के लिए रडार खोलें।',
-      'तीर और रडार के पीछे चलें। मीरा तक जाएँ: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
-  radar: 'रडार खोलें', send: 'मीरा को भेजें', btnStop: '■ कहानी बंद करें', reply: 'मैं एक दुकान के पास हूँ, तुम दिख नहीं रहे!', found: 'मिल गए! 🎉', walk: 'पास जाइए: बीच में अभी कोई नहीं।',
-  win: (s, h) => `आपने ${s} सेकंड में मीरा को ढूँढ लिया। पहला मैसेज ${h} हॉप में पहुँचा, बिना सिग्नल के।`,
+      'तीर और रडार के पीछे चलें। अक्षु तक जाएँ: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+  radar: 'रडार खोलें', send: 'अक्षु को भेजें', btnStop: '■ कहानी बंद करें', reply: 'मैं एक दुकान के पास हूँ, तुम दिख नहीं रहे!', found: 'मिल गए! 🎉', walk: 'पास जाइए: बीच में अभी कोई नहीं।',
+  win: (s, h) => `आपने ${s} सेकंड में अक्षु को ढूँढ लिया। पहला मैसेज ${h} हॉप में पहुँचा, बिना सिग्नल के।`,
   again: 'फिर से खेलें', share: 'शेयर करें', back: 'दुनिया में लौटें', copied: 'लिंक कॉपी हो गया', stop: 'कहानी बंद करें',
-  shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के मीरा को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
-  away: m => `मीरा · ${m} मी`,
+  shareT: (s, h) => `जाम मेले में मैंने ${s} सेकंड में, ${h} हॉप से, बिना सिग्नल के अक्षु को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?`,
+  away: m => `अक्षु · ${m} मी`,
 };
 /* Each place has its own story. Same steps: message them, see the reply, use the radar, walk there. */
 const STORIES = {
   en: {
-    mela: { who: 'Meera' },
-    trek: { who: 'Tara', btn: '▶ Story: find Tara', t: 'Find Tara',
-      s: ['Tara fell behind on the trail and the fog is coming in. There is no signal up here. Tap Tara (pink pin) to send her a message.',
+    mela: { who: 'Akshu' },
+    trek: { who: 'Akshu', btn: '▶ Story: find Akshu', t: 'Find Akshu',
+      s: ['Akshu fell behind on the trail and the fog is coming in. There is no signal up here. Tap Akshu (pink pin) to send her a message.',
           'She replied! She sat down to rest and lost the path. Open the radar to find her.',
-          'Follow the arrow and the radar. Walk to Tara before it gets dark: drag the ground, use the arrows, or tap where to go.'],
-      reply: 'I stopped to rest and lost the trail. Rocks and pines all round.', found: 'Tara! Am I glad to see you 🙌',
-      win: (s, h) => `You found Tara in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'} through other trekkers' phones, with no network at all.`,
+          'Follow the arrow and the radar. Walk to Akshu before it gets dark: drag the ground, use the arrows, or tap where to go.'],
+      reply: 'I stopped to rest and lost the trail. Rocks and pines all round.', found: 'Akshu! Am I glad to see you 🙌',
+      win: (s, h) => `You found Akshu in ${s} s. Your first message took ${h} hop${h === 1 ? '' : 's'} through other trekkers' phones, with no network at all.`,
       shareT: (s, h) => `I found a lost trekker in ${s} s, ${h} hops, no network. Can you beat it?` },
-    city: { who: 'Lata', btn: '▶ Story: check on Lata', t: 'Check on Lata aunty',
-      s: ['A blackout hit the whole city and the towers are down. Lata aunty, 78, lives alone on your street. Tap her (pink pin) to send a message.',
+    city: { who: 'Akshu', btn: '▶ Story: check on Akshu', t: 'Check on Akshu aunty',
+      s: ['A blackout hit the whole city and the towers are down. Akshu aunty, 78, lives alone on your street. Tap her (pink pin) to send a message.',
           'She replied! She is fine but her torch is dying. Open the radar to find her building.',
           'Follow the arrow and the radar. Walk over with your phone light: drag the ground, use the arrows, or tap where to go.'],
-      send: 'Send to Lata', reply: 'Beta, I am okay. Just dark here, and the torch is weak.', found: 'You came! Sit, sit 🙏',
-      win: (s, h) => `You reached Lata aunty in ${s} s. Your message took ${h} hop${h === 1 ? '' : 's'} through your neighbours' phones, with the towers down.`,
+      send: 'Send to Akshu', reply: 'Beta, I am okay. Just dark here, and the torch is weak.', found: 'You came! Sit, sit 🙏',
+      win: (s, h) => `You reached Akshu aunty in ${s} s. Your message took ${h} hop${h === 1 ? '' : 's'} through your neighbours' phones, with the towers down.`,
       shareT: (s, h) => `In a city blackout I checked on my neighbour in ${s} s, ${h} hops, no towers. Can you beat it?` },
-    flood: { who: 'Asha', btn: '▶ Story: rooftop rescue', t: 'Reach Asha',
-      s: ['The river came in overnight. Asha is waiting on a roof and the mobile network is gone. Tap Asha (pink pin) to send a message.',
+    flood: { who: 'Akshu', btn: '▶ Story: rooftop rescue', t: 'Reach Akshu',
+      s: ['The river came in overnight. Akshu is waiting on a roof and the mobile network is gone. Tap Akshu (pink pin) to send a message.',
           'She replied! She is safe for now, but the water is still rising. Open the radar to find her roof.',
           'Follow the arrow and the radar. Wade over: drag the ground, use the arrows, or tap where to go.'],
-      send: 'Send to Asha', reply: 'On the roof with my two goats! Water is at the window.', found: 'Here! Over here! 👋',
-      win: (s, h) => `You reached Asha in ${s} s. Your message hopped ${h} time${h === 1 ? '' : 's'} across a flooded village with no network.`,
+      send: 'Send to Akshu', reply: 'On the roof with my two goats! Water is at the window.', found: 'Here! Over here! 👋',
+      win: (s, h) => `You reached Akshu in ${s} s. Your message hopped ${h} time${h === 1 ? '' : 's'} across a flooded village with no network.`,
       shareT: (s, h) => `I reached someone on a flooded rooftop in ${s} s, ${h} hops, no network. Can you beat it?` },
     beach: { who: 'Raju', btn: '▶ Story: warn Raju', t: 'Warn Raju',
       s: ['The cyclone warning is up and the towers are swaying. Raju is still out by the boats with no signal. Tap Raju (pink pin) to warn him.',
@@ -125,27 +125,27 @@ const STORIES = {
       shareT: (s, h) => `I found my friend in a jammed stadium in ${s} s, ${h} hops, no network. Can you beat it?` },
   },
   hi: {
-    mela: { who: 'मीरा' },
-    trek: { who: 'तारा', btn: '▶ कहानी: तारा को ढूँढें', t: 'तारा को ढूँढें',
-      s: ['तारा ट्रेल पर पीछे छूट गई और कोहरा आ रहा है। ऊपर कोई सिग्नल नहीं। मैसेज भेजने के लिए तारा (गुलाबी पिन) पर टैप करें।',
+    mela: { who: 'अक्षु' },
+    trek: { who: 'अक्षु', btn: '▶ कहानी: अक्षु को ढूँढें', t: 'अक्षु को ढूँढें',
+      s: ['अक्षु ट्रेल पर पीछे छूट गई और कोहरा आ रहा है। ऊपर कोई सिग्नल नहीं। मैसेज भेजने के लिए अक्षु (गुलाबी पिन) पर टैप करें।',
           'जवाब आया! वह आराम करने बैठी और रास्ता खो गया। उसे ढूँढने के लिए रडार खोलें।',
-          'तीर और रडार के पीछे चलें। अँधेरा होने से पहले तारा तक पहुँचें: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
-      send: 'तारा को भेजें', reply: 'मैं आराम करने रुकी और रास्ता खो गया। चारों ओर पत्थर और चीड़ हैं।', found: 'तारा! शुक्र है 🙌',
-      win: (s, h) => `आपने ${s} सेकंड में तारा को ढूँढ लिया। पहला मैसेज दूसरे ट्रेकर्स के फ़ोन से ${h} हॉप में पहुँचा, बिना नेटवर्क के।`,
+          'तीर और रडार के पीछे चलें। अँधेरा होने से पहले अक्षु तक पहुँचें: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
+      send: 'अक्षु को भेजें', reply: 'मैं आराम करने रुकी और रास्ता खो गया। चारों ओर पत्थर और चीड़ हैं।', found: 'अक्षु! शुक्र है 🙌',
+      win: (s, h) => `आपने ${s} सेकंड में अक्षु को ढूँढ लिया। पहला मैसेज दूसरे ट्रेकर्स के फ़ोन से ${h} हॉप में पहुँचा, बिना नेटवर्क के।`,
       shareT: (s, h) => `मैंने ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के एक खोए ट्रेकर को ढूँढा। क्या आप इससे तेज़ कर सकते हैं?` },
-    city: { who: 'लता', btn: '▶ कहानी: लता आंटी का हाल', t: 'लता आंटी का हाल लें',
-      s: ['पूरे शहर में बिजली गई और टावर बंद हैं। 78 साल की लता आंटी आपकी गली में अकेली रहती हैं। मैसेज भेजने के लिए उन पर (गुलाबी पिन) टैप करें।',
+    city: { who: 'अक्षु', btn: '▶ कहानी: अक्षु आंटी का हाल', t: 'अक्षु आंटी का हाल लें',
+      s: ['पूरे शहर में बिजली गई और टावर बंद हैं। 78 साल की अक्षु आंटी आपकी गली में अकेली रहती हैं। मैसेज भेजने के लिए उन पर (गुलाबी पिन) टैप करें।',
           'जवाब आया! वे ठीक हैं पर टॉर्च बुझ रही है। उनकी इमारत ढूँढने के लिए रडार खोलें।',
           'तीर और रडार के पीछे चलें। फ़ोन की रोशनी लेकर जाइए: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
-      send: 'लता आंटी को भेजें', reply: 'बेटा, मैं ठीक हूँ। बस अँधेरा है और टॉर्च कमज़ोर है।', found: 'आ गए! बैठो, बैठो 🙏',
-      win: (s, h) => `आप ${s} सेकंड में लता आंटी तक पहुँचे। टावर बंद थे, फिर भी मैसेज पड़ोसियों के फ़ोन से ${h} हॉप में पहुँचा।`,
+      send: 'अक्षु आंटी को भेजें', reply: 'बेटा, मैं ठीक हूँ। बस अँधेरा है और टॉर्च कमज़ोर है।', found: 'आ गए! बैठो, बैठो 🙏',
+      win: (s, h) => `आप ${s} सेकंड में अक्षु आंटी तक पहुँचे। टावर बंद थे, फिर भी मैसेज पड़ोसियों के फ़ोन से ${h} हॉप में पहुँचा।`,
       shareT: (s, h) => `शहर के ब्लैकआउट में मैंने ${s} सेकंड में, ${h} हॉप से, बिना टावर के पड़ोसी का हाल लिया। क्या आप इससे तेज़ कर सकते हैं?` },
-    flood: { who: 'आशा', btn: '▶ कहानी: छत से बचाव', t: 'आशा तक पहुँचें',
-      s: ['रात में नदी गाँव में घुस आई। आशा छत पर इंतज़ार कर रही है और मोबाइल नेटवर्क चला गया। मैसेज भेजने के लिए आशा (गुलाबी पिन) पर टैप करें।',
+    flood: { who: 'अक्षु', btn: '▶ कहानी: छत से बचाव', t: 'अक्षु तक पहुँचें',
+      s: ['रात में नदी गाँव में घुस आई। अक्षु छत पर इंतज़ार कर रही है और मोबाइल नेटवर्क चला गया। मैसेज भेजने के लिए अक्षु (गुलाबी पिन) पर टैप करें।',
           'जवाब आया! वह अभी सुरक्षित है, पर पानी बढ़ रहा है। उसकी छत ढूँढने के लिए रडार खोलें।',
           'तीर और रडार के पीछे चलें। पानी में चलकर जाइए: ज़मीन खींचें, तीर वाली कुंजियाँ दबाएँ, या जहाँ जाना हो वहाँ टैप करें।'],
-      send: 'आशा को भेजें', reply: 'अपनी दो बकरियों के साथ छत पर हूँ! पानी खिड़की तक है।', found: 'यहाँ! इधर! 👋',
-      win: (s, h) => `आप ${s} सेकंड में आशा तक पहुँचे। बाढ़ वाले गाँव में बिना नेटवर्क के मैसेज ${h} हॉप में पहुँचा।`,
+      send: 'अक्षु को भेजें', reply: 'अपनी दो बकरियों के साथ छत पर हूँ! पानी खिड़की तक है।', found: 'यहाँ! इधर! 👋',
+      win: (s, h) => `आप ${s} सेकंड में अक्षु तक पहुँचे। बाढ़ वाले गाँव में बिना नेटवर्क के मैसेज ${h} हॉप में पहुँचा।`,
       shareT: (s, h) => `मैं ${s} सेकंड में, ${h} हॉप से, बिना नेटवर्क के बाढ़ में छत पर फँसे किसी तक पहुँचा। क्या आप इससे तेज़ कर सकते हैं?` },
     beach: { who: 'राजू', btn: '▶ कहानी: राजू को चेताएँ', t: 'राजू को चेताएँ',
       s: ['चक्रवात की चेतावनी आ गई और टावर हिल रहे हैं। राजू अभी भी नावों के पास है, बिना सिग्नल के। चेताने के लिए राजू (गुलाबी पिन) पर टैप करें।',
@@ -338,7 +338,7 @@ function applyTod(sc) {
 
 /* ---------- state ---------- */
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const NAMES = ['Priya', 'Rohan', 'Meera', 'Kabir', 'Dev', 'Ananya', 'Arjun', 'Isha', 'Vikram', 'Sara', 'Aman', 'Neha', 'Zoya', 'Raghav', 'Tara', 'Kunal', 'Diya', 'Imran', 'Pooja', 'Sameer', 'Leela', 'Nikhil', 'Farah', 'Jas'];
+const NAMES = ['Akshu', 'Rohan', 'Akshu', 'Kabir', 'Dev', 'Akshu', 'Arjun', 'Akshu', 'Vikram', 'Akshu', 'Aman', 'Akshu', 'Akshu', 'Raghav', 'Akshu', 'Kunal', 'Akshu', 'Imran', 'Akshu', 'Sameer', 'Akshu', 'Nikhil', 'Akshu', 'Jas'];
 const JACKETS = ['#2E6E8E', '#8E3B46', '#5B7A2E', '#7A5A9E', '#C9A227', '#3E8E7E', '#9E5B2E', '#46608E', '#B5476B', '#6B8E3B'];
 const SKINS = ['#C68B59', '#A86B3C', '#8D5524', '#E0AC69', '#B97A4A'];
 const HAIR = ['#1B1410', '#2B1D14', '#3A2A1E', '#0E0B09'];
@@ -2175,7 +2175,7 @@ function todChip() {
   c.hidden = scene !== 'trek'; c.textContent = env.tod ? T('tod')[env.tod].split(' · ')[0] : T('tod')[CLOCK];
 }
 
-/* ---------- story: find Meera at the mela ---------- */
+/* ---------- story: find Akshu at the mela ---------- */
 let story = null; queueMicrotask(storyLabel);
 const PINK = '#E4407A';
 function storyStart() {
@@ -2183,7 +2183,7 @@ function storyStart() {
   populate();
   if (story) storyEnd();
   const me = people[0];
-  // Meera: the person furthest along the mesh, so the message has to hop
+  // Akshu: the person furthest along the mesh, so the message has to hop
   const { d } = bfs(); let m = null, best = -1;
   for (const [p, h] of d) { if (p.me) continue; const sc = h * 1000 + dist(p, me); if (sc > best && dist(p, me) > RANGE * 1.6) { best = sc; m = p; } }
   if (!m) for (const p of people) if (!p.me && (!m || dist(p, me) > dist(m, me))) m = p;
@@ -2243,7 +2243,7 @@ function storyShare(btn) {
 }
 function storyDraw(me, d) {
   const m = story.m, t = ST(), md = Math.round(dist(me, m));
-  // a pin over Meera, always
+  // a pin over Akshu, always
   const v = P(m.x, PH * 1.55, m.z), label = '📍 ' + (story.step >= 2 ? t.away(md) : m.name);
   if (v && v.x > 40 && v.x < W - 40 && v.y > 60 && v.y < H - 40) pill(v.x, v.y - 10 * U, label, PINK, '#fff', 12.5);
   else {
