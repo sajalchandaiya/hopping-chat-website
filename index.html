@@ -105,10 +105,11 @@
   <button class="w-open w-ride" id="rideBtn" type="button" hidden></button>
   <div class="w-drone-tip" id="droneTip" hidden></div>
   <canvas class="mini" id="wmap" role="button" tabindex="0" aria-label="Map (N)" aria-expanded="false"></canvas>
-  <div class="m-hud" id="mHud" hidden aria-live="polite"></div>
+  <div class="m-hud" id="mHud" hidden></div>
   <div class="joy" id="joy" aria-hidden="true"><span></span></div>
   <button class="jump-b" id="jumpBtn" type="button" aria-label="Jump">⤒</button>
-  <div class="m-card" id="mCard" hidden role="status"></div>
+  <div class="m-card" id="mCard" hidden></div>
+  <div class="sr-only" id="mSay" aria-live="polite" aria-atomic="true"></div>
   <div class="m-list" id="mList" hidden></div>
   <div class="w-scenes" role="group" aria-label="Scene">
     <button data-scene="trek" class="on" aria-pressed="true" data-i18n="scTrek">Trek</button>
@@ -274,7 +275,7 @@
 
 <section class="w final rv" id="get" aria-labelledby="get-title">
   <img src="assets/icon-192.png" alt="Hopping Chat icon" width="96" height="96">
-  <h2 id="get-title" data-i18n="gH">Get Hopping Chat</h2>
+  <h2 id="get-title" tabindex="-1" data-i18n="gH">Get Hopping Chat</h2>
   <p class="lead" style="margin:0 auto" data-i18n="gP">The app isn't on the app stores yet. The easiest way to get it is the offline way: from a friend's phone.</p>
   <div class="get-steps">
     <div><b data-i18n="g1">1. Find a friend who has it</b><span data-i18n="g1d">No internet needed for this part either.</span></div>

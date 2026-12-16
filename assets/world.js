@@ -198,7 +198,8 @@ STR.en.g = {
   getIn: r => `E · get on the ${r}`, getOut: r => `E · get off the ${r}`, items: { bank: 'Power banks', vest: 'Life jackets' },
   droneN: 'Drone', droneLow: 'Drone battery low, coming home', droneTip: matchMedia('(hover: none)').matches ? 'Flying the drone · tap the ground to send it there · tap the drone button to park it' : 'Flying the drone · arrows or WASD to steer · G to park it as a relay', droneBack: 'Drone relay parked in the air · G to steer it', droneHome: 'Drone coming home',
   fsOn: 'Full screen (F)', fsOff: 'Leave full screen (F)', mapHelp: 'Orange: goal · green: vehicle · dots: people (orange = in the mesh) · click or N to close', mapL: 'Map (N)',
-  share: 'Share', copied: 'Link copied', shareT: (n, s) => `I finished "${n}" in ${s} s in the Hopping Chat offline world. Can you beat it?`,
+  share: 'Share', copied: 'Link copied', getApp: 'Get the app', appLine: 'This works the same on real phones. The app isn’t on the app stores yet: get it from a friend’s phone, offline.',
+  stepDone: (k, n, next) => `Step ${k} of ${n} done. Next: ${next}`, shareT: (n, s) => `I finished "${n}" in ${s} s in the Hopping Chat offline world. Can you beat it?`,
   best: s => `Best ${s} s`, beat: s => `Time to beat: ${s} s`, newBest: 'New best time!', beatOk: s => `You beat ${s} s!`, beatNo: s => `The time to beat was ${s} s. Try again?`,
   fewHops: (h, n) => `It got there in ${h} hop${h === 1 ? '' : 's'}. This one needs a chain of at least ${n}: drop relay phones (R) further out.`,
   steps: { walk: ['Walk: arrow keys or WASD. Drag to look around.', 'Walk: use the stick, or tap the ground.'], run: ['Run: hold Shift while you walk.', ''], jump: ['Jump: press Space.', ''],
@@ -245,7 +246,8 @@ STR.hi.g = {
   getIn: r => `E · ${r} पर बैठें`, getOut: r => `E · ${r} से उतरें`, items: { bank: 'पावर बैंक', vest: 'लाइफ़ जैकेट' },
   droneN: 'ड्रोन', droneLow: 'ड्रोन की बैटरी कम, वापस आ रहा है', droneTip: matchMedia('(hover: none)').matches ? 'ड्रोन उड़ रहा है · भेजने के लिए ज़मीन पर टैप करें · रोकने के लिए ड्रोन बटन' : 'ड्रोन उड़ रहा है · तीर या WASD से चलाएँ · रिले की तरह रोकने के लिए G', droneBack: 'ड्रोन रिले हवा में रुका है · चलाने के लिए G', droneHome: 'ड्रोन वापस आ रहा है',
   fsOn: 'फ़ुल स्क्रीन (F)', fsOff: 'फ़ुल स्क्रीन बंद (F)', mapHelp: 'नारंगी: लक्ष्य · हरा: गाड़ी · बिंदु: लोग (नारंगी = मेश में) · बंद करने के लिए क्लिक या N', mapL: 'नक्शा (N)',
-  share: 'शेयर करें', copied: 'लिंक कॉपी हो गया', shareT: (n, s) => `मैंने Hopping Chat की ऑफ़लाइन दुनिया में "${n}" ${s} सेकंड में पूरा किया। क्या आप इससे तेज़ कर सकते हैं?`,
+  share: 'शेयर करें', copied: 'लिंक कॉपी हो गया', getApp: 'ऐप पाएँ', appLine: 'असली फ़ोनों पर भी यही होता है। ऐप अभी ऐप स्टोर पर नहीं है: इसे किसी दोस्त के फ़ोन से, ऑफ़लाइन पाइए।',
+  stepDone: (k, n, next) => `${n} में से ${k} कदम पूरे। अगला: ${next}`, shareT: (n, s) => `मैंने Hopping Chat की ऑफ़लाइन दुनिया में "${n}" ${s} सेकंड में पूरा किया। क्या आप इससे तेज़ कर सकते हैं?`,
   best: s => `सबसे अच्छा ${s} सेकंड`, beat: s => `हराने का समय: ${s} सेकंड`, newBest: 'नया सबसे अच्छा समय!', beatOk: s => `आपने ${s} सेकंड को हरा दिया!`, beatNo: s => `हराने का समय ${s} सेकंड था। फिर कोशिश करें?`,
   fewHops: (h, n) => `मैसेज ${h} हॉप में पहुँचा। इसमें कम से कम ${n} हॉप की कड़ी चाहिए: रिले फ़ोन (R) और दूर रखिए।`,
   steps: { walk: ['चलें: तीर या WASD। चारों ओर देखने के लिए खींचें।', 'चलें: स्टिक से, या ज़मीन पर टैप करके।'], run: ['दौड़ें: चलते समय Shift दबाए रखें।', ''], jump: ['कूदें: Space दबाएँ।', ''],
@@ -1406,7 +1408,7 @@ function overlay(d, prev, dt) {
   cx.globalAlpha = 1;
 
   if (hover && !hover.me) { const v = P(hover.x, PH * 1.3, hover.z); if (v) pill(v.x, v.y - 4, T('who')(hover.name, d.get(hover) || 0, Math.round(dist(hover, me))), 'rgba(246,239,227,.95)', '#1C2016', 12); }
-  if (S.rides) for (const r of S.rides) if (r !== me.ride) { const v = P(r.x, 0, r.z); if (v && v.d > 4) { drawRide(r, v); if (!game || !me.ride) { const near = dist(r, me) < 34; if (near) pill(v.x, v.y + 18 * U, T('g').getIn(T('g').rides[r.t]), 'rgba(246,239,227,.95)', '#1C2016', 11.5); } } }
+  if (S.rides) for (const r of S.rides) if (r !== me.ride) { const v = P(r.x, 0, r.z); if (v && v.d > 4) { if (!R3) drawRide(r, v); if (!game || !me.ride) { const near = dist(r, me) < 34; if (near) pill(v.x, v.y + 18 * U, T('g').getIn(T('g').rides[r.t]), 'rgba(246,239,227,.95)', '#1C2016', 11.5); } } }
   if (story) storyDraw(me, d);
   if (game) gameDraw(me);
   miniDraw(dt);
@@ -1439,6 +1441,20 @@ function staticOn(on) {
   if (!soundOn || !ac) return;
   if (on && !stat) { const s = ac.createBufferSource(); s.buffer = noise(false); s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .8; const g = ac.createGain(); g.gain.value = .025; s.connect(f).connect(g).connect(ac.destination); s.start(); stat = s; tone(1200, .05, 'square', .03); }
   if (!on && stat) { try { stat.stop(); } catch (e) { /* already stopped */ } stat = null; tone(900, .06, 'square', .03); }
+}
+/** One running engine voice: pitch and volume follow speed. Scooter buzz, auto putter, jeep growl, boat outboard, drone whine. */
+let eng = null;
+const ENG = { scooter: [55, 'sawtooth', 900, .05], auto: [38, 'square', 500, .035], jeep: [32, 'sawtooth', 380, .06], boat: [46, 'sawtooth', 700, .05], drone: [180, 'sawtooth', 2400, .022] };
+function engineTick() {
+  const me = people[0], kind = drone && !drone.back && drone.ctl ? 'drone' : me.ride ? me.ride.t : drone ? 'drone' : null;
+  if (!soundOn || !ac || !kind || document.hidden) { if (eng) { const e = eng; eng = null; e.g.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch (x) { /* already stopped */ } }, 400); } return; }
+  if (eng && eng.kind !== kind) { const e = eng; eng = null; e.g.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch (x) { /* already stopped */ } }, 300); }
+  const [f0, type, lp, vol] = ENG[kind];
+  if (!eng) { const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = type; o2.type = type; o2.detune.value = kind === 'drone' ? 14 : 7; f.type = 'lowpass'; f.frequency.value = lp; g.gain.value = 0;
+    o.connect(f); o2.connect(f); f.connect(g).connect(ac.destination); o.start(); o2.start(); eng = { o, o2, f, g, kind }; }
+  const v = kind === 'drone' ? Math.hypot(drone.svx || 0, drone.svz || 0) / 95 : Math.abs(me.ride.v) / (RIDE[kind] || 140), t = ac.currentTime;
+  eng.o.frequency.setTargetAtTime(f0 * (1 + v * (kind === 'drone' ? .6 : 1.4)), t, .08); eng.o2.frequency.setTargetAtTime(f0 * (1 + v * (kind === 'drone' ? .6 : 1.4)) * (kind === 'drone' ? 1.5 : 1), t, .08);
+  eng.f.frequency.setTargetAtTime(lp * (1 + v), t, .1); eng.g.gain.setTargetAtTime(vol * (.45 + v * .55), t, .1);
 }
 $('sndBtn')?.addEventListener('click', e => {
   soundOn = !soundOn;
@@ -1649,7 +1665,6 @@ function rideUpdate(dt, kx, kf) { // kx, kf: steering and throttle
   else { me.x = nx; me.z = nz; }
   keepIn(me); r.x = me.x; r.z = me.z; me.moving = false; me.vx = Math.sin(r.a); me.vz = Math.cos(r.a);
   if (Math.abs(r.v) > 12 && !down && !fpp()) { let d = r.a + Math.PI - cam.uyaw; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.uyaw += d * Math.min(1, dt * 2.2); }
-  if (soundOn && ac && Math.abs(r.v) > 8 && r.t !== 'boat' && Math.random() < dt * 6) tone(70 + Math.abs(r.v) * .5, .09, 'sawtooth', .012);
   if (!roamed) { roamed = true; cv.closest('.world')?.classList.add('roam'); }
 }
 let shownRide = undefined;
@@ -1689,7 +1704,6 @@ function droneUpdate(dt, kx, kf) {
     d.svx = (d.svx || 0) + (vx / m * sp - (d.svx || 0)) * Math.min(1, dt * 3); d.svz = (d.svz || 0) + (vz / m * sp - (d.svz || 0)) * Math.min(1, dt * 3);
   } else { d.svx = (d.svx || 0) * (1 - Math.min(1, dt * 2)); d.svz = (d.svz || 0) * (1 - Math.min(1, dt * 2)); }
   d.x += (d.svx || 0) * dt; d.z += (d.svz || 0) * dt; keepIn(d); d.tx = d.x; d.tz = d.z;
-  if (soundOn && ac && Math.random() < dt * 3) tone(220 + Math.random() * 30, .15, 'sawtooth', .006);
 }
 function droneUi() {
   const b = $('droneBtn'); if (!b) return; const g = T('g');
@@ -1784,9 +1798,17 @@ function mStart(i) {
     let t = null; for (const p of people) if (!p.me && !p.relay && dist(p, me) > 220 && dist(p, me) < 480) { t = p; break; } t = t || farthestPerson();
     t.mTarget = 1; t.still = true; t.pause = 1e9; t.help = 1e9; st.target = t; ring(t.x, t.z, RED, 60);
   }
-  game.st = st; hudRender(); tone(523, .12, 'triangle', .05); tone(659, .12, 'triangle', .05, .12); tone(784, .2, 'triangle', .05, .24);
+  if (m.time) { // the time limit follows the route this time round: straight-line distance at a brisk pace, plus slack
+    const run = me.sp * 2, legs = [];
+    if (m.type === 'collect') { let a = me, left = st.items.slice(); while (left.length) { left.sort((p, q) => dist(a, p) - dist(a, q)); legs.push(dist(a, left[0]) / run); a = left.shift(); } }
+    if (m.type === 'drive' && st.ride) legs.push(dist(me, st.ride) / run, dist(st.ride, st.at) / (RIDE[st.ride.t] || 140));
+    if (m.type === 'sos') { const r = S.rides && S.rides[0]; legs.push(r && r.t === 'boat' ? dist(me, r) / run + dist(r, st.target) / RIDE.boat : dist(me, st.target) / run); }
+    const need = legs.reduce((a, b) => a + b, 0);
+    st.limit = Math.round(clamp(need * 3 + 30, 40, 120)); // room for looking around, turning and a wrong turn
+  }
+  game.st = st; hudRender(); sr(T('g').m[m.id][0] + '. ' + document.querySelector('#mHud .m-brief').textContent); tone(523, .12, 'triangle', .05); tone(659, .12, 'triangle', .05, .12); tone(784, .2, 'triangle', .05, .24);
 }
-function mTime() { const st = game.st; return st.m.time ? Math.max(0, st.m.time - (time - st.t0)) : null; }
+function mTime() { const st = game.st; return st.m.time ? Math.max(0, (st.limit || st.m.time) - (time - st.t0)) : null; }
 function gameTick() {
   const st = game && game.st; if (!st || st.done || st.failed) return;
   const me = people[0], m = st.m;
@@ -1800,13 +1822,13 @@ function gameTick() {
     if (stp === 'jump') ok = !!me.jump;
     if (stp === 'ride') ok = !!me.ride;
     if (stp === 'drone') ok = !!drone;
-    if (ok) { st.k++; tone(660 + st.k * 90, .12, 'triangle', .05); buzz(15); hudRender(); if (st.k >= st.steps.length) mEnd(true); }
+    if (ok) { st.k++; tone(660 + st.k * 90, .12, 'triangle', .05); buzz(15); hudRender(); if (st.k < st.steps.length) sr(T('g').stepDone(st.k, st.steps.length, T('g').steps[st.steps[st.k]][TOUCH ? 1 : 0])); if (st.k >= st.steps.length) mEnd(true); }
   }
   if (m.type === 'reach' && dist(me, st.at) < 26) mEnd(true);
   if (m.type === 'drive' && me.ride && dist(me, st.at) < 34) mEnd(true);
   if (m.type === 'drone' && drone && Math.hypot(drone.x - st.at.x, drone.z - st.at.z) < 40) mEnd(true);
   if (m.type === 'sos' && dist(me, st.target) < 22) { st.target.help = 0; say(st.target, T('g').thanks, CREAM, 3); mEnd(true); }
-  if (m.type === 'collect') for (const it of st.items) if (!it.got && Math.hypot(me.x - it.x, me.z - it.z) < 16) { it.got = 1; st.got++; tone(880 + st.got * 80, .1, 'sine', .05); buzz(12); ring(it.x, it.z, ACC, 20, .6); hudRender(); if (st.got >= m.n) mEnd(true); }
+  if (m.type === 'collect') for (const it of st.items) if (!it.got && Math.hypot(me.x - it.x, me.z - it.z) < 16) { it.got = 1; st.got++; tone(880 + st.got * 80, .1, 'sine', .05); buzz(12); ring(it.x, it.z, ACC, 20, .6); hudRender(); sr(T('g').items[m.item] + ` ${st.got}/${m.n}`); if (st.got >= m.n) mEnd(true); }
   if (time - (st.hudAt || 0) > .25) { st.hudAt = time; hudTimer(); }
 }
 function gameEvt(kind, a, b) {
@@ -1844,11 +1866,21 @@ function mEnd(win) {
   if (win && ni >= 0) mk(g.next, () => mStart(ni), true); else if (win) p.textContent += ' ' + g.allDone;
   mk(win ? g.again : g.retry, () => mStart(game.i), !win);
   if (win) { const sb = mk(g.share, () => mShare(m, secs, sb)); }
+  const nDone = Object.keys(gsave.done).length;
+  if (win && (nDone === 1 || nDone === 3 || nDone % 5 === 0)) { const ga = document.createElement('p'); ga.className = 'm-app'; ga.textContent = g.appLine; c.append(ga); }
+  if (win) mk(g.getApp, () => { gameEnd(); goGet(); });
   mk(g.list, () => listOpen());
-  c.append(k, h, p); if (win) c.append(real); c.append(row); hudRender(); setTimeout(() => row.querySelector('button')?.focus({ preventScroll: true }), 50);
+  const ga = c.querySelector('.m-app'); c.append(k, h, p); if (win) c.append(real); if (ga) c.append(ga); c.append(row); hudRender(); sr(k.textContent + '. ' + h.textContent + '. ' + p.textContent); setTimeout(() => row.querySelector('button')?.focus({ preventScroll: true }), 50);
 }
+/** Scroll to "Get the app". The tour sections change height as they come into view, so keep going until it is really on screen. */
+function goGet(n = 0) {
+  const el = $('get'); if (!el) return;
+  el.scrollIntoView({ block: 'start' }); const top = el.getBoundingClientRect().top;
+  if (n < 8 && Math.abs(top) > 40) setTimeout(() => goGet(n + 1), 250); else el.querySelector('h2')?.focus?.({ preventScroll: true });
+}
+function sr(text) { const el = $('mSay'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = text; }, 60); }
 function mShare(m, secs, btn) {
-  const g = T('g'), url = location.origin + location.pathname + `?m=${m.id}&t=${secs}`, text = g.shareT(g.m[m.id][0], secs);
+  const g = T('g'), url = new URL(`m/${m.id}.html?t=${secs}`, location.origin + location.pathname.replace(/[^/]*$/, '')).href, text = g.shareT(g.m[m.id][0], secs);
   if (navigator.share) navigator.share({ title: 'Hopping Chat', text, url }).catch(() => {});
   else navigator.clipboard?.writeText(text + ' ' + url).then(() => { btn.textContent = g.copied; });
 }
@@ -1887,6 +1919,7 @@ function listOpen() {
     const t = document.createElement('b'); t.textContent = (gsave.done[m.id] ? '✓ ' : '') + g.m[m.id][0]; const sm = document.createElement('small'); sm.textContent = T('scn')[m.sc] + (gsave.done[m.id] ? ` · ${gsave.done[m.id]} s` : '');
     b.append(t, sm); b.onclick = () => { if (!game) gameStart(i); else mStart(i); }; ul.appendChild(b); });
   box.append(top, ul);
+  setTimeout(() => (ul.querySelector('.m-it.on') || ul.querySelector('.m-it'))?.focus({ preventScroll: true }), 40);
 }
 function gameDraw(me) {
   const st = game.st; if (!st) return; const m = st.m, g = T('g');
@@ -2350,7 +2383,7 @@ function frame(ts) {
     // while people read the page below, the world behind runs at half rate to save battery
     if (fly) { frame.acc = (frame.acc || 0) + dt; if (frame.acc < 1 / 32) return; dt = Math.min(.08, frame.acc); frame.acc = 0; }
     try {
-      time += dt; update(dt); draw(dt); if (game) gameTick(); rideUi(); if (drone && time - (drone.tipAt || 0) > .25) { drone.tipAt = time; droneUi(); }
+      time += dt; update(dt); draw(dt); if (game) gameTick(); rideUi(); engineTick(); if (drone && time - (drone.tipAt || 0) > .25) { drone.tipAt = time; droneUi(); }
       if (time - statAt > .25) { statAt = time; stats(); }
     } catch (err) {
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.shadowBlur = 0; cx.setLineDash([]);

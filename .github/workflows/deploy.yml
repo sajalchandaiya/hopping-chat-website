@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Blog pages are up to date with scripts/blog_posts.py
-        run: python3 scripts/build_blog.py && git diff --exit-code -- blog play.html plan.html
+        run: python3 scripts/build_blog.py && python3 scripts/build_missions.py && git diff --exit-code -- blog play.html plan.html m
       - name: Check links, assets, accessibility basics and privacy
         run: python3 scripts/check_site.py
       - name: Check JavaScript syntax
@@ -36,7 +36,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -R *.html blog styles.css main.js sw.js assets .nojekyll robots.txt manifest.webmanifest _site/
+          cp -R *.html blog m styles.css main.js sw.js assets .nojekyll robots.txt manifest.webmanifest _site/
           python3 scripts/build_blog.py --sitemap _site/sitemap.xml
           # a new offline cache for every release
           sed -i "s/__VERSION__/${GITHUB_SHA::8}/" _site/sw.js
