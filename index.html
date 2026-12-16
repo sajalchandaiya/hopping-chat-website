@@ -215,13 +215,18 @@
   <div class="rv"><div class="k" data-i18n="rK">How far can it go?</div><h2 data-i18n="rH">More people, more reach.</h2><p class="lead" data-i18n="rP">One phone reaches about 100 m outdoors. Every phone in between passes your message on. Move the sliders.</p></div>
   <div class="reach rv">
     <div class="ctl">
-      <label><span data-i18n="rPeople">People in a line</span><b id="vPeople">6</b></label>
+      <label for="sPeople"><span data-i18n="rPeople">People in a line</span><b id="vPeople">6</b></label>
       <input type="range" id="sPeople" min="1" max="30" value="6">
-      <label><span data-i18n="rGap">Distance between them</span><b id="vGap">60 m</b></label>
+      <label for="sGap"><span data-i18n="rGap">Distance between them</span><b id="vGap">60 m</b></label>
       <input type="range" id="sGap" min="10" max="140" step="5" value="60">
-      <div class="out"><div class="num" id="vReach">420 m</div><small id="vNote">from you to the last person · 7 hops</small></div>
+      <div class="out"><div class="num" id="vReach" aria-live="polite">360 m</div><small id="vNote">from you to the last person · 6 hops</small>
+        <div class="cmpb">
+          <div class="cb one"><span data-i18n="rOne">One phone alone</span><i><em id="bOne"></em></i><b>100 m</b></div>
+          <div class="cb"><span data-i18n="rChain">Hopping along the line</span><i><em id="bChain"></em></i><b id="vChain">360 m</b></div>
+        </div>
+      </div>
     </div>
-    <div><div class="track"><canvas id="line"></canvas></div><div class="scale"><span data-i18n="you">You</span><span id="vEnd">420 m</span></div></div>
+    <div class="track"><canvas id="line" role="img" aria-label="People in a line passing a message along"></canvas></div>
   </div>
 </div></section>
 

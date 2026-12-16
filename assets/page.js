@@ -30,7 +30,7 @@ const STR = {
     sHold: 'Hold for SOS', sIn: 'Sending in', sCancel: 'Cancel', sSent: 'SOS sent to 7 people nearby', sCancelled: 'Cancelled, nothing sent',
     mDrag: 'Drag Priya around', mAway: m => `Priya · ${m} m that way`,
     lMsg: 'Meet at the gate at 6', lBtn: 'Send it', lWire: 'What other phones carry:', lRead: "Only Priya's phone can read it:",
-    reachHint: 'Tip: drag the line to spread people out',
+    reachHint: '⟷ Drag to spread people out',
     dLeft: 'Normal phone', dRight: 'Hopping Chat', dNoSvc: 'No service', dMsg: 'Where are you? We are at the gate', dFail: 'Not delivered', dOk: 'Delivered · 3 hops',
     dHint: 'Drag the divider', dL: 'Compare: drag to show more of Hopping Chat or of a normal phone',
     shake: '📳 Shake to send', shakeOn: '📳 Shake your phone now', shakeNo: 'Motion is not available here',
@@ -47,7 +47,7 @@ const STR = {
     sHold: 'SOS के लिए दबाएँ', sIn: 'भेजा जा रहा है', sCancel: 'रद्द करें', sSent: 'पास के 7 लोगों को SOS भेजा', sCancelled: 'रद्द हुआ, कुछ नहीं भेजा',
     mDrag: 'प्रिया को खींचें', mAway: m => `प्रिया · उस तरफ़ ${m} मी`,
     lMsg: '6 बजे गेट पर मिलो', lBtn: 'भेजें', lWire: 'दूसरे फ़ोन यह ले जाते हैं:', lRead: 'सिर्फ़ प्रिया का फ़ोन इसे पढ़ सकता है:',
-    reachHint: 'सुझाव: लोगों को दूर करने के लिए लाइन को खींचें',
+    reachHint: '⟷ लोगों को दूर करने के लिए खींचें',
     dLeft: 'आम फ़ोन', dRight: 'Hopping Chat', dNoSvc: 'नेटवर्क नहीं', dMsg: 'कहाँ हो? हम गेट पर हैं', dFail: 'नहीं पहुँचा', dOk: 'पहुँच गया · 3 हॉप',
     dHint: 'बीच की लाइन खींचें', dL: 'तुलना: Hopping Chat या आम फ़ोन को ज़्यादा दिखाने के लिए खींचें',
     shake: '📳 हिलाकर भेजें', shakeOn: '📳 अब फ़ोन हिलाएँ', shakeNo: 'यहाँ मोशन उपलब्ध नहीं है',
@@ -252,7 +252,7 @@ const DEMOS = {
 /* ---------- 3. range: drag the line ---------- */
 const lc = $('#line'), gap = $('#sGap');
 if (lc && gap) {
-  const hint = el('p', 'drag-hint', ''); lc.closest('.track').after(hint);
+  const hint = el('p', 'drag-hint', ''); lc.closest('.track').appendChild(hint);
   renders.push(() => { hint.textContent = T('reachHint'); });
   let dragging = false, x0 = 0, g0 = 0;
   lc.style.touchAction = 'pan-y'; lc.style.cursor = 'ew-resize';

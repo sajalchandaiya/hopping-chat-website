@@ -26,7 +26,7 @@ ph:'मैसेज लिखें…',wkH:'वॉकी-टॉकी',hold:'�
 sosIn:'SOS भेजा जा रहा है',sosP:'आपकी लोकेशन पहुँच में मौजूद सभी को जाती है। उनके फ़ोन इसे आगे भेजते हैं।',cancel:'रद्द करें',
 nHome:'होम',nChats:'चैट',nWalkie:'वॉकी',nMe:'मैं',
 rK:'कितनी दूर तक?',rH:'जितने लोग, उतनी दूरी।',rP:'एक फ़ोन खुले में लगभग 100 मी तक पहुँचता है। बीच का हर फ़ोन मैसेज आगे भेजता है। स्लाइडर हिलाइए।',
-rPeople:'एक लाइन में लोग',rGap:'उनके बीच की दूरी',you:'आप',
+rPeople:'एक लाइन में लोग',rOne:'सिर्फ़ एक फ़ोन',rChain:'लाइन में हॉप करते हुए',outR:'पहुँच से बाहर',rGap:'उनके बीच की दूरी',you:'आप',
 fK:'फ़ीचर',fH:'बिना नेटवर्क के सब कुछ।',f1:'देखें कौन पास है',f1d:'पहुँच में मौजूद लोगों का लाइव रडार, और वे कितने हॉप दूर हैं।',f2:'वॉकी-टॉकी',f2d:'चैनल 1–9 पर दबाकर बोलें, लाइव या क्लिप जो दूर तक जाती है।',f3:'चैट और ग्रुप',f3d:'निजी चैट, फ़ोटो, वॉइस नोट और ग्रुप ट्रिप।',f4d:'एक बार दबाकर रखने से आपकी लोकेशन सबको, सायरन के साथ।',f5:'नक्शा और दिशा',f5d:'देखें आपके लोग कहाँ हैं और तीर के सहारे उन तक पहुँचें।',f6:'पूरी तरह निजी',f6d:'एंड-टू-एंड एन्क्रिप्टेड। न अकाउंट, न सर्वर। चैट आपके फ़ोन में ही।',
 cK:'Hopping क्यों',cH:'दूसरे तरीकों से तुलना।',cBle:'दूसरे ब्लूटूथ चैट ऐप',cRadio:'वॉकी-टॉकी रेडियो',cSms:'SMS / WhatsApp',
 qH:'लोग जो पूछते हैं।',gH:'Hopping Chat पाएँ',gP:'ऐप अभी स्टोर पर नहीं है। सबसे आसान तरीका भी ऑफ़लाइन है: दोस्त के फ़ोन से।',g1:'1. जिसके पास ऐप है, उसे ढूँढें',g1d:'इसके लिए भी इंटरनेट नहीं चाहिए।',g2:'2. वे Me → ऐप ऑफ़लाइन शेयर करें दबाएँ',g2d:'ऐप ब्लूटूथ या Quick Share से आता है।',g3:'3. इंस्टॉल करें और हाय कहें',g3d:'ब्लूटूथ चालू करें और आप मेश में हैं।',pA:'Android: ऑफ़लाइन शेयर',pI:'iPhone: अभी उपलब्ध नहीं',skip:'सामग्री पर जाएँ',
@@ -44,7 +44,7 @@ sosIn:'SENDING SOS IN',sosP:'Your location goes to everyone in range. Their phon
 toastAdd:'Phone added',toastNo:'Out of reach: no phone in between',toastSent:n=>`Delivered · ${n} hop${n>1?'s':''}`,safeDone:'Everyone told ✓',
 qMapT:'The map works with no download',qAidT:'First aid guide works offline',qBoardT:'Board: notices for everyone nearby',
 delivered:n=>`delivered · ${n} hop${n>1?'s':''}`,sending:'sending…',youTalk:'You are talking',toCh:n=>`7 listening on channel ${n}`,sent:'Sent ✓',sosSent:'SOS SENT',sosSentP:'Reached 7 people. Keep the app open until help arrives.',ok:'OK',
-reachNote:h=>`from you to the last person · ${h} hop${h>1?'s':''}`,tooFar:'Too far apart: messages stop when the gap is over 100 m',
+you:'You',outR:'out of range',reachNote:h=>`from you to the last person · ${h} hop${h>1?'s':''}`,tooFar:'Too far apart: messages stop when the gap is over 100 m',
 faq:[['Do I need internet or a SIM?','No. Phones connect to each other over Bluetooth. Android also uses a faster Wi-Fi link between phones.'],['How far does it work?','About 100 m from one phone outdoors. Every phone in between carries your message further.'],['Are my chats stored anywhere?','No. There are no servers. Chats stay only on your phones, and they are end-to-end encrypted.'],['Does it work on iPhone?','The iPhone version isn\'t publicly available yet. For now the Android app is shared offline from a friend\'s phone.'],['How do I get the app?','Ask someone who has it to tap Me → Share the app offline. It arrives over Bluetooth or Quick Share, no internet needed.'],['How much battery does it use?','It uses Bluetooth Low Energy, so it usually lasts the whole day.']],
 cmp:{ble:[['Opens with no internet the first time','Yes','Often no'],['Walkie-talkie','Yes','No'],['SOS, check-ins and first aid','Yes','No'],['Hindi','Yes','No']],radio:[['No extra device to buy','Yes','No'],['Text, photos and location','Yes','No'],['Encrypted','Yes','No'],['Reaches further over many hops','Yes','No']],sms:[['Works with no network','Yes','No'],['Nothing stored on a server','Yes','No'],['Help from strangers nearby','Yes','No'],['Works in a packed crowd','Yes','Often no']]},
 cmpH:['','Hopping','They']
@@ -142,18 +142,46 @@ $('#sosCancel').onclick=()=>{clearInterval(sosT);$('#sosov').classList.remove('o
 /* ---------- reach calculator ---------- */
 const lc=$('#line'),lx=lc.getContext('2d');
 function updReach(){const p=+$('#sPeople').value,g=+$('#sGap').value;$('#vPeople').textContent=p;$('#vGap').textContent=g+' m';
-  const ok=g<=100,total=ok?p*g:0;$('#vReach').textContent=ok?(total>=1000?(total/1000).toFixed(1)+' km':total+' m'):'—';
-  $('#vNote').textContent=ok?S('reachNote')(p):S('tooFar');$('#vEnd').textContent=ok?$('#vReach').textContent:'100 m';drawLine()}
+  const ok=g<=100,total=ok?p*g:0,fmt=m=>m>=1000?(m/1000).toFixed(1)+' km':m+' m';$('#vReach').textContent=ok?fmt(total):'—';$('#vReach').classList.toggle('bad',!ok);
+  $('#vNote').textContent=ok?S('reachNote')(p):S('tooFar');
+  const mx=Math.max(100,total);$('#bOne').style.width=(100/mx*100)+'%';$('#bChain').style.width=(total/mx*100)+'%';$('#vChain').textContent=ok?fmt(total):'—';
+  for(const [el,lo,hi] of [[$('#sPeople'),1,30],[$('#sGap'),10,140]])el.style.setProperty('--p',((el.value-lo)/(hi-lo)*100)+'%');
+  lineT=0;drawLine()}
 let lineT=0;
-function drawLine(){const r=lc.getBoundingClientRect();if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);lc.width=r.width*dp;lc.height=r.height*dp;lx.setTransform(dp,0,0,dp,0,0);
-  const p=+$('#sPeople').value,g=+$('#sGap').value,w=r.width,h=r.height,ok=g<=100,pad=26,n=p+1,stepx=(w-pad*2)/Math.max(1,n-1),y=h/2;
-  const acc=css('--acc'),ln=css('--ln'),s2=css('--s2'),ink=css('--ink');lx.clearRect(0,0,w,h);
-  for(let i=0;i<n-1;i++){lx.strokeStyle=ok?acc:(i===0?'#E5232F':ln);lx.globalAlpha=ok?.6:1;lx.lineWidth=2;lx.setLineDash(ok?[]:[4,5]);lx.beginPath();lx.moveTo(pad+i*stepx,y);lx.lineTo(pad+(i+1)*stepx,y);lx.stroke()}
+/* the line: phones, each one's 100 m reach, and the message hopping along */
+function drawLine(){const r=lc.getBoundingClientRect();if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);
+  if(lc.width!==Math.round(r.width*dp)||lc.height!==Math.round(r.height*dp)){lc.width=Math.round(r.width*dp);lc.height=Math.round(r.height*dp)}lx.setTransform(dp,0,0,dp,0,0);
+  const p=+$('#sPeople').value,g=+$('#sGap').value,w=r.width,h=r.height,ok=g<=100,n=p+1,pad=Math.max(30,w*.05),step=(w-pad*2)/Math.max(1,n-1),y=h*.46,ax=h-34;
+  const acc=css('--acc'),ln=css('--ln'),s2=css('--s2'),ink=css('--ink'),sub=css('--sub'),red='#E5232F';lx.clearRect(0,0,w,h);
+  const X=i=>pad+i*step,R=Math.min(100/g*step,h*.4),sc=n>18?.62:n>10?.8:1;
+  // where the message is: 0..n-1 along the line, then a short rest at the end
+  const cyc=ok?(n-1)*.9+1.2:2.2,t=reduce?(ok?n-1:.5):Math.min(lineT%cyc,ok?n-1:.55),at=ok?t:Math.min(t,.55);
+  // reach circles
+  for(let i=0;i<n;i++){const lit=i<=at+.001;lx.beginPath();lx.arc(X(i),y,R,0,7);lx.fillStyle=acc;lx.globalAlpha=lit?.07:.025;lx.fill();lx.globalAlpha=lit?.35:.14;lx.strokeStyle=acc;lx.lineWidth=1;lx.setLineDash([3,4]);lx.stroke()}
   lx.setLineDash([]);lx.globalAlpha=1;
-  for(let i=0;i<n;i++){const x=pad+i*stepx,r0=i===0?11:Math.max(4,Math.min(9,180/n));lx.fillStyle=i===0?acc:s2;lx.strokeStyle=i===0?acc:(ok?acc:ln);lx.lineWidth=2;lx.beginPath();lx.arc(x,y,r0,0,7);lx.fill();lx.stroke()}
-  if(ok&&!reduce){const tt=(lineT%1),seg=Math.floor(tt*(n-1)),f=tt*(n-1)-seg,x=pad+(seg+f)*stepx;lx.fillStyle=acc;lx.shadowColor=acc;lx.shadowBlur=14;lx.beginPath();lx.arc(x,y,5,0,7);lx.fill();lx.shadowBlur=0}
-  lx.fillStyle=ink;lx.font='600 12px "Space Grotesk"';lx.textAlign='center';lx.fillText(ok?`${g} m`:'> 100 m',pad+stepx/2,y-18)}
-(function loop(){lineT+=.004;drawLine();requestAnimationFrame(loop)})();
+  // links
+  for(let i=0;i<n-1;i++){const bad=!ok&&i===0;lx.strokeStyle=bad?red:(ok?acc:ln);lx.globalAlpha=bad||ok?(i<at?.95:.35):.6;lx.lineWidth=bad?2:3;lx.setLineDash(ok?[]:[5,6]);lx.beginPath();lx.moveTo(X(i),y);lx.lineTo(X(i+1),y);lx.stroke()}
+  lx.setLineDash([]);lx.globalAlpha=1;
+  // phones
+  const pw=14*sc,ph=24*sc;
+  for(let i=0;i<n;i++){const x=X(i),me=i===0,lit=ok&&i<=at+.001,last=i===n-1;
+    if(lit&&!me){lx.shadowColor=acc;lx.shadowBlur=14}
+    lx.fillStyle=me?acc:lit?acc:s2;lx.strokeStyle=me||ok?acc:ln;lx.lineWidth=1.5;lx.beginPath();lx.roundRect(x-pw/2,y-ph/2,pw,ph,3*sc);lx.fill();lx.stroke();lx.shadowBlur=0;
+    lx.fillStyle=me||lit?'rgba(0,0,0,.35)':acc;lx.globalAlpha=me||lit?1:.5;lx.fillRect(x-pw/2+2.5*sc,y-ph/2+3*sc,pw-5*sc,ph-8*sc);lx.globalAlpha=1;
+    if(last&&ok&&at>=n-1){lx.fillStyle=acc;lx.font='700 13px "Space Grotesk"';lx.textAlign='center';lx.fillText('✓',x,y-ph/2-8)}}
+  // the message
+  if(!reduce&&(ok?at<n-1:true)){const x=X(0)+at*step;lx.fillStyle=ink;lx.shadowColor=acc;lx.shadowBlur=16;lx.beginPath();lx.arc(x,y,4.5,0,7);lx.fill();lx.shadowBlur=0}
+  if(!ok){const x=X(.55);lx.fillStyle=red;lx.font='700 14px "Space Grotesk"';lx.textAlign='center';lx.fillText('✕',x,y+5);lx.font='600 12px "Space Grotesk"';lx.fillText(S('outR'),X(.5),y-R-10>14?y-R-10:y-ph/2-14)}
+  // gap label over the first link
+  lx.fillStyle=ok?ink:red;lx.font='600 12px "Space Grotesk"';lx.textAlign='center';if(ok)lx.fillText(`${g} m`,X(.5),y-ph/2-10);
+  // distance axis
+  lx.strokeStyle=ln;lx.lineWidth=1;lx.beginPath();lx.moveTo(X(0),ax);lx.lineTo(X(n-1),ax);lx.stroke();
+  const every=Math.max(1,Math.ceil(46/step));lx.font='600 11px "Space Grotesk"';
+  for(let i=0;i<n;i++){const x=X(i);lx.strokeStyle=ln;lx.beginPath();lx.moveTo(x,ax-3);lx.lineTo(x,ax+3);lx.stroke();
+    const lab=i===0?S('you'):(i===n-1||i%every===0)&&(i===n-1||n-1-i>=every*.8)?((m=>m>=1000?(m/1000).toFixed(1)+' km':m+' m')(i*g)):'';
+    if(lab){lx.fillStyle=i===0?acc:i===n-1?ink:sub;lx.textAlign=i===0?'left':i===n-1?'right':'center';lx.fillText(lab,i===0?x-6:i===n-1?x+6:x,ax+18)}}}
+(function loop(){lineT+=1/60*1.6;drawLine();requestAnimationFrame(loop)})();
+addEventListener('resize',drawLine);
 $('#sPeople').oninput=updReach;$('#sGap').oninput=updReach;
 
 /* ---------- compare + faq ---------- */
