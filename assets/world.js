@@ -338,7 +338,8 @@ function applyTod(sc) {
 
 /* ---------- state ---------- */
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const NAMES = ['Kiran', 'Rohan', 'Noor', 'Kabir', 'Dev', 'Shashi', 'Arjun', 'Sunny', 'Vikram', 'Gurpreet', 'Aman', 'Harpreet', 'Manpreet', 'Raghav', 'Navjot', 'Kunal', 'Gagan', 'Imran', 'Deep', 'Sameer', 'Sonu', 'Nikhil', 'Rumi', 'Jas'];
+const NAMES = ['Sajal', 'Sakshi', 'Betu', 'Rashmi', 'Pakhar', 'Shailesh', 'Simmi', 'Mahesh', 'Akshu', 'Hritik', 'Shubham'];
+const FEMALE = new Set(['Sakshi', 'Akshu', 'Rashmi', 'Simmi']);
 const JACKETS = ['#2E6E8E', '#8E3B46', '#5B7A2E', '#7A5A9E', '#C9A227', '#3E8E7E', '#9E5B2E', '#46608E', '#B5476B', '#6B8E3B'];
 const SKINS = ['#C68B59', '#A86B3C', '#8D5524', '#E0AC69', '#B97A4A'];
 const HAIR = ['#1B1410', '#2B1D14', '#3A2A1E', '#0E0B09'];
@@ -502,7 +503,7 @@ function populate() {
   for (let i = 0; i < S.crowd; i++) {
     const h = i < 4 ? sp : homes[1 + (i % (homes.length - 1))];
     const at = freeSpot(r, h.x, h.z, i < 4 ? 150 : 170);
-    people.push({ x: at.x, z: at.z, tx: at.x, tz: at.z, hx: h.x, hz: h.z, col: JACKETS[i % JACKETS.length], skin: SKINS[i % SKINS.length], hair: HAIR[i % HAIR.length], ph: r() * 6, dir: r() < .5 ? -1 : 1, name: NAMES[i % NAMES.length], sp: 9 + r() * 9, pause: r() * 4, help: 0, still: (scene === 'mela' || scene === 'stadium' || scene === 'desert') && r() < .35, kid: i % 11 === 3 });
+    people.push({ x: at.x, z: at.z, tx: at.x, tz: at.z, hx: h.x, hz: h.z, col: JACKETS[i % JACKETS.length], skin: SKINS[i % SKINS.length], hair: HAIR[i % HAIR.length], ph: r() * 6, dir: r() < .5 ? -1 : 1, name: NAMES[i % NAMES.length], g: FEMALE.has(NAMES[i % NAMES.length]) ? 'f' : 'm', sp: 9 + r() * 9, pause: r() * 4, help: 0, still: (scene === 'mela' || scene === 'stadium' || scene === 'desert') && r() < .35, kid: i % 11 === 3 });
     const q = people[people.length - 1]; if (q.still && scene === 'desert') q.sit = 1; if (q.still && scene === 'stadium') q.cheer = 1;
   }
   cam.x = you.x; cam.z = you.z;
@@ -2187,14 +2188,14 @@ function storyStart() {
   const { d } = bfs(); let m = null, best = -1;
   for (const [p, h] of d) { if (p.me) continue; const sc = h * 1000 + dist(p, me); if (sc > best && dist(p, me) > RANGE * 1.6) { best = sc; m = p; } }
   if (!m) for (const p of people) if (!p.me && (!m || dist(p, me) > dist(m, me))) m = p;
-  m.name = ST().who; m.meera = 1; m.still = true; m.pause = 1e9; m.col = PINK; m.help = 0;
+  m.prev = [m.name, m.g]; m.name = ST().who; m.g = 'f'; m.meera = 1; m.still = true; m.pause = 1e9; m.col = PINK; m.help = 0;
   story = { step: 0, t0: time, m, hops: 0 };
   $('quest').hidden = true; $('story').hidden = false; storyRender();
   $('storyBtn')?.setAttribute('aria-pressed', 'true'); if ($('storyBtn')) $('storyBtn').textContent = ST().btnStop;
 }
 function storyEnd() {
   if (!story) return;
-  if (story.m) { story.m.meera = 0; story.m.pause = 2; story.m.still = false; }
+  if (story.m) { if (story.m.prev) { [story.m.name, story.m.g] = story.m.prev; story.m.prev = null; } story.m.meera = 0; story.m.pause = 2; story.m.still = false; }
   story = null; $('story').hidden = true; $('quest').hidden = false;
   $('storyBtn')?.setAttribute('aria-pressed', 'false'); if ($('storyBtn')) $('storyBtn').textContent = ST().btn;
 }

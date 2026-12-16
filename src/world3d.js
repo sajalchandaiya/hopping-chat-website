@@ -642,6 +642,7 @@ async function start(HW) {
 
   /* --- people --- */
   const CHARS = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2', 'char_man', 'char_dress'];
+  const FEM_M = ['char_woman', 'char_woman2', 'char_dress'], MALE_M = ['char_casual', 'char_hoodie', 'char_beach', 'char_man'];
   // varied clothes and skin: festival colours, and the range of skin tones you see in India
   const CLOTH = ['#D9661A', '#8E1B3A', '#1F7A7A', '#C9A227', '#B5285E', '#33449A', '#EDE6D6', '#5B7A2E', '#7A4E2D', '#2E4A6B', '#6A3FA0', '#C4462C'];
   const SKIN3 = ['#8D5524', '#A86B3C', '#C68642', '#7A4A2A', '#B97A4A', '#E0AC69'];
@@ -677,7 +678,10 @@ async function start(HW) {
   function person3(p, i) {
     if (p.drone) return drone3(p);
     if (p.relay) return relay3(p);
-    let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) { const have = CHARS.filter(n => models[n]); name = have[i % have.length]; }
+    // a name's character matches it: women get a woman's model, men a man's
+    const pool = p.g === 'f' ? FEM_M : p.g === 'm' ? MALE_M : CHARS;
+    let name = p.me ? 'char_hoodie' : pool[i % pool.length];
+    if (!models[name]) { let have = pool.filter(n => models[n]); if (!have.length) have = CHARS.filter(n => models[n]); name = have[i % have.length]; }
     const m = models[name];
     const root = cloneSkinned(m.root), wrap = new THREE.Group();
     const v = p.me ? -1 : (i * 7 + 3) % 24;
@@ -692,7 +696,7 @@ async function start(HW) {
     const phone = new THREE.Mesh(phoneGeo, scr); phone.scale.setScalar(HW.PH * .55); phone.rotation.x = -.5;
     const pg = glow(0, 0, 0, HW.PH * .5, 0xff7a1a, .8); world.remove(pg);
     world.add(wrap); wrap.add(phone, pg);
-    return { p, wrap, root, mixer, acts, cur: idle, wrist, phone, pg, scr, yaw: Math.random() * 6 };
+    return { p, g: p.g, wrap, root, mixer, acts, cur: idle, wrist, phone, pg, scr, yaw: Math.random() * 6 };
   }
   function play(rec, k, speed = 1) {
     const a = rec.acts[k] || rec.acts.Idle; a.timeScale = speed;
@@ -705,7 +709,9 @@ async function start(HW) {
   function updatePeople(dt) {
     const list = HW.people, seen = new Set();
     list.forEach((p, i) => {
-      let rec = people3.get(p); if (!rec) { rec = person3(p, i); people3.set(p, rec); }
+      let rec = people3.get(p);
+      if (rec && !rec.relay && !p.me && rec.g !== p.g) { rec.mixer.stopAllAction(); world.remove(rec.wrap); people3.delete(p); rec = null; }   // renamed for a story: swap the body
+      if (!rec) { rec = person3(p, i); people3.set(p, rec); }
       seen.add(p);
       rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0) + (p.fy || 0), p.z);
       if (rec.droneR) { rec.d.userData.tick(HW.time); rec.d.rotation.z = (p.svx || 0) * -.003; rec.d.rotation.x = (p.svz || 0) * .003; return; }
