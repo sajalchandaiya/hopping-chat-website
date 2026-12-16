@@ -24,7 +24,8 @@ const STR = {
     shown: 'Here is one way with the fewest phones.', bad: 'Not there: water, wall or edge.',
     max: n => `That's all ${n} phones. Move or remove one.`, all: 'You solved every level. You are a mesh master.',
     shareT: (name, n) => `I connected "${name}" with ${n} phones in Build the chain. No signal needed.`,
-    levels: 'Levels', back: 'Back to the world', pick: 'Choose a level',
+    levels: 'Levels', back: 'Back to the world', pick: 'Choose a level', solved: (n, t) => `${n} of ${t} solved`, phonesN: n => `${n} phone${n === 1 ? '' : 's'}`, parN: p => `par ${p}`, best: 'best',
+    key: { reach: 'Reach 100 m', water: 'Water: no phones', crowd: 'Crowd: 55 m', wall: 'Wall: blocks signal', only: 'Rooftops: phones only here' },
     ed: { make: '✏️ Make your own', makeS: 'Draw a puzzle, share the link', title: 'Your puzzle', tools: 'Tools', a: 'Move you', b: 'Move Priya', wall: 'Wall', water: 'Water', crowd: 'Crowd', erase: 'Erase',
       how: 'Pick a tool, then drag on the board to draw. Tap with Erase to remove. Play it to test, then Share sends the whole puzzle inside the link.',
       play: 'Play it', clear: 'Clear all', exit: 'Back to levels', noWay: 'No route is possible yet. Remove a wall or some water.', shared: 'A puzzle someone made', tip: 'Made by a player and shared by link. Can you match par?', remix: 'Edit a copy',
@@ -43,7 +44,8 @@ const STR = {
     shown: 'सबसे कम फ़ोन वाला एक तरीका यह है।', bad: 'यहाँ नहीं: पानी, दीवार या किनारा।',
     max: n => `सभी ${n} फ़ोन लग गए। कोई हटाएँ या खिसकाएँ।`, all: 'आपने हर लेवल हल कर लिया। आप मेश मास्टर हैं।',
     shareT: (name, n) => `मैंने "चेन बनाएँ" में "${name}" को ${n} फ़ोन से जोड़ा। सिग्नल की ज़रूरत नहीं।`,
-    levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें',
+    levels: 'लेवल', back: 'दुनिया में लौटें', pick: 'लेवल चुनें', solved: (n, t) => `${t} में से ${n} हल`, phonesN: n => `${n} फ़ोन`, parN: p => `पार ${p}`, best: 'बेस्ट',
+    key: { reach: 'पहुँच 100 मी', water: 'पानी: फ़ोन नहीं', crowd: 'भीड़: 55 मी', wall: 'दीवार: सिग्नल रोके', only: 'छतें: फ़ोन सिर्फ़ यहाँ' },
     ed: { make: '✏️ अपनी पहेली बनाएँ', makeS: 'पहेली बनाइए, लिंक शेयर कीजिए', title: 'आपकी पहेली', tools: 'औज़ार', a: 'आपको खिसकाएँ', b: 'प्रिया को खिसकाएँ', wall: 'दीवार', water: 'पानी', crowd: 'भीड़', erase: 'मिटाएँ',
       how: 'कोई औज़ार चुनें, फिर बोर्ड पर खींचकर बनाएँ। मिटाने के लिए "मिटाएँ" से टैप करें। "खेलें" से जाँचें, फिर शेयर करने पर पूरी पहेली लिंक में चली जाती है।',
       play: 'खेलें', clear: 'सब साफ़ करें', exit: 'लेवल पर लौटें', noWay: 'अभी कोई रास्ता संभव नहीं। कोई दीवार या पानी हटाएँ।', shared: 'किसी की बनाई पहेली', tip: 'एक खिलाड़ी ने बनाई और लिंक से शेयर की। क्या आप पार बराबर कर सकते हैं?', remix: 'इसकी कॉपी बदलें',
@@ -227,19 +229,31 @@ function fit() {
 const X = x => ox + x * scale, Y = y => oy + y * scale;
 function rect(r, fill, stroke) { g.fillStyle = fill; g.fillRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.strokeRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); } }
 function phone(p, col, label, big) {
-  const x = X(p[0]), y = Y(p[1]), s = big ? 1.25 : 1;
-  g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2;
-  g.beginPath(); g.roundRect ? g.roundRect(x - 7 * s, y - 12 * s, 14 * s, 24 * s, 4) : g.rect(x - 7 * s, y - 12 * s, 14 * s, 24 * s); g.fill(); g.stroke();
-  if (label) { g.fillStyle = '#ECE9DC'; g.font = '700 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(label, x, y + 30 * s); }
+  const x = X(p[0]), y = Y(p[1]), s = big ? 1.3 : 1, w = 14 * s, h = 24 * s;
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+  g.fillStyle = '#14170F'; g.beginPath(); g.roundRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3, 5 * s); g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 4 * s); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.roundRect(x - w / 2 + 2.5 * s, y - h / 2 + 3 * s, w - 5 * s, h - 8 * s, 2); g.fill();
+  if (label) { g.font = '700 12.5px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; const tw = g.measureText(label).width + 14;
+    g.fillStyle = 'rgba(20,23,15,.85)'; g.beginPath(); g.roundRect(x - tw / 2, y + h / 2 + 7, tw, 20, 10); g.fill(); g.fillStyle = '#ECE9DC'; g.fillText(label, x, y + h / 2 + 21.5); }
+}
+let speck = null, speckFor = null;
+function ground(w, h) {   // a faint ground texture, made once per board size
+  if (speckFor === w + 'x' + h) return speck; speckFor = w + 'x' + h;
+  speck = document.createElement('canvas'); speck.width = Math.ceil(w); speck.height = Math.ceil(h); const q = speck.getContext('2d'); let seed = 7;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < w * h / 90; i++) { q.fillStyle = r() < .5 ? 'rgba(170,190,120,.05)' : 'rgba(0,0,0,.12)'; q.fillRect(r() * w, r() * h, 1.5 + r() * 2, 1.5 + r() * 2); }
+  return speck;
 }
 function draw() {
   t += 1 / 60;
   const w = cv.width / Math.min(2, devicePixelRatio || 1), h = cv.height / Math.min(2, devicePixelRatio || 1);
   g.clearRect(0, 0, w, h);
-  rect([0, 0, L.w, L.h], '#1E2318');
-  g.strokeStyle = 'rgba(236,233,220,.05)'; g.lineWidth = 1;
-  for (let x = 0; x <= L.w; x += 50) { g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(L.h)); g.stroke(); }
-  for (let y = 0; y <= L.h; y += 50) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(L.w), Y(y)); g.stroke(); }
+  const bg = g.createRadialGradient(X(L.w / 2), Y(L.h / 2), 10, X(L.w / 2), Y(L.h / 2), Math.max(w, h) * .7); bg.addColorStop(0, '#253020'); bg.addColorStop(1, '#1A1F15');
+  g.fillStyle = bg; g.fillRect(X(0), Y(0), L.w * scale, L.h * scale); g.drawImage(ground(L.w * scale, L.h * scale), X(0), Y(0));
+  g.lineWidth = 1;
+  for (let x = 0; x <= L.w; x += 50) { g.strokeStyle = x % 100 ? 'rgba(236,233,220,.035)' : 'rgba(236,233,220,.08)'; g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(L.h)); g.stroke(); }
+  for (let y = 0; y <= L.h; y += 50) { g.strokeStyle = y % 100 ? 'rgba(236,233,220,.035)' : 'rgba(236,233,220,.08)'; g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(L.w), Y(y)); g.stroke(); }
   for (const r of L.water || []) { rect(r, '#1F4A66'); g.strokeStyle = 'rgba(170,210,235,.25)'; for (let y = r[1] + 12; y < r[3]; y += 22) { g.beginPath(); for (let x = r[0]; x <= r[2]; x += 6) { const yy = y + Math.sin((x + t * (reduce ? 0 : 30)) / 14) * 2.5; x === r[0] ? g.moveTo(X(x), Y(yy)) : g.lineTo(X(x), Y(yy)); } g.stroke(); } }
   for (const r of L.only || []) rect(r, '#7A5338', '#A87652');
   for (const r of L.crowd || []) { if (r[2] - r[0] < 1) continue; rect(r, 'rgba(201,162,39,.12)', 'rgba(201,162,39,.35)'); g.fillStyle = 'rgba(201,162,39,.4)'; for (let x = r[0] + 8; x < r[2]; x += 16) for (let y = r[1] + 8 + ((x / 16) % 2) * 6; y < r[3]; y += 16) { g.beginPath(); g.arc(X(x), Y(y), 2.2, 0, 7); g.fill(); } }
@@ -249,7 +263,7 @@ function draw() {
   const c = chain();
   if (hoverP && !drag && !won) { const ok = canPlace(L, hoverP[0], hoverP[1]); g.strokeStyle = ok ? 'rgba(255,122,26,.6)' : 'rgba(229,35,47,.6)'; g.setLineDash([5, 6]); g.beginPath(); g.arc(X(hoverP[0]), Y(hoverP[1]), linkRange(L, hoverP, hoverP) * scale, 0, 7); g.stroke(); g.setLineDash([]); }
   // reach of every phone that has the message
-  c.nodes.forEach((p, i) => { if (!c.seen.has(i) || i === c.nodes.length - 1) return; g.fillStyle = 'rgba(255,122,26,.06)'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), linkRange(L, p, p) * scale, 0, 7); g.fill(); });
+  c.nodes.forEach((p, i) => { if (!c.seen.has(i) || i === c.nodes.length - 1) return; g.fillStyle = 'rgba(255,122,26,.06)'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), linkRange(L, p, p) * scale, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,122,26,.3)'; g.lineWidth = 1; g.setLineDash([3, 5]); g.stroke(); g.setLineDash([]); });
   // links
   const N = c.nodes;
   for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
@@ -260,6 +274,12 @@ function draw() {
     const m = Math.round(Math.hypot(N[i][0] - N[j][0], N[i][1] - N[j][1]));
     if (scale > .7 || onPath) { const mx = (X(N[i][0]) + X(N[j][0])) / 2, my = (Y(N[i][1]) + Y(N[j][1])) / 2; g.font = '600 11px "Space Grotesk",sans-serif'; const tw = g.measureText(m + ' m').width + 10; g.fillStyle = 'rgba(20,23,15,.85)'; g.fillRect(mx - tw / 2, my - 9, tw, 17); g.fillStyle = onPath ? '#FFB067' : '#ECE9DC'; g.textAlign = 'center'; g.fillText(m + ' m', mx, my + 4); }
   }
+  if (!won && !editing) {   // how far it is, until you start placing phones
+    if (!phones.length) { const d = Math.round(Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1])); g.strokeStyle = 'rgba(236,233,220,.22)'; g.lineWidth = 1.5; g.setLineDash([2, 8]); g.beginPath(); g.moveTo(X(L.a[0]), Y(L.a[1])); g.lineTo(X(L.b[0]), Y(L.b[1])); g.stroke(); g.setLineDash([]);
+      const mx = X((L.a[0] + L.b[0]) / 2), my = Y((L.a[1] + L.b[1]) / 2); g.font = '600 12px "Space Grotesk",sans-serif'; g.textAlign = 'center'; const tx = d + ' m', tw = g.measureText(tx).width + 14; g.fillStyle = 'rgba(20,23,15,.85)'; g.beginPath(); g.roundRect(mx - tw / 2, my - 22, tw, 20, 10); g.fill(); g.fillStyle = '#ECE9DC'; g.fillText(tx, mx, my - 8); }
+    const pr = (reduce ? .5 : (t * .8) % 1); g.strokeStyle = `rgba(154,106,206,${.7 * (1 - pr)})`; g.lineWidth = 2; g.beginPath(); g.arc(X(L.b[0]), Y(L.b[1]), 16 + pr * 22, 0, 7); g.stroke();
+  }
+  { const len = 100 * scale, bx = X(L.w) - 14 - len, by = Y(L.h) - 12; g.fillStyle = 'rgba(20,23,15,.75)'; g.beginPath(); g.roundRect(bx - 8, by - 22, len + 16, 30, 8); g.fill(); g.strokeStyle = '#ECE9DC'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + len, by); g.lineTo(bx + len, by - 4); g.stroke(); g.fillStyle = '#ECE9DC'; g.font = '600 11px "Space Grotesk",sans-serif'; g.textAlign = 'center'; g.fillText('100 m', bx + len / 2, by - 8); }
   phones.forEach((p, i) => phone(p, c.seen.has(i + 1) ? '#FF7A1A' : '#8A8F7A', ''));
   phone(L.a, '#FF7A1A', T('you'), true); phone(L.b, '#9A6ACE', T('friend'), true);
   // the message hopping along when connected
@@ -300,7 +320,11 @@ function ui() {
   $('#cName').textContent = editing ? T('ed').title : isCustom() ? T('ed').shared : isDaily() ? T('dailyN')(dateNice()) : `${T('level')(li + 1)} · ${T('names')[li]}`;
   $('#cTip').textContent = editing ? '' : shown ? T('shown') : isCustom() ? T('ed').tip : isDaily() ? T('dailyTip') : T('tips')[li];
   $('#cUsed').hidden = !!editing;
-  $('#cUsed').textContent = T('used')(phones.length, par);
+  const cu = $('#cUsed'); cu.textContent = ''; const chip = (txt, cls) => { const c = document.createElement('span'); c.className = 'c-chip ' + (cls || ''); c.textContent = txt; cu.appendChild(c); };
+  chip(T('phonesN')(phones.length), phones.length && phones.length <= par ? 'ok' : ''); chip(T('parN')(par));
+  const bst = isDaily() ? daily[today] : !isCustom() && !editing ? prog[li] : 0; if (bst) chip(T('best') + ' ' + '★'.repeat(bst), 'st');
+  let key = $('#cKey'); if (!key) { key = document.createElement('div'); key.id = 'cKey'; key.className = 'c-key'; $('.c-cv').after(key); } key.textContent = '';
+  const K = T('key'); for (const [k, on] of [['reach', 1], ['water', (L.water || []).length], ['crowd', (L.crowd || []).length], ['wall', (L.walls || []).length], ['only', (L.only || []).length]]) if (on) { const i = document.createElement('span'); i.className = 'k-' + k; i.textContent = K[k]; key.appendChild(i); }
   const res = $('#cRes'); res.textContent = '';
   if (won) {
     const s = document.createElement('div'); s.className = 'c-stars'; s.setAttribute('aria-label', `${stars} / 3`); s.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
@@ -317,6 +341,8 @@ function ui() {
 function dateNice() { return new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' }); }
 function levelsUi() {
   const box = $('#cLevels'); box.textContent = '';
+  const solvedN = Object.keys(prog).filter(k => +k < LEVELS.length).length; const sp = $('#cLvN') || (() => { const e = document.createElement('div'); e.id = 'cLvN'; e.className = 'c-lvn'; box.before(e); return e; })();
+  sp.textContent = ''; const st0 = document.createElement('span'); st0.textContent = T('solved')(solvedN, LEVELS.length); const br = document.createElement('i'); const bf = document.createElement('em'); bf.style.width = (solvedN / LEVELS.length * 100) + '%'; br.appendChild(bf); sp.append(st0, br);
   const d = document.createElement('button'); d.type = 'button'; d.className = 'c-lv c-daily' + (isDaily() ? ' on' : '');
   const db = document.createElement('b'); db.textContent = T('dailyB'); const ds = document.createElement('small'); const st = streak();
   ds.textContent = (daily[today] ? '★'.repeat(daily[today]) + ' · ' : '') + (st ? T('streakS')(st) : dateNice());
@@ -325,7 +351,7 @@ function levelsUi() {
   const eb = document.createElement('b'); eb.textContent = T('ed').make; const es = document.createElement('small'); es.textContent = T('ed').makeS;
   e.append(eb, es); e.onclick = () => editStart(); box.appendChild(e);
   LEVELS.forEach((_, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'c-lv' + (i === li ? ' on' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'c-lv' + (i === li ? ' on' : '') + (prog[i] ? ' done' : '');
     const st = prog[i] || 0; b.innerHTML = '';
     const n = document.createElement('b'); n.textContent = i + 1; const s = document.createElement('small'); s.textContent = st ? '★'.repeat(st) : T('names')[i];
     b.append(n, s); b.setAttribute('aria-label', `${T('level')(i + 1)}: ${T('names')[i]}${st ? ` · ${st}/3` : ''}`); if (i === li) b.setAttribute('aria-current', 'true');

@@ -578,3 +578,22 @@ html.tour:not(.game) .world canvas.mini{display:none!important}
 .cb.one em{background:var(--sub);opacity:.6}
 .cb b{font:600 13px 'Space Grotesk';color:var(--ink)}
 @media (max-width:900px){.track{min-height:240px}.drag-hint{top:10px;right:10px}}
+
+/* build the chain: board chips, key, rules, levels */
+.c-bar{align-items:center}.c-bar #cUsed{display:flex;gap:6px;flex-wrap:wrap}
+.c-chip{font:600 13px 'Space Grotesk',Mukta;padding:5px 11px;border-radius:99px;border:1px solid var(--ln);background:var(--s2);color:var(--sub)}
+.c-chip.ok{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}.c-chip.st{color:var(--acc)}
+.c-cv{position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ln)}
+.c-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font:600 12.5px 'Space Grotesk',Mukta;color:var(--sub)}
+.c-key span{display:inline-flex;align-items:center;gap:7px}.c-key span::before{content:'';width:12px;height:12px;border-radius:3px}
+.c-key .k-reach::before{border-radius:50%;background:rgba(255,122,26,.2);border:1px dashed #FF7A1A}.c-key .k-water::before{background:#1F4A66}.c-key .k-crowd::before{background:rgba(201,162,39,.45)}.c-key .k-wall::before{background:#5A5E66}.c-key .k-only::before{background:#7A5338}
+.c-tools .btn{background:transparent;border:1px solid var(--ln);color:var(--ink)}.c-tools .btn:hover{border-color:var(--acc);color:var(--acc)}
+.c-tools #cHint{border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc)}
+.c-side>p:first-child{font:600 16px 'Space Grotesk',Mukta;line-height:1.4;padding-bottom:12px;border-bottom:1px solid var(--ln);margin-bottom:12px}
+.c-side ul{list-style:none;padding:0}.c-side ul li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.c-side ul li::before{content:'';flex:none;width:11px;height:11px;border-radius:3px;transform:translateY(1px)}
+.c-side ul li:nth-child(1)::before{border-radius:50%;background:rgba(255,122,26,.25);border:1px dashed #FF7A1A}.c-side ul li:nth-child(2)::before{background:rgba(201,162,39,.55)}.c-side ul li:nth-child(3)::before{background:#5A5E66}.c-side ul li:nth-child(4)::before{background:#1F4A66}
+.c-lvn{display:grid;gap:6px;margin:-4px 0 12px;font-size:13px;color:var(--sub)}.c-lvn i{display:block;height:6px;border-radius:6px;background:var(--s2);overflow:hidden}.c-lvn em{display:block;height:100%;background:var(--acc);border-radius:6px}
+.c-lv{position:relative;transition:border-color .2s,transform .2s}.c-lv:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent);transform:translateY(-1px)}
+.c-lv.done::after{content:'✓';position:absolute;top:8px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--onacc);font:700 11px/18px 'Space Grotesk';text-align:center}
+.c-lv small{color:var(--sub)}.c-lv.done small,.c-lv.on small{color:var(--acc)}
