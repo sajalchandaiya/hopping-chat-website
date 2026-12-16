@@ -49,7 +49,7 @@ faq:[['Do I need internet or a SIM?','No. Phones connect to each other over Blue
 cmp:{ble:[['Opens with no internet the first time','Yes','Often no'],['Walkie-talkie','Yes','No'],['SOS, check-ins and first aid','Yes','No'],['Hindi','Yes','No']],radio:[['No extra device to buy','Yes','No'],['Text, photos and location','Yes','No'],['Encrypted','Yes','No'],['Reaches further over many hops','Yes','No']],sms:[['Works with no network','Yes','No'],['Nothing stored on a server','Yes','No'],['Help from strangers nearby','Yes','No'],['Works in a packed crowd','Yes','Often no']]},
 cmpH:['','Hopping','They']
 });
-let lang=localStorage.getItem('hc-lang')||((navigator.languages||[navigator.language||'en']).some(l=>/^hi\b/i.test(l))?'hi':'en');
+let lang=localStorage.getItem('hc-lang')==='hi'?'hi':'en'; // English unless the visitor chose Hindi
 window.HC={get lang(){return lang},S:k=>S(k)};
 const S=k=>(T[lang][k]??T.en[k]);
 const orig=new Map();

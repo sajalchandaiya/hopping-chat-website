@@ -546,3 +546,7 @@ html.game .nav,html.fsx .nav,html.fs .nav{visibility:hidden}
  html.game .jump-b{display:grid;place-items:center;position:absolute;left:148px;bottom:160px;width:56px;height:56px;border-radius:50%;border:0;background:rgba(246,239,227,.92);color:#1C2016;font-size:24px;z-index:7;box-shadow:0 4px 12px rgba(0,0,0,.3)}
  html.game .w-scenes{display:none}}
 html.game .w-scenes{display:none!important}
+/* minimap */
+.world canvas.mini{position:absolute;inset:auto;right:84px;bottom:84px;width:164px;height:164px;border-radius:50%;z-index:5;cursor:pointer;box-shadow:0 0 0 3px rgba(246,239,227,.92),0 10px 26px rgba(0,0,0,.4);transition:width .25s,height .25s}
+.world canvas.mini.big{position:fixed;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:min(82vmin,720px);height:min(82vmin,720px);border-radius:18px;z-index:1200}
+@media(max-width:760px){.world canvas.mini{display:none}html.game .world canvas.mini{display:block;right:10px;top:auto;bottom:378px;width:104px;height:104px}html.game .world canvas.mini.big{top:50%;bottom:auto;right:auto;width:94vw;height:94vw}.hc-toasts{top:70px}}

@@ -197,7 +197,7 @@ STR.en.g = {
   findRide: r => `First get on the ${r} (E).`, rides: { scooter: 'scooter', auto: 'auto-rickshaw', boat: 'boat', jeep: 'jeep' },
   getIn: r => `E · get on the ${r}`, getOut: r => `E · get off the ${r}`, items: { bank: 'Power banks', vest: 'Life jackets' },
   droneN: 'Drone', droneLow: 'Drone battery low, coming home', droneTip: matchMedia('(hover: none)').matches ? 'Flying the drone · tap the ground to send it there · tap the drone button to park it' : 'Flying the drone · arrows or WASD to steer · G to park it as a relay', droneBack: 'Drone relay parked in the air · G to steer it', droneHome: 'Drone coming home',
-  fsOn: 'Full screen (F)', fsOff: 'Leave full screen (F)',
+  fsOn: 'Full screen (F)', fsOff: 'Leave full screen (F)', mapHelp: 'Orange: goal · green: vehicle · dots: people (orange = in the mesh) · click or N to close', mapL: 'Map (N)',
   share: 'Share', copied: 'Link copied', shareT: (n, s) => `I finished "${n}" in ${s} s in the Hopping Chat offline world. Can you beat it?`,
   best: s => `Best ${s} s`, beat: s => `Time to beat: ${s} s`, newBest: 'New best time!', beatOk: s => `You beat ${s} s!`, beatNo: s => `The time to beat was ${s} s. Try again?`,
   fewHops: (h, n) => `It got there in ${h} hop${h === 1 ? '' : 's'}. This one needs a chain of at least ${n}: drop relay phones (R) further out.`,
@@ -244,7 +244,7 @@ STR.hi.g = {
   findRide: r => `पहले ${r} पर बैठिए (E)।`, rides: { scooter: 'स्कूटर', auto: 'ऑटो-रिक्शा', boat: 'नाव', jeep: 'जीप' },
   getIn: r => `E · ${r} पर बैठें`, getOut: r => `E · ${r} से उतरें`, items: { bank: 'पावर बैंक', vest: 'लाइफ़ जैकेट' },
   droneN: 'ड्रोन', droneLow: 'ड्रोन की बैटरी कम, वापस आ रहा है', droneTip: matchMedia('(hover: none)').matches ? 'ड्रोन उड़ रहा है · भेजने के लिए ज़मीन पर टैप करें · रोकने के लिए ड्रोन बटन' : 'ड्रोन उड़ रहा है · तीर या WASD से चलाएँ · रिले की तरह रोकने के लिए G', droneBack: 'ड्रोन रिले हवा में रुका है · चलाने के लिए G', droneHome: 'ड्रोन वापस आ रहा है',
-  fsOn: 'फ़ुल स्क्रीन (F)', fsOff: 'फ़ुल स्क्रीन बंद (F)',
+  fsOn: 'फ़ुल स्क्रीन (F)', fsOff: 'फ़ुल स्क्रीन बंद (F)', mapHelp: 'नारंगी: लक्ष्य · हरा: गाड़ी · बिंदु: लोग (नारंगी = मेश में) · बंद करने के लिए क्लिक या N', mapL: 'नक्शा (N)',
   share: 'शेयर करें', copied: 'लिंक कॉपी हो गया', shareT: (n, s) => `मैंने Hopping Chat की ऑफ़लाइन दुनिया में "${n}" ${s} सेकंड में पूरा किया। क्या आप इससे तेज़ कर सकते हैं?`,
   best: s => `सबसे अच्छा ${s} सेकंड`, beat: s => `हराने का समय: ${s} सेकंड`, newBest: 'नया सबसे अच्छा समय!', beatOk: s => `आपने ${s} सेकंड को हरा दिया!`, beatNo: s => `हराने का समय ${s} सेकंड था। फिर कोशिश करें?`,
   fewHops: (h, n) => `मैसेज ${h} हॉप में पहुँचा। इसमें कम से कम ${n} हॉप की कड़ी चाहिए: रिले फ़ोन (R) और दूर रखिए।`,
@@ -1409,6 +1409,7 @@ function overlay(d, prev, dt) {
   if (S.rides) for (const r of S.rides) if (r !== me.ride) { const v = P(r.x, 0, r.z); if (v && v.d > 4) { drawRide(r, v); if (!game || !me.ride) { const near = dist(r, me) < 34; if (near) pill(v.x, v.y + 18 * U, T('g').getIn(T('g').rides[r.t]), 'rgba(246,239,227,.95)', '#1C2016', 11.5); } } }
   if (story) storyDraw(me, d);
   if (game) gameDraw(me);
+  miniDraw(dt);
   if (peek) peekDraw();
   if (zoomTip > 0) { zoomTip -= dt; cx.globalAlpha = Math.min(1, zoomTip * 2); pill(W / 2, H * .5, T('zoomTip'), 'rgba(20,23,15,.85)', CREAM, 13); cx.globalAlpha = 1; }
   if (hint > 0 && introDone && !fly) { hint -= dt / 9; const v = P(me.x, 0, me.z); if (v) { cx.globalAlpha = Math.min(1, hint * 3); pill(v.x, v.y + 34 * U, T('drag'), 'rgba(20,23,15,.75)', CREAM, 12); cx.globalAlpha = 1; } }
@@ -1548,9 +1549,10 @@ addEventListener('keydown', e => {
   if (c === 'q' || c === 'z') { cam.uyaw += c === 'q' ? -.12 : .12; hint = 0; return; }
   if (c === 'e' && !e.repeat) { if (people[0].ride || nearRide()) rideToggle(); else if (near && !game) openPlace(near.id); return; }
   if (c === 'g' && !e.repeat) { droneToggle(); return; }
+  if (c === 'n' && !e.repeat) { mapToggle(); return; }
   if (c === 'f' && !e.repeat) { fsToggle(); return; }
   if (e.repeat) return;
-  if (c === 'm') sendFarthest(); else if (c === 'v') walkieStart(); else if (c === 'h') sos(); else if (c === 'p') { if (photo) postcard(); else photoStart(); } else if (c === 'escape') { if (!$('pc').hidden) $('pc').hidden = true; else if (photo) photoEnd(); else if (game && !$('mList').hidden) $('mList').hidden = true; else if (game) gameEnd(); }
+  if (c === 'm') sendFarthest(); else if (c === 'v') walkieStart(); else if (c === 'h') sos(); else if (c === 'p') { if (photo) postcard(); else photoStart(); } else if (c === 'escape') { if (bigMap) mapToggle(false); else if (!$('pc').hidden) $('pc').hidden = true; else if (photo) photoEnd(); else if (game && !$('mList').hidden) $('mList').hidden = true; else if (game) gameEnd(); }
 });
 addEventListener('keyup', e => { keys.run = e.shiftKey && e.key !== 'Shift'; const k = K2[e.key]; if (k) keys[k] = false; if (e.key.toLowerCase() === 'v') walkieEnd(); });
 addEventListener('blur', () => { keys = {}; walkieEnd(); });
@@ -1918,6 +1920,80 @@ function beacon(x, z, label, col, person) {
   pill(W / 2 + Math.cos(a) * k, H * .55 + Math.sin(a) * k, (Math.cos(a) < 0 ? '◀ ' : '') + text + (Math.cos(a) >= 0 ? ' ▶' : ''), col, '#fff', 12.5);
 }
 $('playBtn')?.addEventListener('click', () => gameStart());
+
+/* ================= minimap: turns with you; click (or N) for the whole map ================= */
+const mini = $('wmap'), mcx = mini && mini.getContext('2d'); let bigMap = false, miniT = 0;
+function mapTargets() {
+  const out = [], st = game && game.st, me = people[0];
+  if (st && !st.done) {
+    const m = st.m;
+    if (st.at && !(m.type === 'drive' && !me.ride)) out.push([st.at.x, st.at.z, ACC]);
+    if (st.target) out.push([st.target.x, st.target.z, m.type === 'sos' ? RED : PINK]);
+    if (st.items) for (const it of st.items) if (!it.got) out.push([it.x, it.z, ACC, 1]);
+    if ((m.type === 'drive' && !me.ride && st.ride) || (m.type === 'train' && st.steps[st.k] === 'ride' && S.rides)) { const r = st.ride || S.rides[0]; out.push([r.x, r.z, '#2E7D32']); }
+  }
+  if (story && story.m) out.push([story.m.x, story.m.z, PINK]);
+  return out;
+}
+function miniDraw(dt) {
+  if (!mini || !mini.offsetWidth) return;
+  miniT -= dt; if (miniT > 0) return; miniT = 1 / 24;
+  const d = Math.min(dpr, 2), w = Math.round(mini.offsetWidth * d), h = Math.round(mini.offsetHeight * d);
+  if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; }
+  const c = mcx, me = people[0], big = bigMap, R = Math.min(w, h) / 2, X0 = w / 2, Y0 = h / 2;
+  const span = big ? S.size * 1.15 : 320, k = (R - (big ? 18 * d : 4 * d)) / span;
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), ox = big ? 0 : me.x, oz = big ? 0 : me.z;
+  // north-up for the big map, your view-up for the small one
+  const T2 = big ? (x, z) => [X0 + (x - ox) * k, Y0 + (z - oz) * k] : (x, z) => { const dx = x - ox, dz = z - oz; return [X0 + (dx * RT.x + dz * RT.z) * k, Y0 - (dx * fx + dz * fz) * k]; };
+  const poly = (pts, fill, stroke) => { c.beginPath(); pts.forEach(([x, z], i) => { const [a, b] = T2(x, z); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); } };
+  c.clearRect(0, 0, w, h); c.save();
+  c.beginPath(); if (big) { c.roundRect(0, 0, w, h, 18 * d); } else c.arc(X0, Y0, R, 0, 7); c.clip();
+  c.fillStyle = '#20241A'; c.fillRect(0, 0, w, h);                                                                  // outside the world
+  const G = S.water || (scene === 'desert' ? '#B98B56' : scene === 'beach' ? '#C9B387' : scene === 'trek' ? '#5E6B3C' : scene === 'mela' ? '#8A6A45' : scene === 'stadium' ? '#3F6B35' : '#4A4A44');
+  const Z = S.size;
+  if (S.round) { const [a, b] = T2(0, 0); c.beginPath(); c.arc(a, b, Z * k, 0, 7); c.fillStyle = G; c.fill(); }
+  else poly([[-Z, -Z], [Z, -Z], [Z, Z], [-Z, Z]], G);
+  if (S.shore != null) poly([[-Z, -Z], [Z, -Z], [Z, S.shore], [-Z, S.shore]], S.sea || '#2E5E78');                     // the sea
+  if (S.hills) for (const q of S.hills) { const pts = []; for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2, ex = Math.cos(t) * q.rx, ez = Math.sin(t) * q.rz; pts.push([q.x + ex * q.ca - ez * q.sa, q.z + ex * q.sa + ez * q.ca]); } poly(pts, 'rgba(120,92,56,.75)', 'rgba(236,233,220,.25)'); }
+  for (const b of S.solids) poly([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], S.water ? 'rgba(210,200,180,.8)' : 'rgba(18,20,16,.6)');
+  // your range, the route to your goal, then the things on it
+  const [mx, my] = T2(me.x, me.z), sc = Math.max(1, d) * (big ? 1.6 : 1);
+  c.setLineDash([4 * d, 4 * d]); c.strokeStyle = 'rgba(255,122,26,.7)'; c.lineWidth = 1.2 * d; c.beginPath(); c.arc(mx, my, RANGE * k, 0, 7); c.stroke();
+  const tg = mapTargets();
+  if (tg.length) { const t0 = tg.filter(t => !t[3])[0] || tg.reduce((a, b) => Math.hypot(a[0] - me.x, a[1] - me.z) < Math.hypot(b[0] - me.x, b[1] - me.z) ? a : b);
+    const [tx, ty] = T2(t0[0], t0[1]); c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = (big ? 3 : 2.2) * d; c.setLineDash([4 * d, 5 * d]); c.beginPath(); c.moveTo(mx, my); c.lineTo(tx, ty); c.stroke(); }
+  c.setLineDash([]);
+  for (const pl of S.places) { const [a, b] = T2(pl.x, pl.z); c.fillStyle = pl.c; c.beginPath(); c.arc(a, b, 4.2 * sc, 0, 7); c.fill(); c.strokeStyle = '#F6EFE3'; c.lineWidth = 1.4 * d; c.stroke();
+    if (big) { // label pushed outwards from the middle so neighbours don't collide
+      const ang = Math.atan2(pl.z, pl.x), lx = a + Math.cos(ang) * 16 * d, ly = b + Math.sin(ang) * 14 * d, txt = T('places')[pl.id];
+      c.font = `600 ${10.5 * d}px "Space Grotesk",Mukta,sans-serif`; c.textAlign = Math.cos(ang) > .35 ? 'left' : Math.cos(ang) < -.35 ? 'right' : 'center'; c.textBaseline = 'middle';
+      const tw = c.measureText(txt).width, bx = c.textAlign === 'left' ? lx : c.textAlign === 'right' ? lx - tw : lx - tw / 2;
+      c.fillStyle = 'rgba(20,23,15,.78)'; c.beginPath(); c.roundRect(bx - 4 * d, ly - 8 * d, tw + 8 * d, 16 * d, 8 * d); c.fill(); c.fillStyle = '#F6EFE3'; c.fillText(txt, lx, ly); } }
+  if (S.rides) for (const r of S.rides) if (r !== me.ride) { const [a, b] = T2(r.x, r.z); c.fillStyle = '#7CD67A'; c.fillRect(a - 3.5 * sc, b - 3.5 * sc, 7 * sc, 7 * sc); c.strokeStyle = '#14170F'; c.lineWidth = d; c.strokeRect(a - 3.5 * sc, b - 3.5 * sc, 7 * sc, 7 * sc); }
+  for (const p of people) { if (p.me) continue; const [a, b] = T2(p.x, p.z);
+    if (p.drone) { c.fillStyle = ACC; c.fillRect(a - 3 * sc, b - .8 * sc, 6 * sc, 1.6 * sc); c.fillRect(a - .8 * sc, b - 3 * sc, 1.6 * sc, 6 * sc); continue; }
+    c.fillStyle = p.relay ? ACC : p.help > time ? RED : p.inMesh ? '#FFB067' : 'rgba(236,233,220,.75)'; c.beginPath(); c.arc(a, b, (p.relay ? 2.6 : 1.9) * sc, 0, 7); c.fill(); }
+  const pulse = reduce ? 1 : .75 + Math.sin(time * 5) * .25;
+  for (const [x, z, col, small] of tg) { let [a, b] = T2(x, z); const dx = a - X0, dy = b - Y0, m = Math.hypot(dx, dy), lim = (big ? Math.min(w, h) / 2 : R) - 9 * d;
+    const out = !big && m > lim; if (out) { a = X0 + dx / m * lim; b = Y0 + dy / m * lim; }
+    c.fillStyle = col; c.beginPath(); c.arc(a, b, (small ? 3 : 5.2) * sc * (out ? 1 : pulse), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5 * d; c.stroke();
+    if (out) { const ang = Math.atan2(dy, dx); c.save(); c.translate(a, b); c.rotate(ang); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(9 * d, 0); c.lineTo(4 * d, -3.5 * d); c.lineTo(4 * d, 3.5 * d); c.fill(); c.restore(); } }
+  // you: an arrow
+  c.save(); c.translate(mx, my); c.rotate(big ? -cam.yaw : 0); // the arrow points the way you look
+  c.fillStyle = '#FF7A1A'; c.strokeStyle = '#fff'; c.lineWidth = 1.6 * d; c.beginPath(); c.moveTo(0, -8 * d); c.lineTo(5.5 * d, 6 * d); c.lineTo(0, 3 * d); c.lineTo(-5.5 * d, 6 * d); c.closePath(); c.fill(); c.stroke(); c.restore();
+  // which way is north
+  const nn = big ? [X0, 16 * d] : (() => { const sx = -RT.z, sy = fz, m = Math.hypot(sx, sy) || 1; return [X0 + sx / m * (R - 11 * d), Y0 + sy / m * (R - 11 * d)]; })();
+  c.font = `700 ${10 * d}px "Space Grotesk",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(20,23,15,.8)'; c.beginPath(); c.arc(nn[0], nn[1], 7.5 * d, 0, 7); c.fill(); c.fillStyle = '#F6EFE3'; c.fillText('N', nn[0], nn[1] + .5 * d);
+  if (big) { // the key, wrapped to fit
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `600 ${11 * d}px "Space Grotesk",Mukta,sans-serif`;
+    const lines = []; let cur = ''; for (const part of T('g').mapHelp.split(' · ')) { const t = cur ? cur + ' · ' + part : part; if (c.measureText(t).width > w - 28 * d && cur) { lines.push(cur); cur = part; } else cur = t; } lines.push(cur);
+    c.fillStyle = 'rgba(20,23,15,.85)'; c.fillRect(0, h - (lines.length * 15 + 14) * d, w, (lines.length * 15 + 14) * d);
+    c.fillStyle = '#F6EFE3'; lines.forEach((l, i) => c.fillText(l, 14 * d, h - (lines.length - i - 1) * 15 * d - 12 * d)); }
+  c.restore();
+}
+function mapToggle(on = !bigMap) { bigMap = on; mini?.classList.toggle('big', on); miniT = 0; mini?.setAttribute('aria-expanded', String(on)); }
+mini?.addEventListener('click', () => mapToggle());
+mini?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); mapToggle(); } });
 { // on-screen stick: drag inside the circle; push to the edge to run
   const pad = $('joy'), knob = pad && pad.firstElementChild; let id = null;
   const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
@@ -2289,7 +2365,7 @@ S = build(scene); resize(); populate(); camSet(); renderQuest(); stats(); intro(
 { const q = new URLSearchParams(location.search), id = q.get('m'), i = M.findIndex(m => m.id === id), t = parseInt(q.get('t'), 10);
   if (i >= 0) setTimeout(() => { gameStart(i); if (t > 0 && t < 3600) { game.beat = { id, t }; hudRender(); } }, 900); }
 { const q = new URLSearchParams(location.search).get('story'); if (q) setTimeout(() => { if (q !== 'meera' && q !== scene && ['trek', 'mela', 'city', 'flood', 'beach', 'desert', 'stadium'].includes(q)) setScene(q); storyStart(); }, 900); }
-document.addEventListener('hc-lang', () => { envUi(); viewUi(); photoUi(); if (game) { hudRender(); if (!$('mList').hidden) listOpen(); } shownRide = undefined; fsUi(); droneUi(); if (peek) peekRender();
+document.addEventListener('hc-lang', () => { mini?.setAttribute('aria-label', T('g').mapL); envUi(); viewUi(); photoUi(); if (game) { hudRender(); if (!$('mList').hidden) listOpen(); } shownRide = undefined; fsUi(); droneUi(); if (peek) peekRender();
   todChip(); if (story) { story.m.name = ST().who; storyRender(); } storyLabel(); });
 cv.style.cursor = 'grab';
 requestAnimationFrame(frame);

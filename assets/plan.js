@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-let lang = localStorage.getItem('hc-lang') || ((navigator.languages || [navigator.language || 'en']).some(l => /^hi\b/i.test(l)) ? 'hi' : 'en');
+let lang = localStorage.getItem('hc-lang') === 'hi' ? 'hi' : 'en'; // English unless the visitor chose Hindi
 const award = id => { try { window.HCB && window.HCB.award(id); } catch (e) { /* optional */ } };
 const RANGE = { open: 100, forest: 60, crowd: 50, indoor: 30 };
 const SAFE = .8; // plan for 80% of the range, so a pocket or a tree does not break the chain

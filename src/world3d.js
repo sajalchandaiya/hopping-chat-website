@@ -658,7 +658,7 @@ async function start(HW) {
   }
   /** A spare phone on a little stand, dropped to bridge a gap. */
   function drone3(p) {
-    const wrap = new THREE.Group(), d = droneMesh(std); d.scale.setScalar(HW.PH / 1.7 * 1.6); wrap.add(d); world.add(wrap);
+    const wrap = new THREE.Group(), d = droneMesh(std); d.scale.setScalar(HW.PH / 1.7 * 2.2); wrap.add(d); world.add(wrap);
     d.traverse(o => { if (o.isMesh) { own(o.geometry); o.castShadow = Q > 0; } });
     const pg = glow(0, 0, 0, HW.PH * .5, 0xff7a1a, .8); world.remove(pg); wrap.add(pg);
     return { p, wrap, relay: true, droneR: true, d, pg, scr: null };
@@ -709,7 +709,13 @@ async function start(HW) {
       seen.add(p);
       rec.wrap.position.set(p.x, HW.gh(p.x, p.z) + (p.jy || 0) + (p.fy || 0), p.z);
       if (rec.droneR) { rec.d.userData.tick(HW.time); rec.d.rotation.z = (p.svx || 0) * -.003; rec.d.rotation.x = (p.svz || 0) * .003; return; }
-      if (p.me) rec.wrap.visible = HW.view !== 'fpp' && !p.ride;
+      if (p.me) rec.wrap.visible = HW.view !== 'fpp';
+      const ride = p.me && p.ride;
+      if (ride) { // sit on the seat, facing where the vehicle points
+        const st = SEAT[ride.t] || SEAT.scooter, k = HW.PH / 1.7, fx = Math.sin(ride.a), fz = Math.cos(ride.a);
+        rec.wrap.position.set(p.x + fx * st[0] * k, HW.gh(p.x, p.z) + st[1] * k + (ride.t === 'boat' ? waterY - 1 + rideBob : 0), p.z + fz * st[0] * k);
+        rec.yaw = ride.a; rec.wrap.rotation.y = rec.yaw; play(rec, 'Idle', .5); rec.mixer.update(dt); sitPose(rec, ride.t); placePhone(rec, p); return;
+      }
       if (rec.relay) { const on = p.inMesh; if (rec.on !== on) { rec.on = on; rec.scr.color.setHex(on ? 0xff7a1a : 0x3a4038); rec.pg.visible = on; } rec.phone.rotation.y = HW.time * .6; return; }
       if (p.moving && (p.vx || p.vz)) { const want = Math.atan2(p.vx, p.vz); let d = want - rec.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); rec.yaw += d * Math.min(1, dt * (p.me ? 7 : 10)); }
       else if (p.me) { /* keep */ }
@@ -726,14 +732,31 @@ async function start(HW) {
       const state = p.help > HW.time ? 2 : p.inMesh ? 1 : 0;
       if (rec.state !== state) { rec.state = state; const c = state === 2 ? 0xe5232f : state === 1 ? 0xff7a1a : 0x3a4038; rec.scr.color.setHex(c); rec.pg.material.color.setHex(c); rec.pg.visible = state > 0; }
       rec.mixer.update(dt * (HW.reduce ? .6 : 1));
+      placePhone(rec, p);
+    });
+    for (const [p, rec] of people3) if (!seen.has(p)) { world.remove(rec.wrap); people3.delete(p); }
+  }
+  function placePhone(rec, p) {
       if (rec.wrist) {
         rec.wrap.updateMatrixWorld(true); rec.wrist.getWorldPosition(wv); rec.wrap.worldToLocal(wv);
         rec.phone.position.set(wv.x, wv.y + HW.PH * .05, wv.z + HW.PH * .015); rec.pg.position.copy(rec.phone.position);
         rec.phone.getWorldPosition(wv); p.hand = { x: wv.x, z: wv.z };
       }
-    });
-    for (const [p, rec] of people3) if (!seen.has(p)) { world.remove(rec.wrap); people3.delete(p); }
   }
+  // seat position per vehicle: [metres forward of the middle, height of the rider's feet origin]
+  const SEAT = { scooter: [-.3, .06], auto: [.3, .2], jeep: [-.4, .62], boat: [-.1, -.28] };
+  let rideBob = 0;
+  // no sitting clip in these characters, so bend the joints on top of the idle pose
+  const qa = new THREE.Quaternion(), ea = new THREE.Euler();
+  function bend(b, x, y, z) { if (!b) return; ea.set(x, y, z); qa.setFromEuler(ea); b.quaternion.multiply(qa); }
+  function sitPose(rec, t) {
+    if (!rec.bones) { rec.bones = {}; for (const n of ['UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Foot.L', 'Foot.R']) rec.bones[n] = rec.root.getObjectByName(n) || rec.root.getObjectByName(n.replace('.', '')); }
+    const P = POSE, B = rec.bones, hands = t !== 'boat' && t !== 'auto' ? 1 : t === 'auto' ? 1 : .2;
+    for (const sd of ['L', 'R']) { const m = sd === 'L' ? 1 : -1;
+      bend(B['UpperLeg.' + sd], P.ul[0], P.ul[1] * m, P.ul[2] * m); bend(B['LowerLeg.' + sd], P.ll[0], P.ll[1] * m, P.ll[2] * m);
+      bend(B['UpperArm.' + sd], P.ua[0] * hands, P.ua[1] * m * hands, P.ua[2] * m * hands); bend(B['LowerArm.' + sd], P.la[0] * hands, P.la[1] * m * hands, P.la[2] * m * hands); }
+  }
+  const POSE = { ul: [0, 0, 1.4], ll: [0, 0, -1.35], ua: [0, 0, -1.15], la: [0, 0, 0] };
 
   /* --- every frame --- */
   let t3 = 0, fpsT = 0, fpsN = 0, slow = 0, last = performance.now();
@@ -755,7 +778,8 @@ async function start(HW) {
     const fl = Math.max(0, HW.flash || 0); sky.material.uniforms.flash.value = fl * .8; hemi.intensity = (curL || LOOK.trek).hemi[2] * (1 + fl * 2.5);
     if (palms) for (const [g, list, name] of palms) { if (!g) continue; const parts = models[name].meshes; g.children.forEach((im, pi) => { list.forEach((t, i) => { tmpQ.setFromAxisAngle(UPY, t.ry); swayQ.setFromAxisAngle(XAX, Math.sin(t3 * 1.7 + t.p) * .06 + .05); tmpQ.premultiply(swayQ); tmpS.setScalar(t.s); tmpV.set(t.x, 0, t.z); tmpM.compose(tmpV, tmpQ, tmpS).multiply(parts[pi].matrix); im.setMatrixAt(i, tmpM); }); im.instanceMatrix.needsUpdate = true; }); }
     for (const f of anim) f(t3, dt);
-    for (const [r, g] of rides3) { g.position.set(r.x, HW.gh(r.x, r.z) + (r.t === 'boat' ? waterY - 1 + Math.sin(t3 * 2) * .3 : 0), r.z); g.rotation.y = r.a - Math.PI / 2; g.rotation.z = r.t === 'boat' ? Math.sin(t3 * 1.6) * .03 : 0; }
+    rideBob = Math.sin(t3 * 2) * .3;
+    for (const [r, g] of rides3) { g.position.set(r.x, HW.gh(r.x, r.z) + (r.t === 'boat' ? waterY - 1 + rideBob : 0), r.z); g.rotation.y = r.a - Math.PI / 2; g.rotation.z = r.t === 'boat' ? Math.sin(t3 * 1.6) * .03 : 0; }
     const ps = HW.H * renderer.getPixelRatio() * .9; for (const o of fxs) o.userData.tick(t3, cam, ps, me, dt);
     updatePeople(dt);
     // range rings
