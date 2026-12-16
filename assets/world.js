@@ -338,7 +338,7 @@ function applyTod(sc) {
 
 /* ---------- state ---------- */
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const NAMES = ['Akshu', 'Rohan', 'Akshu', 'Kabir', 'Dev', 'Akshu', 'Arjun', 'Akshu', 'Vikram', 'Akshu', 'Aman', 'Akshu', 'Akshu', 'Raghav', 'Akshu', 'Kunal', 'Akshu', 'Imran', 'Akshu', 'Sameer', 'Akshu', 'Nikhil', 'Akshu', 'Jas'];
+const NAMES = ['Kiran', 'Rohan', 'Noor', 'Kabir', 'Dev', 'Shashi', 'Arjun', 'Sunny', 'Vikram', 'Gurpreet', 'Aman', 'Harpreet', 'Manpreet', 'Raghav', 'Navjot', 'Kunal', 'Gagan', 'Imran', 'Deep', 'Sameer', 'Sonu', 'Nikhil', 'Rumi', 'Jas'];
 const JACKETS = ['#2E6E8E', '#8E3B46', '#5B7A2E', '#7A5A9E', '#C9A227', '#3E8E7E', '#9E5B2E', '#46608E', '#B5476B', '#6B8E3B'];
 const SKINS = ['#C68B59', '#A86B3C', '#8D5524', '#E0AC69', '#B97A4A'];
 const HAIR = ['#1B1410', '#2B1D14', '#3A2A1E', '#0E0B09'];

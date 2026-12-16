@@ -228,14 +228,20 @@ function fit() {
 }
 const X = x => ox + x * scale, Y = y => oy + y * scale;
 function rect(r, fill, stroke) { g.fillStyle = fill; g.fillRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.strokeRect(X(r[0]), Y(r[1]), (r[2] - r[0]) * scale, (r[3] - r[1]) * scale); } }
+// board colours follow the site theme
+let PAL = {};
+function palette() { const lt = document.documentElement.dataset.theme === 'light';
+  PAL = lt ? { bg0: '#F1F2E6', bg1: '#E1E5D0', ln: '40,46,30', pill: 'rgba(255,253,246,.94)', txt: '#262A1E', note: '#B4520A', rim: 'rgba(40,46,30,.35)' }
+           : { bg0: '#253020', bg1: '#1A1F15', ln: '236,233,220', pill: 'rgba(20,23,15,.85)', txt: '#ECE9DC', note: '#FFB067', rim: '#14170F' }; }
+palette(); new MutationObserver(palette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 function phone(p, col, label, big) {
   const x = X(p[0]), y = Y(p[1]), s = big ? 1.3 : 1, w = 14 * s, h = 24 * s;
   g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
-  g.fillStyle = '#14170F'; g.beginPath(); g.roundRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3, 5 * s); g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.fillStyle = PAL.rim; g.beginPath(); g.roundRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3, 5 * s); g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
   g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 4 * s); g.fill();
   g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.roundRect(x - w / 2 + 2.5 * s, y - h / 2 + 3 * s, w - 5 * s, h - 8 * s, 2); g.fill();
   if (label) { g.font = '700 12.5px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; const tw = g.measureText(label).width + 14;
-    g.fillStyle = 'rgba(20,23,15,.85)'; g.beginPath(); g.roundRect(x - tw / 2, y + h / 2 + 7, tw, 20, 10); g.fill(); g.fillStyle = '#ECE9DC'; g.fillText(label, x, y + h / 2 + 21.5); }
+    g.fillStyle = PAL.pill; g.beginPath(); g.roundRect(x - tw / 2, y + h / 2 + 7, tw, 20, 10); g.fill(); g.fillStyle = PAL.txt; g.fillText(label, x, y + h / 2 + 21.5); }
 }
 let speck = null, speckFor = null;
 function ground(w, h) {   // a faint ground texture, made once per board size
@@ -249,11 +255,11 @@ function draw() {
   t += 1 / 60;
   const w = cv.width / Math.min(2, devicePixelRatio || 1), h = cv.height / Math.min(2, devicePixelRatio || 1);
   g.clearRect(0, 0, w, h);
-  const bg = g.createRadialGradient(X(L.w / 2), Y(L.h / 2), 10, X(L.w / 2), Y(L.h / 2), Math.max(w, h) * .7); bg.addColorStop(0, '#253020'); bg.addColorStop(1, '#1A1F15');
+  const bg = g.createRadialGradient(X(L.w / 2), Y(L.h / 2), 10, X(L.w / 2), Y(L.h / 2), Math.max(w, h) * .7); bg.addColorStop(0, PAL.bg0); bg.addColorStop(1, PAL.bg1);
   g.fillStyle = bg; g.fillRect(X(0), Y(0), L.w * scale, L.h * scale); g.drawImage(ground(L.w * scale, L.h * scale), X(0), Y(0));
   g.lineWidth = 1;
-  for (let x = 0; x <= L.w; x += 50) { g.strokeStyle = x % 100 ? 'rgba(236,233,220,.035)' : 'rgba(236,233,220,.08)'; g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(L.h)); g.stroke(); }
-  for (let y = 0; y <= L.h; y += 50) { g.strokeStyle = y % 100 ? 'rgba(236,233,220,.035)' : 'rgba(236,233,220,.08)'; g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(L.w), Y(y)); g.stroke(); }
+  for (let x = 0; x <= L.w; x += 50) { g.strokeStyle = x % 100 ? `rgba(${PAL.ln},.035)` : `rgba(${PAL.ln},.08)`; g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(L.h)); g.stroke(); }
+  for (let y = 0; y <= L.h; y += 50) { g.strokeStyle = y % 100 ? `rgba(${PAL.ln},.035)` : `rgba(${PAL.ln},.08)`; g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(L.w), Y(y)); g.stroke(); }
   for (const r of L.water || []) { rect(r, '#1F4A66'); g.strokeStyle = 'rgba(170,210,235,.25)'; for (let y = r[1] + 12; y < r[3]; y += 22) { g.beginPath(); for (let x = r[0]; x <= r[2]; x += 6) { const yy = y + Math.sin((x + t * (reduce ? 0 : 30)) / 14) * 2.5; x === r[0] ? g.moveTo(X(x), Y(yy)) : g.lineTo(X(x), Y(yy)); } g.stroke(); } }
   for (const r of L.only || []) rect(r, '#7A5338', '#A87652');
   for (const r of L.crowd || []) { if (r[2] - r[0] < 1) continue; rect(r, 'rgba(201,162,39,.12)', 'rgba(201,162,39,.35)'); g.fillStyle = 'rgba(201,162,39,.4)'; for (let x = r[0] + 8; x < r[2]; x += 16) for (let y = r[1] + 8 + ((x / 16) % 2) * 6; y < r[3]; y += 16) { g.beginPath(); g.arc(X(x), Y(y), 2.2, 0, 7); g.fill(); } }
@@ -269,17 +275,17 @@ function draw() {
   for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
     if (!canLink(L, N[i], N[j])) continue;
     const on = c.seen.has(i) && c.seen.has(j), onPath = c.path && c.path.includes(N[i]) && c.path.includes(N[j]) && Math.abs(c.path.indexOf(N[i]) - c.path.indexOf(N[j])) === 1;
-    g.strokeStyle = onPath ? '#FF7A1A' : on ? 'rgba(255,122,26,.45)' : 'rgba(236,233,220,.25)'; g.lineWidth = onPath ? 3 : 1.6; g.setLineDash(onPath ? [] : [5, 6]);
+    g.strokeStyle = onPath ? '#FF7A1A' : on ? 'rgba(255,122,26,.45)' : `rgba(${PAL.ln},.25)`; g.lineWidth = onPath ? 3 : 1.6; g.setLineDash(onPath ? [] : [5, 6]);
     g.beginPath(); g.moveTo(X(N[i][0]), Y(N[i][1])); g.lineTo(X(N[j][0]), Y(N[j][1])); g.stroke(); g.setLineDash([]);
     const m = Math.round(Math.hypot(N[i][0] - N[j][0], N[i][1] - N[j][1]));
-    if (scale > .7 || onPath) { const mx = (X(N[i][0]) + X(N[j][0])) / 2, my = (Y(N[i][1]) + Y(N[j][1])) / 2; g.font = '600 11px "Space Grotesk",sans-serif'; const tw = g.measureText(m + ' m').width + 10; g.fillStyle = 'rgba(20,23,15,.85)'; g.fillRect(mx - tw / 2, my - 9, tw, 17); g.fillStyle = onPath ? '#FFB067' : '#ECE9DC'; g.textAlign = 'center'; g.fillText(m + ' m', mx, my + 4); }
+    if (scale > .7 || onPath) { const mx = (X(N[i][0]) + X(N[j][0])) / 2, my = (Y(N[i][1]) + Y(N[j][1])) / 2; g.font = '600 11px "Space Grotesk",sans-serif'; const tw = g.measureText(m + ' m').width + 10; g.fillStyle = PAL.pill; g.fillRect(mx - tw / 2, my - 9, tw, 17); g.fillStyle = onPath ? PAL.note : PAL.txt; g.textAlign = 'center'; g.fillText(m + ' m', mx, my + 4); }
   }
   if (!won && !editing) {   // how far it is, until you start placing phones
-    if (!phones.length) { const d = Math.round(Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1])); g.strokeStyle = 'rgba(236,233,220,.22)'; g.lineWidth = 1.5; g.setLineDash([2, 8]); g.beginPath(); g.moveTo(X(L.a[0]), Y(L.a[1])); g.lineTo(X(L.b[0]), Y(L.b[1])); g.stroke(); g.setLineDash([]);
-      const mx = X((L.a[0] + L.b[0]) / 2), my = Y((L.a[1] + L.b[1]) / 2); g.font = '600 12px "Space Grotesk",sans-serif'; g.textAlign = 'center'; const tx = d + ' m', tw = g.measureText(tx).width + 14; g.fillStyle = 'rgba(20,23,15,.85)'; g.beginPath(); g.roundRect(mx - tw / 2, my - 22, tw, 20, 10); g.fill(); g.fillStyle = '#ECE9DC'; g.fillText(tx, mx, my - 8); }
+    if (!phones.length) { const d = Math.round(Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1])); g.strokeStyle = `rgba(${PAL.ln},.22)`; g.lineWidth = 1.5; g.setLineDash([2, 8]); g.beginPath(); g.moveTo(X(L.a[0]), Y(L.a[1])); g.lineTo(X(L.b[0]), Y(L.b[1])); g.stroke(); g.setLineDash([]);
+      const mx = X((L.a[0] + L.b[0]) / 2), my = Y((L.a[1] + L.b[1]) / 2); g.font = '600 12px "Space Grotesk",sans-serif'; g.textAlign = 'center'; const tx = d + ' m', tw = g.measureText(tx).width + 14; g.fillStyle = PAL.pill; g.beginPath(); g.roundRect(mx - tw / 2, my - 22, tw, 20, 10); g.fill(); g.fillStyle = PAL.txt; g.fillText(tx, mx, my - 8); }
     const pr = (reduce ? .5 : (t * .8) % 1); g.strokeStyle = `rgba(154,106,206,${.7 * (1 - pr)})`; g.lineWidth = 2; g.beginPath(); g.arc(X(L.b[0]), Y(L.b[1]), 16 + pr * 22, 0, 7); g.stroke();
   }
-  { const len = 100 * scale, bx = X(L.w) - 14 - len, by = Y(L.h) - 12; g.fillStyle = 'rgba(20,23,15,.75)'; g.beginPath(); g.roundRect(bx - 8, by - 22, len + 16, 30, 8); g.fill(); g.strokeStyle = '#ECE9DC'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + len, by); g.lineTo(bx + len, by - 4); g.stroke(); g.fillStyle = '#ECE9DC'; g.font = '600 11px "Space Grotesk",sans-serif'; g.textAlign = 'center'; g.fillText('100 m', bx + len / 2, by - 8); }
+  { const len = 100 * scale, bx = X(L.w) - 14 - len, by = Y(L.h) - 12; g.fillStyle = PAL.pill; g.beginPath(); g.roundRect(bx - 8, by - 22, len + 16, 30, 8); g.fill(); g.strokeStyle = PAL.txt; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + len, by); g.lineTo(bx + len, by - 4); g.stroke(); g.fillStyle = PAL.txt; g.font = '600 11px "Space Grotesk",sans-serif'; g.textAlign = 'center'; g.fillText('100 m', bx + len / 2, by - 8); }
   phones.forEach((p, i) => phone(p, c.seen.has(i + 1) ? '#FF7A1A' : '#8A8F7A', ''));
   phone(L.a, '#FF7A1A', T('you'), true); phone(L.b, '#9A6ACE', T('friend'), true);
   // the message hopping along when connected
@@ -289,7 +295,7 @@ function draw() {
     const x = X(A[0] + (B[0] - A[0]) * k), y = Y(A[1] + (B[1] - A[1]) * k) - Math.sin(k * Math.PI) * 14;
     g.fillStyle = '#FF7A1A'; g.shadowColor = '#FF7A1A'; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.shadowBlur = 0;
   }
-  if (note && t - noteAt < 2.4) { g.font = '600 14px "Space Grotesk",Mukta,sans-serif'; const tw = g.measureText(note).width + 24; g.fillStyle = 'rgba(20,23,15,.92)'; g.fillRect(w / 2 - tw / 2, 10, tw, 30); g.fillStyle = '#FFB067'; g.textAlign = 'center'; g.fillText(note, w / 2, 30); }
+  if (note && t - noteAt < 2.4) { g.font = '600 14px "Space Grotesk",Mukta,sans-serif'; const tw = g.measureText(note).width + 24; g.fillStyle = PAL.pill; g.fillRect(w / 2 - tw / 2, 10, tw, 30); g.fillStyle = PAL.note; g.textAlign = 'center'; g.fillText(note, w / 2, 30); }
   requestAnimationFrame(draw);
 }
 

@@ -436,9 +436,9 @@ if (jy) {
     const text = locked ? (s >= 2 && s < 5 ? '9f#Qa·x2@…' : '🔒 9f#Qa·x2@…') : (lang() === 'hi' ? '6 बजे गेट पर मिलो' : 'Meet at the gate at 6');
     g.font = '600 13px "Space Grotesk",Mukta,sans-serif';
     const tw = g.measureText(text).width + 22, bx = Math.max(14, Math.min(w - tw - 14, mx - tw / 2));
-    g.fillStyle = locked ? '#1C2016' : acc; g.strokeStyle = acc; g.lineWidth = 1.5;
+    const lt = root.dataset.theme === 'light'; g.fillStyle = locked ? (lt ? '#FFF3E6' : '#1C2016') : acc; g.strokeStyle = acc; g.lineWidth = 1.5;
     g.beginPath(); g.roundRect ? g.roundRect(bx, my - 15, tw, 30, 10) : g.rect(bx, my - 15, tw, 30); g.fill(); g.stroke();
-    g.fillStyle = locked ? '#FFB067' : '#1A1206'; g.textAlign = 'left'; g.fillText(text, bx + 11, my + 5);
+    g.fillStyle = locked ? (lt ? '#B4520A' : '#FFB067') : '#1A1206'; g.textAlign = 'left'; g.fillText(text, bx + 11, my + 5);
     // small captions per step
     g.textAlign = 'center'; g.fillStyle = sub; g.font = '500 13px Mukta,sans-serif';
     if (s === 2) { const n = N[f < .5 ? 1 : 2]; g.fillText(lang() === 'hi' ? '🔒 पढ़ नहीं सकता' : "🔒 can't read it", n.x, n.y + 64); }
