@@ -385,14 +385,25 @@ if (jy) {
     if (jy.width !== Math.round(w * d)) { jy.width = Math.round(w * d); jy.height = Math.round(h * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     const ink = css('--ink') || '#ECE9DC', sub = css('--sub') || '#A3AA90', ln = css('--ln') || '#30372A', acc = css('--acc') || ACC;
-    const s = Math.floor(shown), f = shown - s, y = h * .52, R = Math.min(w * .14, 100);
+    const s = Math.floor(shown), f = shown - s, hi = lang() === 'hi';
+    // the ground: phones sit at their real distance, 0 to 400 m
+    const L0 = Math.max(56, w * .1), L1 = w - Math.max(56, w * .1), M = m => L0 + (L1 - L0) * m / 400, y = h * .5, R = (L1 - L0) / 4 * 1.04;
+    const gr = g.createLinearGradient(0, y, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, acc + '10'); g.fillStyle = gr; g.fillRect(0, y, w, h - y);
+    g.fillStyle = ln; for (let gx = 14; gx < w; gx += 22) for (let gy = 14; gy < h; gy += 22) g.fillRect(gx, gy, 1.2, 1.2);
+    g.strokeStyle = ln; g.lineWidth = 2; g.setLineDash([2, 7]); g.beginPath(); g.moveTo(L0 - 30, y + 30); g.lineTo(L1 + 30, y + 30); g.stroke(); g.setLineDash([]);
+    // progress through the six steps
+    const bw = (w - 40 - 5 * 6) / 6; for (let i = 0; i < 6; i++) { const fill = i < s ? 1 : i === s ? Math.max(.08, f) : 0; g.fillStyle = ln; g.beginPath(); g.roundRect(20 + i * (bw + 6), 18, bw, 4, 2); g.fill(); if (fill) { g.fillStyle = acc; g.beginPath(); g.roundRect(20 + i * (bw + 6), 18, bw * fill, 4, 2); g.fill(); } }
+    g.fillStyle = sub; g.font = '600 12px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'left'; g.fillText((hi ? 'कदम ' : 'Step ') + (s + 1) + ' / 6', 20, 42);
+    // distance scale
+    const ay = h - 30; g.strokeStyle = ln; g.lineWidth = 1; g.beginPath(); g.moveTo(M(0), ay); g.lineTo(M(400), ay); g.stroke(); g.font = '600 11px "Space Grotesk",sans-serif'; g.textAlign = 'center';
+    for (let m = 0; m <= 400; m += 100) { g.beginPath(); g.moveTo(M(m), ay - 4); g.lineTo(M(m), ay + 4); g.stroke(); g.fillStyle = m === 400 ? ink : sub; g.fillText(m + ' m', M(m), ay + 18); }
     // phones: you, two strangers, the walker, Priya
     const walkIn = s < 4 ? 0 : s === 4 ? ease(Math.min(1, f * 1.6)) : 1;
     const N = [
-      { x: w * .08, y, t: lang() === 'hi' ? 'आप' : 'You', c: acc },
-      { x: w * .28, y, t: '?', c: sub }, { x: w * .46, y, t: '?', c: sub },
-      { x: w * .7, y: y + (1 - walkIn) * h * .5, t: '?', c: sub, a: walkIn },
-      { x: w * .92, y, t: lang() === 'hi' ? 'प्रिया' : 'Priya', c: '#7A5A9E' },
+      { x: M(0), y, t: hi ? 'आप' : 'You', c: acc },
+      { x: M(100), y, t: '?', c: sub }, { x: M(200), y, t: '?', c: sub },
+      { x: M(300), y: y + (1 - walkIn) * 40, t: '?', c: sub, a: walkIn },
+      { x: M(400), y, t: hi ? 'प्रिया' : 'Priya', c: '#9A7AC4' },
     ];
     // range circles of phones holding the message
     const holder = s < 2 ? 0 : s === 2 ? (f < .5 ? 1 : 2) : s === 3 ? 2 : s === 4 ? (f < .65 ? 2 : 3) : 4;
@@ -402,33 +413,38 @@ if (jy) {
     for (let i = 0; i < 4; i++) { const a = N[i], b = N[i + 1]; const dd = Math.hypot(b.x - a.x, b.y - a.y); if (dd > R * 1.02 || (b.a === 0)) continue; g.strokeStyle = ln; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
     if (s === 3 || (s === 4 && walkIn < .9)) { const a = N[2], b = N[4]; g.strokeStyle = css('--sos') || RED; g.globalAlpha = .7; g.setLineDash([3, 6]); g.beginPath(); g.moveTo(a.x + 16, a.y); g.lineTo(b.x - 16, b.y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.fillStyle = css('--sos') || RED; g.font = '600 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(lang() === 'hi' ? 'बहुत दूर' : 'too far', (a.x + b.x) / 2, a.y - 10); }
     // phones
+    const had = i => i === 0 || i <= holder || (i === 4 && s === 5 && f > .4);
     N.forEach((n, i) => {
-      g.globalAlpha = n.a === undefined ? 1 : Math.max(.15, n.a);
-      g.fillStyle = css('--s2') || '#242A1C'; g.strokeStyle = n.c; g.lineWidth = 2.5;
-      g.beginPath(); g.roundRect ? g.roundRect(n.x - 13, n.y - 22, 26, 44, 6) : g.rect(n.x - 13, n.y - 22, 26, 44); g.fill(); g.stroke();
-      g.fillStyle = i === 0 || i === 4 ? ink : sub; g.font = '600 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(n.t, n.x, n.y + 42);
+      if (n.a === 0) return; g.globalAlpha = n.a === undefined ? 1 : n.a;
+      const lit = had(i), col = i === 4 && lit ? n.c : lit ? acc : n.c, pw = 30, ph = 52;
+      if (i === holder) { g.shadowColor = acc; g.shadowBlur = 22; }
+      g.fillStyle = css('--s2') || '#242A1C'; g.strokeStyle = col; g.lineWidth = 2.5;
+      g.beginPath(); g.roundRect(n.x - pw / 2, n.y - ph / 2, pw, ph, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
+      g.fillStyle = col; g.globalAlpha *= lit ? .35 : .12; g.beginPath(); g.roundRect(n.x - pw / 2 + 4, n.y - ph / 2 + 6, pw - 8, ph - 14, 3); g.fill(); g.globalAlpha = n.a === undefined ? 1 : n.a;
+      g.fillStyle = col; g.fillRect(n.x - 4, n.y + ph / 2 - 5, 8, 2);
+      g.fillStyle = i === 0 || i === 4 ? ink : lit ? acc : sub; g.font = '600 13px "Space Grotesk",Mukta,sans-serif'; g.textAlign = 'center'; g.fillText(n.t, n.x, n.y + ph / 2 + 18);
       g.globalAlpha = 1;
     });
     // the message: where it is now
     let mx, my;
-    if (s <= 1) { mx = N[0].x; my = y - 48; }
-    else if (s === 2) { const k = ease(f < .5 ? f * 2 : (f - .5) * 2), a = f < .5 ? N[0] : N[1], b = f < .5 ? N[1] : N[2]; mx = a.x + (b.x - a.x) * k; my = y - 48 - Math.sin(k * Math.PI) * 26; }
-    else if (s === 3) { mx = N[2].x; my = y - 48; }
-    else if (s === 4) { if (f < .65) { mx = N[2].x; my = y - 48; } else { const k = ease((f - .65) / .35); const a = N[2], b = N[3]; mx = a.x + (b.x - a.x) * k; my = (y - 48) - Math.sin(k * Math.PI) * 26; } }
-    else { const k = ease(Math.min(1, f * 2)); const a = N[3], b = N[4]; mx = a.x + (b.x - a.x) * k; my = (y - 48) - Math.sin(k * Math.PI) * 26; }
+    if (s <= 1) { mx = N[0].x; my = y - 56; }
+    else if (s === 2) { const k = ease(f < .5 ? f * 2 : (f - .5) * 2), a = f < .5 ? N[0] : N[1], b = f < .5 ? N[1] : N[2]; mx = a.x + (b.x - a.x) * k; my = y - 56 - Math.sin(k * Math.PI) * 26; }
+    else if (s === 3) { mx = N[2].x; my = y - 56; }
+    else if (s === 4) { if (f < .65) { mx = N[2].x; my = y - 56; } else { const k = ease((f - .65) / .35); const a = N[2], b = N[3]; mx = a.x + (b.x - a.x) * k; my = (y - 56) - Math.sin(k * Math.PI) * 26; } }
+    else { const k = ease(Math.min(1, f * 2)); const a = N[3], b = N[4]; mx = a.x + (b.x - a.x) * k; my = (y - 56) - Math.sin(k * Math.PI) * 26; }
     const locked = !(s === 0 || (s === 1 && f < .35) || (s === 5 && f > .55));
     const text = locked ? (s >= 2 && s < 5 ? '9f#Qa·x2@…' : '🔒 9f#Qa·x2@…') : (lang() === 'hi' ? '6 बजे गेट पर मिलो' : 'Meet at the gate at 6');
     g.font = '600 13px "Space Grotesk",Mukta,sans-serif';
-    const tw = g.measureText(text).width + 22, bx = Math.max(6, Math.min(w - tw - 6, mx - tw / 2));
+    const tw = g.measureText(text).width + 22, bx = Math.max(14, Math.min(w - tw - 14, mx - tw / 2));
     g.fillStyle = locked ? '#1C2016' : acc; g.strokeStyle = acc; g.lineWidth = 1.5;
     g.beginPath(); g.roundRect ? g.roundRect(bx, my - 15, tw, 30, 10) : g.rect(bx, my - 15, tw, 30); g.fill(); g.stroke();
     g.fillStyle = locked ? '#FFB067' : '#1A1206'; g.textAlign = 'left'; g.fillText(text, bx + 11, my + 5);
     // small captions per step
     g.textAlign = 'center'; g.fillStyle = sub; g.font = '500 13px Mukta,sans-serif';
-    if (s === 2) { const n = N[f < .5 ? 1 : 2]; g.fillText(lang() === 'hi' ? '🔒 पढ़ नहीं सकता' : "🔒 can't read it", n.x, n.y + 62); }
-    if (s === 3) { g.font = '22px sans-serif'; g.fillText('⏳', N[2].x, y - 84); }
-    if (s === 4 && walkIn > .9) { g.fillText(lang() === 'hi' ? 'क्या है? · क्या चाहिए?' : 'what do you have? · what do you need?', (N[2].x + N[3].x) / 2, y + 74); }
-    if (s === 5 && f > .55) { const k = ease(Math.min(1, (f - .55) / .45)); const x = N[4].x + (N[0].x - N[4].x) * k; g.fillStyle = css('--pos') || '#9BD35A'; g.font = '700 15px "Space Grotesk",sans-serif'; g.fillText('✓✓', x, y + 74); }
+    if (s === 2) { const n = N[f < .5 ? 1 : 2]; g.fillText(lang() === 'hi' ? '🔒 पढ़ नहीं सकता' : "🔒 can't read it", n.x, n.y + 64); }
+    if (s === 3) { g.font = '22px sans-serif'; g.fillText('⏳', N[2].x, y - 92); }
+    if (s === 4 && walkIn > .9) { g.fillText(lang() === 'hi' ? 'क्या है? · क्या चाहिए?' : 'what do you have? · what do you need?', (N[2].x + N[3].x) / 2, y + 80); }
+    if (s === 5 && f > .55) { const k = ease(Math.min(1, (f - .55) / .45)); const x = N[4].x + (N[0].x - N[4].x) * k; g.fillStyle = css('--pos') || '#9BD35A'; g.font = '700 15px "Space Grotesk",sans-serif'; g.fillText('✓✓', x, y + 80); }
     if (Math.abs(prog - shown) > .002) raf = requestAnimationFrame(draw);
   }
   const kick = () => { measure(); if (!raf) raf = requestAnimationFrame(draw); };

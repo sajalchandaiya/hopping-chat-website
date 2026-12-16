@@ -59,9 +59,14 @@ function renderShelves() {
     box.textContent = '';
     const head = document.createElement('p'); head.className = 'hc-bc'; const n = Object.keys(got).filter(k => info(k)).length;
     head.textContent = hi() ? `${LIST.length} में से ${n} बैज · सिर्फ़ इस डिवाइस पर सेव` : `${n} of ${LIST.length} badges · saved on this device only`;
+    const bar = document.createElement('div'); bar.className = 'hc-bar'; const fill = document.createElement('i'); fill.style.width = (n / LIST.length * 100) + '%'; bar.appendChild(fill);
+    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', LIST.length); bar.setAttribute('aria-valuenow', n); bar.setAttribute('aria-label', head.textContent);
     const ul = document.createElement('ul'); ul.className = 'hc-shelf';
-    LIST.forEach(([id]) => { const b = info(id), li = document.createElement('li'); li.className = got[id] ? 'on' : ''; const ic = document.createElement('span'); ic.textContent = got[id] ? b.icon : '🔒'; const t = document.createElement('b'); t.textContent = b.name; const h = document.createElement('small'); h.textContent = b.how; li.append(ic, t, h); li.setAttribute('aria-label', `${b.name}: ${b.how}${got[id] ? (hi() ? ' · मिल गया' : ' · earned') : (hi() ? ' · अभी नहीं' : ' · not yet')}`); ul.appendChild(li); });
-    box.append(head, ul);
+    // earned first, then the rest in their usual order
+    [...LIST].sort((x, y) => (got[y[0]] ? 1 : 0) - (got[x[0]] ? 1 : 0)).forEach(([id]) => { const b = info(id), li = document.createElement('li'); li.className = got[id] ? 'on' : '';
+      const md = document.createElement('span'); md.className = 'md'; md.textContent = b.icon; if (!got[id]) { const lk = document.createElement('em'); lk.setAttribute('aria-label', hi() ? 'बंद' : 'locked'); lk.textContent = '🔒'; md.appendChild(lk); }
+      const t = document.createElement('b'); t.textContent = b.name; const h = document.createElement('small'); h.textContent = b.how; li.append(md, t, h); ul.appendChild(li); });
+    box.append(head, bar, ul);
   });
 }
 window.HCB = { award, has: id => !!got[id], list: () => LIST.map(b => info(b[0])), count: () => Object.keys(got).length, render: renderShelves };
