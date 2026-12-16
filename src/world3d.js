@@ -34,7 +34,7 @@ let Q = coarse ? (mem <= 3 || cores <= 4 ? 0 : 1) : 2; // 0 low · 1 medium · 2
 const CHARS_M = ['char_casual', 'char_hoodie', 'char_woman', 'char_beach', 'char_woman2'];
 // phones and slow links start with 3 characters (about 260 KB less before 3D shows); the rest arrive a few seconds later
 const LITE = matchMedia('(max-width: 760px)').matches || /(^|-)[23]g$/.test(conn.effectiveType || '');
-const CHARS_FIRST = LITE ? CHARS_M.slice(0, 3) : CHARS_M;
+const CHARS_FIRST = ['char_me', ...(LITE ? CHARS_M.slice(0, 3) : CHARS_M)]; // char_me: the player's own character
 const NEEDS = {
   trek: ['pine', 'pine2', 'rock', 'rocks', 'bush', 'tent', 'rocky_terrain_02', 'grass_path_2'],
   mela: ['stall1', 'stall2', 'ferris', 'dirt_floor'],
@@ -677,11 +677,11 @@ async function start(HW) {
   function person3(p, i) {
     if (p.drone) return drone3(p);
     if (p.relay) return relay3(p);
-    let name = p.me ? 'char_hoodie' : CHARS[i % CHARS.length]; if (!models[name]) { const have = CHARS.filter(n => models[n]); name = have[i % have.length]; }
+    let name = p.me ? (models.char_me ? 'char_me' : 'char_hoodie') : CHARS[i % CHARS.length]; if (!models[name]) { const have = CHARS.filter(n => models[n]); name = have[i % have.length]; }
     const m = models[name];
     const root = cloneSkinned(m.root), wrap = new THREE.Group();
     const v = p.me ? -1 : (i * 7 + 3) % 24;
-    root.traverse(o => { if (o.isMesh) { o.castShadow = Q > 0; o.receiveShadow = true; o.frustumCulled = false; if (v >= 0) o.material = variant(o.material, v); } });
+    root.traverse(o => { if (o.isMesh) { o.castShadow = Q > 0; o.receiveShadow = true; o.frustumCulled = false; if (v >= 0) o.material = variant(o.material, v); if (name === 'char_me') o.material.side = THREE.DoubleSide; } });
     const s = HW.PH / m.size.y; root.scale.setScalar(s * (p.me ? 1.04 : p.kid ? .64 : .94 + (i % 5) * .03)); root.position.y = -m.box.min.y * s; wrap.add(root);
     const mixer = new THREE.AnimationMixer(root), acts = {};
     for (const a of m.anims) { const k = a.name.split('|').pop(); acts[k] = mixer.clipAction(a); }
