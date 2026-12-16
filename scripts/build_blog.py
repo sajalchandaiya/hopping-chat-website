@@ -296,7 +296,7 @@ def sitemap(out):
     pair = lambda en, hi: [('en', en), ('hi', hi), ('x-default', en)]
     # a page's date is when its own content last changed: the page, plus the script that draws its main content
     xml = url('', changed('index.html', 'assets/world.js', 'assets/world3d.js'), '1.0')
-    xml += url('play.html', changed('assets/play.js', 'scripts/build_blog.py'), '0.8') + url('plan.html', changed('assets/plan.js', 'scripts/build_blog.py'), '0.8')
+    xml += url('play.html', changed('play.html', 'assets/play.js'), '0.8') + url('plan.html', changed('plan.html', 'assets/plan.js'), '0.8')
     xml += url('blog/', posts[0]['date'], '0.8', pair('blog/', 'blog/hi/')) + url('blog/hi/', posts[0]['date'], '0.7', pair('blog/', 'blog/hi/'))
     for p in posts:
         e, h = f"blog/{p['slug']}.html", f"blog/hi/{p['slug']}.html"
